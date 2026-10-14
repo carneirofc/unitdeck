@@ -1,0 +1,13 @@
+# Desktop notification events. The file name is the component name (APP_NAME); each
+# [Event/<id>] is an id passed to KNotification(...). The user configures them in
+# System Settings > Notifications > Applications > Services Manager.
+[Global]
+IconName=io.github.carneirofc.servicesmanager
+Comment=Services Manager
+DesktopEntry=io.github.carneirofc.servicesmanager
+
+[Event/unitFailed]
+Name=Service failed
+Comment=A pinned service, or one of your own, failed while the window was in the background
+Action=Popup
+Urgency=High

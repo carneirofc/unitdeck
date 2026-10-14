@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Services Manager
+Name[pt_BR]=Gerenciador de Serviços
+GenericName=Service Manager
+GenericName[pt_BR]=Gerenciador de serviços
+Comment=See, identify and control your systemd services
+Comment[pt_BR]=Veja, identifique e controle seus serviços do systemd
+# The file name, Icon=, StartupWMClass and QGuiApplication.desktopFileName are one id:
+# that is how Plasma and the portal match the window to this entry (taskbar icon, pinning).
+Exec=servicesmanager
+TryExec=servicesmanager
+Icon=io.github.carneirofc.servicesmanager
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.carneirofc.servicesmanager
+Categories=Qt;KDE;System;Monitor;
+Keywords=systemd;service;unit;daemon;systemctl;journal;
+Keywords[pt_BR]=systemd;serviço;unidade;daemon;systemctl;journal;

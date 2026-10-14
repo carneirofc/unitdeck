@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+dist/
+# compiled translations (scripts/i18n.sh compile); packages build their own
+src/servicesmanager/locale/
+# makepkg leftovers when run by hand inside packaging/arch
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/servicesmanager/
+packaging/arch/*.pkg.tar.*

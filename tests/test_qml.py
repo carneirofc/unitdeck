@@ -1,0 +1,232 @@
+"""The real window, headless, against a pretend systemd: it loads without a single QML
+warning, and behaves."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from PySide6.QtCore import QObject, QSize, QUrl
+from PySide6.QtQml import (
+    QQmlApplicationEngine,
+    QQmlComponent,
+    QQmlEngine,
+    QQmlExpression,
+)
+from PySide6.QtQuick import QQuickItem
+from PySide6.QtQuickControls2 import QQuickStyle
+
+from servicesmanager.app import QML_MAIN
+from servicesmanager.core.systemd import Systemd
+from servicesmanager.qt import i18n
+from servicesmanager.qt.controller import AppController
+from servicesmanager.qt.worker import Worker
+from tests.fakes import FakeSystemd
+
+
+@pytest.fixture(scope="session")
+def kirigami(qapp: Any) -> None:
+    """Skip, rather than fail, where Kirigami or kirigami-addons are not installed."""
+    QQuickStyle.setStyle("org.kde.desktop")  # settable once, before the first engine
+    engine = QQmlEngine()
+    component = QQmlComponent(engine)
+    component.setData(b"import org.kde.kirigami\nimport org.kde.kirigamiaddons.formcard\n"
+                      b"import QtQuick\nItem {}", QUrl())
+    if component.isError():
+        pytest.skip("Kirigami not available: " + component.errorString())
+
+
+@pytest.fixture
+def worker() -> Iterator[Worker]:
+    worker = Worker()
+    worker.start()
+    yield worker
+    worker.stop()
+
+
+@pytest.fixture
+def fake() -> FakeSystemd:
+    return FakeSystemd()
+
+
+@pytest.fixture
+def window(kirigami: None, qtbot: Any, worker: Worker, fake: FakeSystemd,
+           qt_warnings: list[str]) -> Iterator[Any]:
+    controller = AppController(worker, Systemd(fake))
+    engine = QQmlApplicationEngine()
+    i18n.install(engine)
+    engine.setInitialProperties({"app": controller})
+    engine.load(QUrl.fromLocalFile(str(QML_MAIN)))
+    assert engine.rootObjects(), qt_warnings
+    root = engine.rootObjects()[0]
+    controller.start(root)
+    root.show()
+    qtbot.waitExposed(root)
+    qtbot.waitUntil(lambda: controller.services_ctl.loaded)
+    root.controller = controller
+    yield root
+    controller.closing()
+    root.close()
+    del engine
+    assert qt_warnings == []
+
+
+def items(root: QObject) -> list[QQuickItem]:
+    found: list[QQuickItem] = []
+    pending = [root.contentItem() if hasattr(root, "contentItem") else root]
+    while pending:
+        item = pending.pop()
+        found.append(item)
+        pending.extend(item.childItems())
+    return found
+
+
+def by_name(root: QObject, name: str) -> QQuickItem:
+    return next(i for i in items(root) if i.objectName() == name)
+
+
+def evaluate(root: QObject, script: str) -> Any:
+    """Read QML-only types (OverlayDrawer, PromptDialog, ...) through JS: PySide6 has no
+    converter for them, and wrapping them in Python can even abort the process."""
+    value, failed = QQmlExpression(QQmlEngine.contextForObject(root), root, script).evaluate()
+    assert not failed, script
+    return value
+
+
+def test_the_dashboard_counts_and_lists_the_users_own_services(window: Any) -> None:
+    services = window.controller.services_ctl
+    assert window.property("currentPage") == "dashboard"
+    # Transient units (apps the desktop launched) stay out unless asked for.
+    assert services.totalCount == 5
+    assert (services.runningCount, services.failedCount, services.customCount) == (2, 1, 3)
+    assert [r.name for r in services.attention_rows.rows()] == ["backup.service"]
+    assert [r.name for r in services.custom_rows.rows()] == [
+        "backup.service", "syncthing.service", "webapp.service"]
+
+
+def test_the_library_filters_by_level_state_origin_and_search(window: Any, qtbot: Any) -> None:
+    services = window.controller.services_ctl
+    window.showPage("library")
+    qtbot.waitUntil(lambda: window.property("currentPage") == "library")
+    assert by_name(window, "grid").property("count") == 5
+    services.setScopeFilter("user")
+    assert {r.name for r in services.library_rows.rows()} == {"syncthing.service", "webapp.service"}
+    services.setStateFilter("running")
+    assert [r.name for r in services.library_rows.rows()] == ["syncthing.service"]
+    services.clearFilters()
+    services.setOriginFilter("vendor")
+    assert {r.name for r in services.library_rows.rows()} == {"sshd.service", "cups.service"}
+    services.clearFilters()
+    services.setSearch("BACKUP")
+    qtbot.waitUntil(lambda: services.library_rows.count == 1)
+
+
+def test_starting_a_service_updates_it_and_says_so(window: Any, qtbot: Any,
+                                                   fake: FakeSystemd) -> None:
+    services = window.controller.services_ctl
+    messages: list[str] = []
+    window.controller.message.connect(messages.append)
+    window.request("user/webapp.service", "start")  # user level: no confirmation
+    qtbot.waitUntil(lambda: bool(messages))
+    assert messages == ["Started webapp.service"]
+    assert services.get("user/webapp.service").status == "running"
+    assert ["systemctl", "--user", "--no-pager", "start", "--", "webapp.service"] in fake.ran
+
+
+def test_stopping_a_system_service_asks_first(window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    window.request("system/sshd.service", "stop")
+    qtbot.waitUntil(lambda: evaluate(window, "confirm.opened") is True)
+    assert not any("stop" in argv for argv in fake.ran)
+    evaluate(window, "confirm.customFooterActions[0].trigger(), true")
+    qtbot.waitUntil(lambda: window.controller.services_ctl.get("system/sshd.service").status
+                    == "inactive")
+
+
+def test_a_refused_action_is_reported_with_systemds_reason(window: Any, qtbot: Any,
+                                                           fake: FakeSystemd) -> None:
+    fake.fail["enable"] = "Access denied"
+    problems: list[str] = []
+    window.controller.problem.connect(problems.append)
+    window.controller.services_ctl.act("system/cups.service", "enable")
+    qtbot.waitUntil(lambda: bool(problems))
+    assert problems == ["Could not enable cups.service: Access denied"]
+
+
+def test_pins_show_on_the_dashboard_and_survive_a_restart(window: Any, qtbot: Any,
+                                                          worker: Worker) -> None:
+    services = window.controller.services_ctl
+    services.togglePin("system/sshd.service")
+    assert [r.name for r in services.pinned_rows.rows()] == ["sshd.service"]
+    qtbot.waitUntil(lambda: by_name(window, "pinnedCards").property("visible") is True)
+    store = window.controller.store.result(2)
+    qtbot.waitUntil(lambda: worker.serial(store.pinned).result(2) == ["system/sshd.service"])
+
+
+def test_a_service_that_fails_while_watched_is_reported(window: Any, qtbot: Any,
+                                                        fake: FakeSystemd) -> None:
+    problems: list[str] = []
+    window.controller.problem.connect(problems.append)
+    unit = fake.find("user", "syncthing.service")
+    unit.active, unit.sub = "failed", "failed"
+    window.controller.services_ctl.poll()
+    qtbot.waitUntil(lambda: bool(problems))
+    assert problems == ["syncthing.service failed (exit-code)"]
+
+
+def test_the_unit_page_shows_facts_the_unit_file_and_opens_beside_the_list(
+        window: Any, qtbot: Any) -> None:
+    window.resize(QSize(1600, 900))
+    window.showPage("library")
+    window.openUnit("system/sshd.service")
+    details = window.controller.details_ctl
+    qtbot.waitUntil(lambda: bool(details.facts) and details.unitFile != "")
+    facts = {f["label"]: f["value"] for f in details.facts}
+    assert facts["Comes from"] == "Package (package openssh)"
+    assert facts["Command"] == "/usr/bin/sshd.service --serve"
+    assert facts["Memory"] != ""
+    assert evaluate(window, "pageStack.depth") == 2
+    assert evaluate(window, "pageStack.currentItem.title") == "sshd.service"
+
+
+def test_the_drawer_collapses_when_the_window_narrows(window: Any, qtbot: Any) -> None:
+    window.resize(QSize(1400, 800))
+    qtbot.waitUntil(lambda: evaluate(window, "globalDrawer.collapsed") is False)
+    window.resize(QSize(600, 800))
+    qtbot.waitUntil(lambda: evaluate(window, "globalDrawer.collapsed") is True)
+
+
+def test_every_page_loads(window: Any, qtbot: Any) -> None:
+    for name in ("library", "settings", "dashboard"):
+        window.showPage(name)
+        qtbot.waitUntil(lambda n=name: window.property("currentPage") == n)
+
+
+def test_the_list_view_loads_too(window: Any, qtbot: Any) -> None:
+    window.showPage("library")
+    evaluate(window, "pageStack.currentItem.gridMode = false, true")
+    qtbot.waitUntil(lambda: by_name(window, "list").property("count") == 5)
+
+
+def test_the_about_page_opens(window: Any, qtbot: Any) -> None:
+    window.showAbout()
+    qtbot.wait(50)
+
+
+@pytest.fixture
+def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    out = tmp_path / "locale" / "pt_BR" / "LC_MESSAGES" / "servicesmanager.mo"
+    out.parent.mkdir(parents=True)
+    po = Path(__file__).resolve().parents[1] / "po" / "pt_BR.po"
+    subprocess.run(["msgfmt", "-o", str(out), str(po)], check=True)
+    monkeypatch.setattr(i18n, "DEV_LOCALEDIR", tmp_path / "locale")
+    monkeypatch.setenv("LANGUAGE", "pt_BR")
+
+
+def test_the_window_speaks_the_users_language(pt_br: None, window: Any) -> None:
+    assert window.property("title") == "Gerenciador de Serviços"
+    assert evaluate(window, "pageStack.currentItem.title") == "Painel"
+    assert evaluate(window, "globalDrawer.actions[1].text") == "Biblioteca"

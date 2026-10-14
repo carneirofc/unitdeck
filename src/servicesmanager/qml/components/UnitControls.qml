@@ -1,0 +1,48 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+
+// Quick controls for one service: start or stop, restart. A spinner while an action runs.
+RowLayout {
+    id: controls
+
+    property bool canStart: false
+    property bool canStop: false
+    property bool canRestart: false
+    property bool busy: false
+
+    signal requested(string verb)
+
+    spacing: 0
+
+    QQC2.BusyIndicator {
+        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+        running: controls.busy
+        visible: controls.busy
+        Accessible.name: i18n("Working…")
+    }
+    QQC2.ToolButton {
+        visible: !controls.busy
+        enabled: controls.canStop || controls.canStart
+        text: controls.canStop ? i18n("Stop") : i18n("Start")
+        icon.name: controls.canStop ? "media-playback-stop" : "media-playback-start"
+        display: QQC2.AbstractButton.IconOnly
+        QQC2.ToolTip.text: text
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        onClicked: controls.requested(controls.canStop ? "stop" : "start")
+    }
+    QQC2.ToolButton {
+        visible: !controls.busy
+        enabled: controls.canRestart
+        text: i18n("Restart")
+        icon.name: "view-refresh"
+        display: QQC2.AbstractButton.IconOnly
+        QQC2.ToolTip.text: text
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        onClicked: controls.requested("restart")
+    }
+}

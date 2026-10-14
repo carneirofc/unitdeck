@@ -1,0 +1,61 @@
+<p align="center"><img src="src/servicesmanager/data/icons/io.github.carneirofc.servicesmanager.svg" width="128" alt="UnitDeck logo"></p>
+
+# Services Manager
+
+A KDE-native desktop app to **see, identify and control systemd services**, both
+system-level (`systemctl`) and user-level (`systemctl --user`).
+
+- **Dashboard**: counts (active, failed, yours, all) that open the library filtered,
+  services that need attention, the services you pinned, and *your* services.
+- **Library**: every service of both levels as cards or a list; search, and filter by
+  level (system/user), state (active, failed, inactive, autostart on/off) and origin.
+- **Identify**: each unit is labelled by where its unit file lives. **Yours** means it was
+  written on this machine (`/etc/systemd`, `~/.config/systemd/user`, `/usr/local`, …).
+  **Package** means a package shipped it (the owning pacman package is named on the unit's
+  page). **Generated** means a generator made it at boot (e.g. XDG autostart entries).
+  **Transient** means it was created at runtime (apps the desktop launched; hidden by
+  default).
+- **Control**: start, stop, restart, reload, enable/disable autostart, mask/unmask, clear
+  a failure, `daemon-reload`. Stopping or restarting a system service and masking ask
+  first.
+- **Unit page**: status, command line, PID, memory, CPU time, restart policy, drop-ins…;
+  the journal, followed live; the unit file with its drop-ins (`systemctl cat`); open the
+  unit file in your editor or file manager.
+- Watches for changes (a cheap state poll, every 3 s by default) and notifies you when a
+  pinned service, or one of yours, fails.
+
+It follows your Plasma theme, colours, icons, fonts and animation speed, and speaks
+Brazilian Portuguese (`LANGUAGE=pt_BR`).
+
+## How permissions work
+
+The app runs as you and calls `systemctl`/`journalctl`, like you would in a terminal. User
+services need nothing extra. For system services, systemd asks **polkit**, and your
+desktop's authentication agent (`polkit-kde-agent` on Plasma) shows its password dialog.
+The app never runs anything as root itself. Reading the system journal needs membership in
+`wheel`, `adm` or `systemd-journal`. Otherwise the Log tab says so.
+
+## Run, test, package
+
+Built from the [claude-instructions](https://github.com/carneirofc/claude-instructions)
+`qt-kde-desktop` Python template: PySide6, Kirigami and KF6 come from pacman, never PyPI.
+
+    sudo pacman -S --needed $(scripts/setup.sh --deps)
+    scripts/setup.sh                   # .venv on the system Python + system PySide6
+    scripts/dev.sh                     # run from source
+    scripts/dev.sh pytest -q           # headless tests against a pretend systemd
+    scripts/i18n.sh update             # refresh po/ after changing strings
+    scripts/package.sh -si             # build the pacman package from HEAD and install it
+    scripts/install.sh                 # or: a per-user install without a package
+
+## Where things are
+
+    src/servicesmanager/core/systemd.py   systemctl/journalctl: query, parse, classify, act (no Qt)
+    src/servicesmanager/core/store.py     pinned services (sqlite, ~/.local/share/servicesmanager)
+    src/servicesmanager/qt/services.py    snapshot + polling, dashboard/library rows, actions
+    src/servicesmanager/qt/details.py     one unit: facts, live journal, unit file
+    src/servicesmanager/qml/              Main.qml, pages/, components/
+    tests/fakes.py                        the pretend systemd the tests run against
+
+Settings live in `~/.config/servicesmanagerrc`; window size and library filters in
+`~/.local/state/servicesmanager/`.

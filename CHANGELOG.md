@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Dashboard: active, failed, yours and total counts; services needing attention; pinned
+  services; your own services.
+- Library of every system and user service as cards or a list, with search and filters by
+  level, state and origin.
+- Origin labels telling services written on this machine apart from packaged, generated
+  and transient ones; the owning pacman package on a unit's page.
+- Start, stop, restart, reload, enable/disable autostart, mask/unmask, clear failure and
+  daemon-reload, with polkit authorization for system services and confirmation before
+  stopping, restarting or masking system services.
+- Unit page with properties, a live-followed journal and the unit file with drop-ins.
+- Change polling and a desktop notification when a pinned or own service fails.
+- Brazilian Portuguese translation.

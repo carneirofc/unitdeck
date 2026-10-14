@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream: what Discover and other software centers show. Validated by
+     appstreamcli in the PKGBUILD check(). No double hyphen in XML comments. -->
+<component type="desktop-application">
+  <id>io.github.carneirofc.servicesmanager</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Services Manager</name>
+  <name xml:lang="pt-BR">Gerenciador de Serviços</name>
+  <summary>See, identify and control your systemd services</summary>
+  <summary xml:lang="pt-BR">Veja, identifique e controle seus serviços do systemd</summary>
+  <description>
+    <p>
+      A dashboard and a library of every systemd service on the machine, system and user
+      level. It tells your own services apart from the ones packages ship, shows what
+      failed, follows each service's log, and starts, stops, restarts, enables and disables
+      them. System-level actions ask for authorization through your desktop's dialog.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.carneirofc.servicesmanager.desktop</launchable>
+  <developer id="io.github.carneirofc">
+    <name>carneirofc</name>
+  </developer>
+  <url type="homepage">https://github.com/carneirofc/unitdeck</url>
+  <url type="bugtracker">https://github.com/carneirofc/unitdeck/issues</url>
+  <provides>
+    <binary>servicesmanager</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-10-14"/>
+  </releases>
+</component>

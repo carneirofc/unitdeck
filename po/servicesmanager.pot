@@ -1,0 +1,780 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the servicesmanager package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: servicesmanager\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 06:43-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/servicesmanager/qml/Main.qml:21 src/servicesmanager/qml/Main.qml:123
+msgid "Services Manager"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:77
+msgid "Stop %1?"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:78
+msgid "Programs that rely on this system service may stop working until it runs again."
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:79
+msgid "Stop Service"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:82
+msgid "Restart %1?"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:83
+msgid "It stops for a moment: programs using it may lose their connection."
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:84
+msgid "Restart Service"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:87
+msgid "Mask %1?"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:88
+msgid "A masked service cannot be started, not even by other services, until it is unmasked."
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:89
+msgid "Mask Service"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:131
+#: src/servicesmanager/qml/pages/DashboardPage.qml:17
+msgid "Dashboard"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:133
+#: src/servicesmanager/qml/pages/LibraryPage.qml:34
+#: src/servicesmanager/qml/pages/SettingsPage.qml:35
+msgid "Library"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:135
+#: src/servicesmanager/qml/pages/SettingsPage.qml:14
+msgid "Settings"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:138
+msgid "About Services Manager"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:140
+msgid "Quit"
+msgstr ""
+
+#: src/servicesmanager/qml/Main.qml:166
+msgid "Cancel"
+msgstr ""
+
+#: src/servicesmanager/qml/components/BusyLine.qml:11
+msgid "Loading"
+msgstr ""
+
+#: src/servicesmanager/qml/components/ServiceCard.qml:38
+#: src/servicesmanager/qml/components/ServiceRow.qml:39
+msgid "%1, %2"
+msgstr ""
+
+#: src/servicesmanager/qml/components/ServiceCard.qml:76
+#: src/servicesmanager/qml/components/ServiceRow.qml:60
+#: src/servicesmanager/qml/pages/DashboardPage.qml:133
+msgid "Pinned"
+msgstr ""
+
+#: src/servicesmanager/qml/components/StatTile.qml:17
+#: src/servicesmanager/qt/services.py:170
+msgid "%1: %2"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitControls.qml:24
+msgid "Working…"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitControls.qml:29
+#: src/servicesmanager/qml/components/UnitMenu.qml:24
+#: src/servicesmanager/qml/pages/UnitPage.qml:33
+msgid "Start"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitControls.qml:29
+#: src/servicesmanager/qml/components/UnitMenu.qml:29
+#: src/servicesmanager/qml/pages/UnitPage.qml:33
+msgid "Stop"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitControls.qml:40
+#: src/servicesmanager/qml/components/UnitMenu.qml:34
+#: src/servicesmanager/qml/pages/UnitPage.qml:39
+#: src/servicesmanager/qml/pages/UnitPage.qml:154
+msgid "Restart"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:18
+msgid "Details"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:39
+#: src/servicesmanager/qml/pages/UnitPage.qml:61
+msgid "Reload Configuration"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:45
+#: src/servicesmanager/qml/pages/UnitPage.qml:44
+msgid "Disable Autostart"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:45
+#: src/servicesmanager/qml/pages/UnitPage.qml:44
+msgid "Enable Autostart"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:51
+msgid "Pin to Dashboard"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:51
+msgid "Unpin from Dashboard"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:57
+#: src/servicesmanager/qml/pages/UnitPage.qml:91
+#: src/servicesmanager/qml/pages/UnitPage.qml:158
+msgid "Clear Failure"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:62
+#: src/servicesmanager/qml/pages/UnitPage.qml:97
+msgid "Mask…"
+msgstr ""
+
+#: src/servicesmanager/qml/components/UnitMenu.qml:62
+#: src/servicesmanager/qml/pages/UnitPage.qml:97
+msgid "Unmask"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:21
+#: src/servicesmanager/qml/pages/LibraryPage.qml:64
+#: src/servicesmanager/qml/pages/LibraryPage.qml:255
+msgid "Refresh"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:27
+#: src/servicesmanager/qml/pages/LibraryPage.qml:77
+#: src/servicesmanager/qml/pages/UnitPage.qml:85
+msgid "Reload Unit Files"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:43
+#: src/servicesmanager/qml/pages/LibraryPage.qml:162
+msgid "Retry"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:82
+#: src/servicesmanager/qml/pages/LibraryPage.qml:242
+msgid "Asking systemd…"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:91
+#: src/servicesmanager/qml/pages/LibraryPage.qml:20
+msgid "Active"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:92
+msgid "Running, or done starting"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:100
+#: src/servicesmanager/qml/pages/LibraryPage.qml:21
+#: src/servicesmanager/qt/services.py:58
+msgid "Failed"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:107
+#: src/servicesmanager/qml/pages/LibraryPage.qml:28
+#: src/servicesmanager/qt/services.py:77
+msgid "Yours"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:108
+msgid "Unit files written on this machine"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:115
+msgid "All services"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:116
+msgid "%1 system · %2 user"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:124
+msgid "Needs attention"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:144
+msgid "Nothing pinned yet"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:145
+msgid "Pin the services you look after to keep them here: right-click one, or use Pin on its page."
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:147
+msgid "Open Library"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/DashboardPage.qml:154
+msgid "Your services"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:19
+msgid "Any state"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:22
+#: src/servicesmanager/qt/services.py:60
+msgid "Inactive"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:23
+msgid "Autostart enabled"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:24
+msgid "Autostart disabled"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:27
+msgid "Any origin"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:29
+msgid "From packages"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:30
+#: src/servicesmanager/qt/services.py:68 src/servicesmanager/qt/services.py:78
+msgid "Generated"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:31
+#: src/servicesmanager/qt/services.py:69 src/servicesmanager/qt/services.py:78
+msgid "Transient"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:55
+msgid "Show as Cards"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:55
+msgid "Show as List"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:71
+#: src/servicesmanager/qml/pages/LibraryPage.qml:255
+msgid "Clear Filters"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:105
+msgid "Search services…"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:114
+msgid "All Levels"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:115
+#: src/servicesmanager/qt/services.py:84
+msgid "System"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:116
+#: src/servicesmanager/qt/services.py:84
+msgid "User"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:148
+msgid "%1 service"
+msgid_plural "%1 services"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:250
+msgid "No service matches"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:250
+msgid "No services found"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:252
+msgid "Try another search, or clear the filters."
+msgstr ""
+
+#: src/servicesmanager/qml/pages/LibraryPage.qml:253
+msgid "systemd did not list any service. Is it running?"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:16
+msgid "Watching"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:19
+msgid "Check for changes every (seconds)"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:28
+msgid "Log lines to show"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:38
+msgid "Show transient and missing services"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:39
+msgid "Services the desktop creates for running apps, and services other units refer to that have no unit file."
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:45
+msgid "Unit files"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:48
+msgid "Reload unit files"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/SettingsPage.qml:49
+msgid "After editing a unit file: systemctl daemon-reload, system and user level."
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:19
+msgid "Service"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:53
+msgid "Pin"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:53
+msgid "Unpin"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:67
+msgid "Open Unit File"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:73
+msgid "Show in File Manager"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:79
+msgid "Copy Name"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:151
+msgid "This service failed. Its log usually says why."
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:166
+msgid "Overview"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:167
+msgid "Log"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:168
+msgid "Unit File"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:177
+msgid "No service selected"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:233
+msgid "Following the log"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:233
+msgid "Not following"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:238
+msgid "Follow"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:238
+msgid "Pause"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:243
+msgid "Copy"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:297
+msgid "Nothing logged"
+msgstr ""
+
+#: src/servicesmanager/qml/pages/UnitPage.qml:298
+msgid "This service has not written to the journal recently."
+msgstr ""
+
+#: src/servicesmanager/qt/commands.py:50
+msgid "%1 is not installed"
+msgstr ""
+
+#: src/servicesmanager/qt/commands.py:79
+msgid "%1 stopped"
+msgstr ""
+
+#: src/servicesmanager/qt/commands.py:81
+msgid "%1 finished"
+msgstr ""
+
+#: src/servicesmanager/qt/commands.py:83
+msgid "%1 failed with exit code %2"
+msgstr ""
+
+#: src/servicesmanager/qt/commands.py:87
+msgid "Could not start %1: %2"
+msgstr ""
+
+#: src/servicesmanager/qt/controller.py:102
+msgid "See, identify and control your systemd services"
+msgstr ""
+
+#: src/servicesmanager/qt/controller.py:107
+msgid "Author"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:48
+msgid "%1 ms"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:50
+msgid "%1 s"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:53
+msgid "%1 min %2 s"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:55
+msgid "%1 h %2 min"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:68
+msgid "%1 (package %2)"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:71
+msgid "%1 (preset: %2)"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:73
+msgid "Status"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:74
+msgid "Description"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:75
+msgid "Level"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:76
+msgid "Starts on its own"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:77
+msgid "Comes from"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:78
+msgid "Unit file"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:79
+msgid "Drop-ins"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:80
+msgid "Command"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:81
+msgid "Type"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:82
+msgid "Restart policy"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:83
+msgid "Runs as"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:84
+msgid "Working folder"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:85
+msgid "Main process"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:86
+msgid "Tasks"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:87
+msgid "Memory"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:88
+msgid "CPU time"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:89
+msgid "Restarts"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:90
+msgid "Last result"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:91
+msgid "Says"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:92
+msgid "Started by"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:93
+msgid "Wanted by"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:94
+msgid "Documentation"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:217
+msgid "Cannot show the unit file: %1"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:294
+msgid "No application opens %1"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:305
+msgid "Copied %1"
+msgstr ""
+
+#: src/servicesmanager/qt/details.py:311
+msgid "Copied the log"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:58
+msgid "Done"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:58
+msgid "Running"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:59
+msgid "Reloading"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:59
+msgid "Starting"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:59
+msgid "Stopping"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:60
+msgid "Restarting"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:66
+msgid "Enabled"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:66
+msgid "Enabled (runtime)"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:67
+msgid "Disabled"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:67
+msgid "Masked"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:67
+msgid "Static"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:68
+msgid "Masked (runtime)"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:69
+msgid "Alias"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:69
+msgid "Indirect"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:70
+msgid "Invalid"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:70
+msgid "Linked"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:70
+msgid "Linked (runtime)"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:71
+msgid "No unit file"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:77
+msgid "Package"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:79
+msgid "Missing"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:95
+msgid "since %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:148
+msgid "Started %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:148
+msgid "Stopped %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:149
+msgid "Reloaded %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:149
+msgid "Restarted %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:150
+msgid "Enabled %1: it starts on its own from now on"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:151
+msgid "Disabled %1: it no longer starts on its own"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:152
+msgid "Masked %1: it cannot be started until unmasked"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:153
+msgid "Unmasked %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:154
+msgid "Cleared the failure of %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:160
+msgid "Could not start %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:161
+msgid "Could not stop %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:162
+msgid "Could not restart %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:163
+msgid "Could not reload %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:164
+msgid "Could not enable %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:165
+msgid "Could not disable %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:166
+msgid "Could not mask %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:167
+msgid "Could not unmask %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:168
+msgid "Could not clear the failure of %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:322
+msgid "%1 failed (%2)"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:324
+msgid "Service failed"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:438
+msgid "Reloaded the unit files"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:514
+msgid "System services: %1"
+msgstr ""
+
+#: src/servicesmanager/qt/services.py:515
+msgid "User services: %1"
+msgstr ""
+
+#: src/servicesmanager/qt/settings.py:28
+msgid "The refresh interval must be within 1–300 seconds."
+msgstr ""
+
+#: src/servicesmanager/qt/settings.py:30
+msgid "The log length must be within 50–5000 lines."
+msgstr ""

@@ -1,0 +1,173 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+
+// The window shell: navigation, toasts, confirmations. Pages own their content.
+// No colour, pixel size or duration literal anywhere: Kirigami.Theme and Kirigami.Units
+// carry the user's colour scheme, fonts, icon theme, scale and animation speed.
+Kirigami.ApplicationWindow {
+    id: root
+
+    required property QtObject app
+    property string currentPage: ""
+
+    readonly property var pageUrls: ({
+        "dashboard": "pages/DashboardPage.qml",
+        "library": "pages/LibraryPage.qml",
+        "settings": "pages/SettingsPage.qml"
+    })
+
+    title: i18n("Services Manager")
+    width: app.windowWidth > 0 ? app.windowWidth : Kirigami.Units.gridUnit * 64
+    height: app.windowHeight > 0 ? app.windowHeight : Kirigami.Units.gridUnit * 40
+    minimumWidth: Kirigami.Units.gridUnit * 22
+    minimumHeight: Kirigami.Units.gridUnit * 20
+
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
+    pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.ShowBackButton
+    pageStack.columnView.columnResizeMode: wideScreen
+        ? Kirigami.ColumnView.DynamicColumns : Kirigami.ColumnView.SingleColumn
+
+    // Pages are created once and kept: their scroll position and state survive switching.
+    Kirigami.PagePool { id: pool }
+
+    function showPage(name: string): void {
+        if (!(name in pageUrls))
+            name = "dashboard";
+        const page = pool.loadPage(Qt.resolvedUrl(pageUrls[name]));
+        if (pageStack.depth === 1 && pageStack.currentItem === page)
+            return;
+        app.details.close();
+        pageStack.clear();
+        pageStack.push(page);
+        currentPage = name;
+        app.saveState("page", name);
+        pageEnter.page = page;
+        pageEnter.restart();
+    }
+
+    // A service's page: a second column next to the list when there is room, else on top.
+    function openUnit(key: string): void {
+        app.details.open(key);
+        const page = pool.loadPage(Qt.resolvedUrl("pages/UnitPage.qml"));
+        if (pageStack.depth > 1 && pageStack.get(1) === page) {
+            pageStack.currentIndex = 1;
+            return;
+        }
+        while (pageStack.depth > 1)
+            pageStack.removePage(pageStack.depth - 1);
+        pageStack.push(page);
+    }
+
+    // Every action goes through here: the ones that can cut other programs off ask first.
+    function request(key: string, verb: string): void {
+        const row = app.services.rowFor(key);
+        if (!row.key)
+            return;
+        const risky = verb === "mask"
+            || (row.scope === "system" && (verb === "stop" || verb === "restart"));
+        if (!risky) {
+            app.services.act(key, verb);
+            return;
+        }
+        confirm.key = key;
+        confirm.verb = verb;
+        if (verb === "stop") {
+            confirm.title = i18n("Stop %1?", row.name);
+            confirm.subtitle = i18n("Programs that rely on this system service may stop working until it runs again.");
+            confirm.actionText = i18n("Stop Service");
+            confirm.actionIcon = "media-playback-stop";
+        } else if (verb === "restart") {
+            confirm.title = i18n("Restart %1?", row.name);
+            confirm.subtitle = i18n("It stops for a moment: programs using it may lose their connection.");
+            confirm.actionText = i18n("Restart Service");
+            confirm.actionIcon = "view-refresh";
+        } else {
+            confirm.title = i18n("Mask %1?", row.name);
+            confirm.subtitle = i18n("A masked service cannot be started, not even by other services, until it is unmasked.");
+            confirm.actionText = i18n("Mask Service");
+            confirm.actionIcon = "lock";
+        }
+        confirm.open();
+    }
+
+    function showAbout(): void {
+        pageStack.pushDialogLayer(Qt.createComponent("org.kde.kirigamiaddons.formcard", "AboutPage"),
+                                  { aboutData: app.aboutData });
+    }
+
+    Component.onCompleted: showPage(app.loadState("page", "dashboard"))
+
+    // One shared enter animation, retargeted per page. If it is cut short (a fast page
+    // switch), onStopped puts the page back to fully visible.
+    ParallelAnimation {
+        id: pageEnter
+        property Item page
+        NumberAnimation { target: pageEnter.page; property: "opacity"; from: 0; to: 1
+                          duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+        NumberAnimation { target: pageEnter.page; property: "scale"; from: 0.98; to: 1
+                          duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
+        onStopped: if (page) { page.opacity = 1; page.scale = 1; }
+    }
+
+    component PageAction: Kirigami.Action {
+        required property string name
+        checkable: true
+        checked: root.currentPage === name
+        onTriggered: root.showPage(name)
+    }
+
+    // Wide: a sidebar. Medium: icons only. Narrow: a hamburger menu over the content.
+    globalDrawer: Kirigami.GlobalDrawer {
+        title: i18n("Services Manager")
+        titleIcon: root.app.iconSource
+        isMenu: !root.wideScreen && Kirigami.Settings.isMobile
+        modal: !root.wideScreen
+        collapsible: true
+        collapsed: root.width < Kirigami.Units.gridUnit * 45
+        showHeaderWhenCollapsed: true
+        actions: [
+            PageAction { name: "dashboard"; text: i18n("Dashboard"); icon.name: "dashboard-show"
+                         shortcut: "Ctrl+1" },
+            PageAction { name: "library"; text: i18n("Library"); icon.name: "view-list-icons"
+                         shortcut: "Ctrl+2" },
+            PageAction { name: "settings"; text: i18n("Settings"); icon.name: "configure"
+                         shortcut: StandardKey.Preferences },
+            Kirigami.Action { separator: true },
+            Kirigami.Action { text: i18n("About Services Manager"); icon.name: "help-about"
+                              onTriggered: root.showAbout() },
+            Kirigami.Action { text: i18n("Quit"); icon.name: "application-exit"
+                              shortcut: StandardKey.Quit; onTriggered: root.close() }
+        ]
+    }
+
+    // Controllers speak; the window shows. Errors stay longer.
+    Connections {
+        target: root.app
+        function onMessage(text: string): void { root.showPassiveNotification(text) }
+        function onProblem(text: string): void { root.showPassiveNotification(text, "long") }
+    }
+
+    Kirigami.PromptDialog {
+        id: confirm
+        property string key: ""
+        property string verb: ""
+        property string actionText: ""
+        property string actionIcon: ""
+        standardButtons: Kirigami.Dialog.NoButton
+        customFooterActions: [
+            Kirigami.Action {
+                text: confirm.actionText
+                icon.name: confirm.actionIcon
+                onTriggered: { root.app.services.act(confirm.key, confirm.verb); confirm.close(); }
+            },
+            Kirigami.Action {
+                text: i18n("Cancel"); icon.name: "dialog-cancel"
+                onTriggered: confirm.close()
+            }
+        ]
+    }
+
+    onClosing: app.saveWindow(width, height)
+}
