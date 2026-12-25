@@ -6,16 +6,19 @@ It owns the page controllers and routes their feedback: page controllers call
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from functools import partial
 from typing import Any
 
 from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtDBus import QDBusConnection
 from PySide6.QtGui import QWindow
 
 from servicesmanager import APP_ID, APP_NAME, DISPLAY_NAME, __version__
 from servicesmanager.core import paths
 from servicesmanager.core.store import Store
-from servicesmanager.core.systemd import Systemd
-from servicesmanager.qt import desktop
+from servicesmanager.core.systemd import Scope, Systemd
+from servicesmanager.qt import desktop, signals
 from servicesmanager.qt.details import DetailsController
 from servicesmanager.qt.i18n import tr
 from servicesmanager.qt.props import qt_property
@@ -29,17 +32,24 @@ class AppController(QObject):
     problem = Signal(str)  # an error: a long toast
 
     def __init__(self, worker: Worker, systemd: Systemd | None = None,
+                 buses: Mapping[Scope, QDBusConnection] | None = None,
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._worker = worker
         self._state = state_store()
         self._notifier: desktop.Notifier | None = None
+        if buses is None:  # a pretend systemd never listens to the real one
+            buses = signals.real_buses() if systemd is None else {}
         systemd = systemd or Systemd()
         self.settings_ctl = SettingsController(self)
         # sqlite objects belong to the thread that made them: the store lives on the serial lane.
         self.store = worker.serial(lambda: Store(paths.data_dir() / f"{APP_NAME}.sqlite"))
         self.services_ctl = ServicesController(worker, systemd, self.store, self.settings_ctl,
                                                self, self)
+        self._signals = {scope: signals.ManagerSignals(bus, self) for scope, bus in buses.items()}
+        for scope, manager in self._signals.items():
+            manager.changed.connect(partial(self.services_ctl.signalled, scope))
+            manager.liveChanged.connect(partial(self.services_ctl.set_live, scope))
         self.details_ctl = DetailsController(worker, systemd, self.services_ctl,
                                              self.settings_ctl, self, self)
         self.services_ctl.restore_filters({
@@ -54,6 +64,8 @@ class AppController(QObject):
         if window is not None:
             self._notifier = desktop.Notifier(window)
         self.services_ctl.start()
+        for manager in self._signals.values():
+            manager.watch()
 
     def closing(self) -> None:
         """Before the engine goes: stop what would call back into a dying UI."""

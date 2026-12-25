@@ -21,8 +21,9 @@ system-level (`systemctl`) and user-level (`systemctl --user`).
 - **Unit page**: status, command line, PID, memory, CPU time, restart policy, drop-ins…;
   the journal, followed live; the unit file with its drop-ins (`systemctl cat`); open the
   unit file in your editor or file manager.
-- Watches for changes (a cheap state poll, every 3 s by default) and notifies you when a
-  pinned service, or one of yours, fails.
+- Watches for changes: systemd says over D-Bus when a service changed, and the app then reads
+  what did. Where that is not possible it checks every few seconds (3 by default). It notifies
+  you when a pinned service, or one of yours, fails.
 
 It follows your Plasma theme, colours, icons, fonts and animation speed, and speaks
 Brazilian Portuguese (`LANGUAGE=pt_BR`).
@@ -54,6 +55,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     src/servicesmanager/core/systemd.py   systemctl/journalctl: query, parse, classify, act (no Qt)
     src/servicesmanager/core/store.py     pinned services (sqlite, ~/.local/share/servicesmanager)
     src/servicesmanager/qt/services.py    snapshot + polling, dashboard/library rows, actions
+    src/servicesmanager/qt/signals.py     systemd's change signals over D-Bus (listening only)
     src/servicesmanager/qt/details.py     one unit: facts, live journal, unit file
     src/servicesmanager/qml/              Main.qml, pages/, components/
     tests/fakes.py                        the pretend systemd the tests run against
