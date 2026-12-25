@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QObject, QSize, QUrl
+from PySide6.QtCore import QObject, QSize, Qt, QUrl
 from PySide6.QtQml import (
     QQmlApplicationEngine,
     QQmlComponent,
@@ -17,13 +17,14 @@ from PySide6.QtQml import (
 )
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtTest import QTest
 
 from servicesmanager.app import QML_MAIN
 from servicesmanager.core.systemd import Systemd
 from servicesmanager.qt import i18n
 from servicesmanager.qt.controller import AppController
 from servicesmanager.qt.worker import Worker
-from tests.fakes import FakeSystemd
+from tests.fakes import FakeSystemd, FakeUnit
 
 
 @pytest.fixture(scope="session")
@@ -87,6 +88,22 @@ def by_name(root: QObject, name: str) -> QQuickItem:
     return next(i for i in items(root) if i.objectName() == name)
 
 
+def many(count: int) -> list[FakeUnit]:
+    return [FakeUnit(f"unit{i:03}.service", f"Unit {i}", "active" if i % 2 else "inactive",
+                     "running" if i % 2 else "dead", "disabled",
+                     f"/usr/lib/systemd/system/unit{i:03}.service") for i in range(count)]
+
+
+def shown(view: QQuickItem) -> list[str]:
+    """The keys of the cards or rows on screen, in reading order."""
+    top, height = view.property("contentY"), view.height()
+    found = [i for i in view.property("contentItem").childItems()
+             if i.property("key") and i.isVisible() and i.isEnabled()
+             and not QQmlExpression(QQmlEngine.contextForObject(i), i, "opacity === 0")
+             .evaluate()[0] and top <= i.y() < top + height]
+    return [i.property("key") for i in sorted(found, key=lambda i: (i.y(), i.x()))]
+
+
 def evaluate(root: QObject, script: str) -> Any:
     """Read QML-only types (OverlayDrawer, PromptDialog, ...) through JS: PySide6 has no
     converter for them, and wrapping them in Python can even abort the process."""
@@ -121,6 +138,75 @@ def test_the_library_filters_by_level_state_origin_and_search(window: Any, qtbot
     services.clearFilters()
     services.setSearch("BACKUP")
     qtbot.waitUntil(lambda: services.library_rows.count == 1)
+
+
+@pytest.mark.parametrize("view_name", ["grid", "list"])
+def test_the_library_shows_the_right_services_through_every_change(
+        window: Any, qtbot: Any, fake: FakeSystemd, view_name: str) -> None:
+    services = window.controller.services_ctl
+    window.resize(QSize(1400, 900))
+    fake.units["system"] = many(200)
+    services.refresh()
+    window.showPage("library")
+    if view_name == "list":
+        evaluate(window, "pageStack.currentItem.gridMode = false, true")
+    view = by_name(window, view_name)
+    qtbot.waitUntil(lambda: services.library_rows.count == 202)
+
+    def right() -> bool:
+        keys = [r.key for r in services.library_rows.rows()]
+        on_screen = shown(view)
+        return len(on_screen) > 5 and on_screen == keys[:len(on_screen)]
+
+    qtbot.waitUntil(right)
+    for change in (lambda: services.setStateFilter("inactive"),
+                   lambda: services.setStateFilter("all"),
+                   lambda: services.setSearch("unit 1"),
+                   lambda: services.setSearch(""),
+                   lambda: services.setScopeFilter("system")):
+        change()
+        qtbot.wait(20)
+        qtbot.waitUntil(right)
+
+
+def test_a_change_of_state_does_not_move_the_page_the_user_is_reading(
+        window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    services = window.controller.services_ctl
+    window.resize(QSize(1400, 900))
+    fake.units["system"] = many(200)
+    services.refresh()
+    window.showPage("library")
+    grid = by_name(window, "grid")
+    qtbot.waitUntil(lambda: services.library_rows.count == 202)
+    qtbot.wait(20)
+    grid.setProperty("contentY", 1200.0)
+    qtbot.waitUntil(lambda: len(shown(grid)) > 5)
+    fake.find("system", "unit150.service").active = "active"
+    services.poll()
+    qtbot.waitUntil(lambda: services.get("system/unit150.service").is_active)
+    qtbot.wait(20)
+    assert grid.property("contentY") == 1200.0
+
+
+def test_a_press_never_acts_on_a_service_that_took_the_pressed_ones_place(
+        window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    services = window.controller.services_ctl
+    window.resize(QSize(1400, 900))
+    window.showPage("library")
+    services.setScopeFilter("user")
+    grid = by_name(window, "grid")
+    qtbot.waitUntil(lambda: len(shown(grid)) == 2)
+    qtbot.wait(500)  # the page's entrance
+    card = next(i for i in items(grid) if i.property("key") == "user/webapp.service")
+    button = next(i for i in items(card) if i.property("text") == "Start")
+    place = button.mapToScene(button.boundingRect().center()).toPoint()
+    QTest.mousePress(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
+    assert button.property("pressed") is True
+    services.setScopeFilter("system")
+    qtbot.wait(50)
+    QTest.mouseRelease(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
+    qtbot.wait(50)
+    assert not any(verb in argv for argv in fake.ran for verb in ("start", "stop", "restart"))
 
 
 def test_starting_a_service_updates_it_and_says_so(window: Any, qtbot: Any,

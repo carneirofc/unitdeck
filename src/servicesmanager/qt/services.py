@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable, Iterable
-from dataclasses import asdict
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
-from PySide6.QtCore import QDateTime, QLocale, QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QDate, QDateTime, QLocale, QObject, QTimer, Signal, Slot
 
 from servicesmanager.core.store import Store
 from servicesmanager.core.systemd import (
@@ -115,7 +115,7 @@ def row_of(unit: Unit, *, pinned: bool, busy: bool) -> ServiceRow:
     )
 
 
-def matches(unit: Unit, *, search: str, scope: str, state: str, origin: str) -> bool:
+def matches(unit: Unit, *, scope: str, state: str, origin: str) -> bool:
     if scope != "all" and unit.scope.value != scope:
         return False
     if origin != "all" and unit.origin.value != origin:
@@ -130,17 +130,28 @@ def matches(unit: Unit, *, search: str, scope: str, state: str, origin: str) -> 
         return False
     if state == "disabled" and unit.file_state != "disabled":
         return False
-    if search:
-        needle = search.casefold()
-        return any(needle in text.casefold()
-                   for text in (unit.name, display_name(unit.name), unit.description))
     return True
 
 
-def ordered(units: Iterable[Unit]) -> list[Unit]:
-    """Failed first (they need attention), then running, then by name."""
-    return sorted(units, key=lambda u: (not u.is_failed, not u.is_active, u.name.casefold(),
-                                        u.scope.value))
+@dataclass(slots=True)
+class Entry:
+    """A unit with everything derived from it, worked out once per change of the unit and not
+    on every rebuild of the lists."""
+
+    unit: Unit
+    order: tuple[bool, bool, str, str]
+    text: str  # what the search looks in
+    row: ServiceRow
+    day: int  # the row says "since 21:03" or "since <date>" as seen on this day
+
+
+def entry_of(unit: Unit, *, pinned: bool, busy: bool, day: int) -> Entry:
+    row = row_of(unit, pinned=pinned, busy=busy)
+    return Entry(
+        unit=unit, row=row, day=day,
+        # Failed first (they need attention), then running, then by name.
+        order=(not unit.is_failed, not unit.is_active, unit.name.casefold(), unit.scope.value),
+        text="\n".join((unit.name, row.title, unit.description)).casefold())
 
 
 def done_text(verb: Verb, name: str) -> str:
@@ -185,6 +196,12 @@ class ServicesController(QObject):
         self._host = host
         self._units: dict[Scope, dict[str, Unit]] = {scope: {} for scope in Scope}
         self._errors: dict[Scope, str] = {scope: "" for scope in Scope}
+        self._entries: dict[str, Entry] = {}
+        self._pinned: frozenset[str] = frozenset()  # as of the last rebuild, like the day
+        self._day = 0
+        self._visible: list[Entry] = []  # in display order, before the library's filters
+        self._counts = dict.fromkeys(
+            ("total", "running", "failed", "enabled", "custom", "user", "system"), 0)
         self._pins: list[str] = []
         self._busy: set[str] = set()
         self._loading = 0
@@ -201,8 +218,8 @@ class ServicesController(QObject):
         self.custom_rows = RecordsModel(ServiceRow, self)
         self._poll = QTimer(self, interval=settings.current.refresh_seconds * 1000)
         self._poll.timeout.connect(self.poll)
-        self._typing = QTimer(self, singleShot=True, interval=200)  # search-as-you-type
-        self._typing.timeout.connect(self._rebuild)
+        self._typing = QTimer(self, singleShot=True, interval=0)  # keys typed in one go: once
+        self._typing.timeout.connect(self._filter)
         settings.changed.connect(self._settings_changed)
 
     # --- lifecycle ------------------------------------------------------------------------
@@ -255,6 +272,7 @@ class ServicesController(QObject):
         if job is not self._refresh_job:
             return  # a newer refresh is on its way
         self._refresh_job = None
+        changed: list[str] = []
         for snapshot in snapshots:
             old = self._units[snapshot.scope]
             if snapshot.error and not snapshot.units:
@@ -263,11 +281,11 @@ class ServicesController(QObject):
             self._watch_failures(old, fresh.values())
             self._units[snapshot.scope] = fresh
             self._errors[snapshot.scope] = snapshot.error
+            changed += [unit.key for name, unit in fresh.items() if old.get(name) != unit]
         self._loaded = True
         self._rebuild()
-        for scope in Scope:
-            for name in self._units[scope]:
-                self.unitChanged.emit(unit_key(scope, name))
+        for key in changed:
+            self.unitChanged.emit(key)
 
     @Slot()
     def poll(self) -> None:
@@ -307,13 +325,18 @@ class ServicesController(QObject):
             self._apply({scope: units})
 
     def _apply(self, found: dict[Scope, list[Unit]]) -> None:
-        if not any(found.values()):
-            return
-        for scope, units in found.items():
+        news = {scope: fresh for scope, units in found.items()
+                if (fresh := [u for u in units if self._units[scope].get(u.name) != u])}
+        shown = False
+        for scope, units in news.items():
             self._watch_failures(self._units[scope], units)
             self._units[scope] = merge(self._units[scope], units)
-        self._rebuild()
-        for units in found.values():
+            for unit in units:
+                before = self._entries.get(unit.key)
+                shown |= before is None or self._entry(unit).row is not before.row
+        if shown:  # else only what the lists do not tell: memory, CPU time
+            self._rebuild()
+        for units in news.values():
             for unit in units:
                 self.unitChanged.emit(unit.key)
 
@@ -370,26 +393,55 @@ class ServicesController(QObject):
 
     # --- rows -----------------------------------------------------------------------------
 
-    def _visible(self) -> list[Unit]:
-        hidden = set() if self._settings.current.show_transient else HIDDEN_ORIGINS
-        return [u for units in self._units.values() for u in units.values()
-                if u.origin not in hidden]
-
-    def _rows(self, units: Iterable[Unit]) -> list[ServiceRow]:
-        pins = set(self._pins)
-        return [row_of(u, pinned=u.key in pins, busy=u.key in self._busy) for u in units]
+    def _entry(self, unit: Unit) -> Entry:
+        """The unit's entry, made again only when the unit, its pin, its action or the day
+        changed. A row that reads the same stays the same object."""
+        key, day = unit_key(unit.scope, unit.name), self._day
+        pinned, busy = key in self._pinned, key in self._busy
+        entry = self._entries.get(key)
+        if entry is not None:
+            row = entry.row
+            if row.pinned is pinned and row.busy is busy and entry.day == day and (
+                    entry.unit is unit or entry.unit == unit):
+                return entry
+        fresh = entry_of(unit, pinned=pinned, busy=busy, day=day)
+        if entry is not None and entry.row == fresh.row:
+            fresh.row = entry.row
+        self._entries[key] = fresh
+        return fresh
 
     def _rebuild(self) -> None:
-        visible = self._visible()
-        everything = {u.key: u for units in self._units.values() for u in units.values()}
-        self.library_rows.set_rows(self._rows(ordered(
-            u for u in visible if matches(u, search=self._search, scope=self._scope,
-                                           state=self._state, origin=self._origin))))
-        self.pinned_rows.set_rows(self._rows(everything[k] for k in self._pins if k in everything))
-        self.attention_rows.set_rows(self._rows(ordered(u for u in visible if u.is_failed)))
-        self.custom_rows.set_rows(self._rows(ordered(
-            u for u in visible if u.origin is Origin.CUSTOM)))
+        """Every list and count, after units, pins, actions or settings changed."""
+        self._day = QDate.currentDate().toJulianDay()
+        self._pinned = frozenset(self._pins)
+        hidden = frozenset() if self._settings.current.show_transient else HIDDEN_ORIGINS
+        entries = [self._entry(u) for units in self._units.values() for u in units.values()]
+        self._entries = {e.row.key: e for e in entries}  # forgets units that are gone
+        self._visible = visible = sorted((e for e in entries if e.unit.origin not in hidden),
+                                         key=lambda e: e.order)
+        failed = [e.row for e in visible if e.unit.is_failed]
+        custom = [e.row for e in visible if e.unit.origin is Origin.CUSTOM]
+        user = sum(e.unit.scope is Scope.USER for e in visible)
+        self._counts = {
+            "total": len(visible), "failed": len(failed), "custom": len(custom),
+            "running": sum(e.unit.is_active for e in visible),
+            "enabled": sum(e.unit.is_enabled for e in visible),
+            "user": user, "system": len(visible) - user}
+        self._filter()
+        self.pinned_rows.set_rows([self._entries[k].row for k in self._pins if k in self._entries])
+        self.attention_rows.set_rows(failed)
+        self.custom_rows.set_rows(custom)
         self.changed.emit()
+
+    def _filter(self) -> None:
+        """The library: what the search and the filters leave of the visible units."""
+        needle = self._search.casefold()
+        scope, state, origin = self._scope, self._state, self._origin
+        found = [e for e in self._visible if needle in e.text] if needle else self._visible
+        if (scope, state, origin) != ("all",) * 3:
+            found = [e for e in found
+                     if matches(e.unit, scope=scope, state=state, origin=origin)]
+        self.library_rows.set_rows([e.row for e in found])
 
     # --- actions --------------------------------------------------------------------------
 
@@ -469,7 +521,7 @@ class ServicesController(QObject):
             return
         setattr(self, attribute, value)
         self.filtersChanged.emit()
-        self._rebuild()
+        self._filter()
 
     @Slot(str)
     def setSearch(self, text: str) -> None:
@@ -497,7 +549,7 @@ class ServicesController(QObject):
         self._state = state if state in STATE_FILTERS else "all"
         self._origin = origin if origin in ORIGIN_FILTERS else "all"
         self.filtersChanged.emit()
-        self._rebuild()
+        self._filter()
 
     @Slot()
     def clearFilters(self) -> None:
@@ -515,9 +567,6 @@ class ServicesController(QObject):
 
     # --- properties -----------------------------------------------------------------------
 
-    def _count(self, test: Callable[[Unit], bool]) -> int:
-        return sum(1 for unit in self._visible() if test(unit))
-
     def _error_text(self) -> str:
         problems = [tr("System services: %1", e) if s is Scope.SYSTEM
                     else tr("User services: %1", e) for s, e in self._errors.items() if e]
@@ -533,17 +582,13 @@ class ServicesController(QObject):
     loading = qt_property(lambda self: self._loading > 0, bool, notify=changed)
     loaded = qt_property(lambda self: self._loaded, bool, notify=changed)
     errorText = qt_property(_error_text, str, notify=changed)
-    totalCount = qt_property(lambda self: len(self._visible()), int, notify=changed)
-    runningCount = qt_property(lambda self: self._count(lambda u: u.is_active), int, notify=changed)
-    failedCount = qt_property(lambda self: self._count(lambda u: u.is_failed), int, notify=changed)
-    enabledCount = qt_property(lambda self: self._count(lambda u: u.is_enabled), int,
-                               notify=changed)
-    customCount = qt_property(lambda self: self._count(lambda u: u.origin is Origin.CUSTOM), int,
-                              notify=changed)
-    userCount = qt_property(lambda self: self._count(lambda u: u.scope is Scope.USER), int,
-                            notify=changed)
-    systemCount = qt_property(lambda self: self._count(lambda u: u.scope is Scope.SYSTEM), int,
-                              notify=changed)
+    totalCount = qt_property(lambda self: self._counts["total"], int, notify=changed)
+    runningCount = qt_property(lambda self: self._counts["running"], int, notify=changed)
+    failedCount = qt_property(lambda self: self._counts["failed"], int, notify=changed)
+    enabledCount = qt_property(lambda self: self._counts["enabled"], int, notify=changed)
+    customCount = qt_property(lambda self: self._counts["custom"], int, notify=changed)
+    userCount = qt_property(lambda self: self._counts["user"], int, notify=changed)
+    systemCount = qt_property(lambda self: self._counts["system"], int, notify=changed)
     search = qt_property(lambda self: self._search, str, notify=filtersChanged)
     scopeFilter = qt_property(lambda self: self._scope, str, notify=filtersChanged)
     stateFilter = qt_property(lambda self: self._state, str, notify=filtersChanged)
