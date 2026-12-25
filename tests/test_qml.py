@@ -3,6 +3,7 @@ warning, and behaves."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -96,13 +97,12 @@ def many(count: int) -> list[FakeUnit]:
 
 
 def shown(view: QQuickItem) -> list[str]:
-    """The keys of the cards or rows on screen, in reading order."""
-    top, height = view.property("contentY"), view.height()
-    found = [i for i in view.property("contentItem").childItems()
-             if i.property("key") and i.isVisible() and i.isEnabled()
-             and not QQmlExpression(QQmlEngine.contextForObject(i), i, "opacity === 0")
-             .evaluate()[0] and top <= i.y() < top + height]
-    return [i.property("key") for i in sorted(found, key=lambda i: (i.y(), i.x()))]
+    """The keys of the cards or rows on screen, in reading order. The view is asked for them:
+    its children also include the ones it put away to use again."""
+    return json.loads(evaluate(view, """JSON.stringify(
+        Array.from({ length: count }, (_, i) => itemAtIndex(i))
+            .filter(item => item && item.y + item.height > contentY && item.y < contentY + height)
+            .sort((a, b) => a.y - b.y || a.x - b.x).map(item => item.key))"""))
 
 
 def evaluate(root: QObject, script: str) -> Any:
@@ -204,7 +204,8 @@ def test_a_press_never_acts_on_a_service_that_took_the_pressed_ones_place(
     QTest.mousePress(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
     assert button.property("pressed") is True
     services.setScopeFilter("system")
-    qtbot.wait(50)
+    qtbot.waitUntil(lambda: len(shown(grid)) == 3)
+    assert button.property("pressed") is False
     QTest.mouseRelease(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
     qtbot.wait(50)
     assert not any(verb in argv for argv in fake.ran for verb in ("start", "stop", "restart"))
