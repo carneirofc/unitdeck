@@ -380,6 +380,14 @@ Runner = Callable[[Sequence[str], float], Awaitable[Completed]]
 _ENV = {"SYSTEMD_COLORS": "0", "SYSTEMD_PAGER": "", "SYSTEMD_URLIFY": "0"}
 
 
+class CommandError(RuntimeError):
+    pass
+
+
+def _late(argv: Sequence[str], timeout: float) -> CommandError:
+    return CommandError(f"{argv[0]} did not answer within {timeout:g} s")
+
+
 async def run_command(argv: Sequence[str], timeout: float) -> Completed:
     """Run a program without a shell; kill it when the timeout passes or the job is cancelled."""
     if shutil.which(argv[0]) is None:
@@ -389,16 +397,15 @@ async def run_command(argv: Sequence[str], timeout: float) -> Completed:
         stderr=asyncio.subprocess.PIPE, env={**os.environ, **_ENV})
     try:
         out, err = await asyncio.wait_for(process.communicate(), timeout)
-    except (asyncio.CancelledError, TimeoutError):
-        process.kill()
+    except (asyncio.CancelledError, TimeoutError) as error:
+        if process.returncode is None:
+            process.kill()
         await process.wait()
+        if isinstance(error, TimeoutError):
+            raise _late(argv, timeout) from None
         raise
     return Completed(process.returncode or 0, out.decode(errors="replace"),
                      err.decode(errors="replace"))
-
-
-class CommandError(RuntimeError):
-    pass
 
 
 def _failure(result: Completed, argv: Sequence[str]) -> CommandError:
@@ -413,7 +420,10 @@ class Systemd:
         self._run = runner
 
     async def _ok(self, argv: Sequence[str], timeout: float = QUERY_TIMEOUT) -> str:
-        result = await self._run(argv, timeout)
+        try:
+            result = await self._run(argv, timeout)
+        except TimeoutError:
+            raise _late(argv, timeout) from None
         if result.code != 0:
             raise _failure(result, argv)
         return result.out
@@ -428,7 +438,7 @@ class Systemd:
                 systemctl(scope, "list-units", f"--type={UNIT_TYPE}", "--all", "-o", "json")))
             names = sorted({n for n in (*files, *loaded) if not is_template(n)})
             return Snapshot(scope, tuple(await self.show(scope, names)))
-        except (CommandError, FileNotFoundError, ValueError) as error:
+        except (CommandError, OSError, ValueError) as error:
             return Snapshot(scope, (), str(error))
 
     async def states(self, scope: Scope) -> dict[str, tuple[str, str, str]]:
@@ -469,7 +479,7 @@ class Systemd:
             return ""
         try:
             result = await self._run(["pacman", "-Qqo", path], QUERY_TIMEOUT)
-        except (FileNotFoundError, OSError):
+        except (CommandError, OSError):
             return ""
         return result.out.strip().splitlines()[0] if result.code == 0 and result.out.strip() else ""
 

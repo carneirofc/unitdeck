@@ -124,7 +124,9 @@ class Bench:
 
     def run(self) -> dict[str, float]:
         services, window = self.services, self.window
-        polled = lambda: services._poll_job is None  # noqa: E731
+        # The first name is from versions with one poll job for both scopes: compare with them.
+        polled = lambda: not (getattr(services, "_poll_job", None)  # noqa: E731
+                              or getattr(services, "_poll_jobs", None))
         refreshed = lambda: not services.loading  # noqa: E731
 
         self.measure("refresh (dashboard)", lambda _i: services.refresh(), refreshed,
