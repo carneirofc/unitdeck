@@ -486,8 +486,8 @@ class Systemd:
 
     async def package_of(self, unit: Unit) -> str:
         """The pacman package owning a packaged unit's file, or "" (the user's own units, other
-        distributions, unowned files). pacman reads its whole database for each question, which
-        takes longer than all of systemd's answers together: it is asked once per file, until
+        distributions, unowned files). pacman reads its whole database for each question, many
+        times slower than systemd's answer about the unit: it is asked once per file, until
         ``forget_packages``."""
         path = unit.path
         if unit.origin is not Origin.VENDOR or not path or shutil.which("pacman") is None:

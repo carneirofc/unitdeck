@@ -132,7 +132,7 @@ class DetailsController(QObject):
         self._incoming: list[LineRow] = []
         self._log_note = ""
         self._serial = 0
-        self._flush = QTimer(self, singleShot=True, interval=FLUSH_MS)
+        self._flush = QTimer(self, singleShot=True)
         self._flush.timeout.connect(self._flush_lines)
         self._tick = QTimer(self, interval=settings.current.refresh_seconds * 1000)
         self._tick.timeout.connect(self._reload_quietly)
@@ -283,7 +283,7 @@ class DetailsController(QObject):
                                       time=log_time(entry.time_us), source=source,
                                       tone=entry.tone))
         if not self._flush.isActive():
-            self._flush.start()
+            self._flush.start(FLUSH_MS if self.log_rows.count else 0)  # the first ones at once
 
     def _flush_lines(self) -> None:
         rows, self._incoming = self._incoming, []
