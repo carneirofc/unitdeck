@@ -44,6 +44,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     scripts/setup.sh                   # .venv on the system Python + system PySide6
     scripts/dev.sh                     # run from source
     scripts/dev.sh pytest -q           # headless tests against a pretend systemd
+    scripts/dev.sh python benchmarks/run.py   # timings; --real: startup on this machine
     scripts/i18n.sh update             # refresh po/ after changing strings
     scripts/package.sh -si             # build the pacman package from HEAD and install it
     scripts/install.sh                 # or: a per-user install without a package
@@ -56,6 +57,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     src/servicesmanager/qt/details.py     one unit: facts, live journal, unit file
     src/servicesmanager/qml/              Main.qml, pages/, components/
     tests/fakes.py                        the pretend systemd the tests run against
+    benchmarks/run.py                     how long what a user feels takes, on 100-2000 pretend units
 
 Settings live in `~/.config/servicesmanagerrc`; window size and library filters in
 `~/.local/state/servicesmanager/`.

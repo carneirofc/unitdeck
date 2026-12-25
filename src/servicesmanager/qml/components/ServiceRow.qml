@@ -61,12 +61,12 @@ QQC2.ItemDelegate {
             subtitle: row.description
             selected: row.highlighted
         }
-        Kirigami.Icon {
+        Loader {
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
             Layout.preferredHeight: Kirigami.Units.iconSizes.small
-            visible: row.pinned
-            source: "pin"
-            Accessible.name: i18n("Pinned")
+            active: row.pinned
+            visible: active
+            sourceComponent: Kirigami.Icon { source: "pin"; Accessible.name: i18n("Pinned") }
         }
         QQC2.Label {
             visible: row.since !== "" && row.width > Kirigami.Units.gridUnit * 36

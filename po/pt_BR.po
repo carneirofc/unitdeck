@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: servicesmanager\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:23-0300\n"
+"POT-Creation-Date: 2026-12-25 17:28-0300\n"
 "PO-Revision-Date: 2026-10-14 06:43-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -99,39 +99,39 @@ msgstr "Copiar"
 msgid "Select All"
 msgstr "Selecionar tudo"
 
-#: src/servicesmanager/qml/components/ServiceCard.qml:38
-#: src/servicesmanager/qml/components/ServiceRow.qml:39
+#: src/servicesmanager/qml/components/ServiceCard.qml:47
+#: src/servicesmanager/qml/components/ServiceRow.qml:48
 msgid "%1, %2"
 msgstr "%1, %2"
 
-#: src/servicesmanager/qml/components/ServiceCard.qml:76
-#: src/servicesmanager/qml/components/ServiceRow.qml:60
+#: src/servicesmanager/qml/components/ServiceCard.qml:85
+#: src/servicesmanager/qml/components/ServiceRow.qml:69
 #: src/servicesmanager/qml/pages/DashboardPage.qml:133
 msgid "Pinned"
 msgstr "Fixados"
 
 #: src/servicesmanager/qml/components/StatTile.qml:17
-#: src/servicesmanager/qt/services.py:181
+#: src/servicesmanager/qt/services.py:190
 msgid "%1: %2"
 msgstr "%1: %2"
 
-#: src/servicesmanager/qml/components/UnitControls.qml:24
+#: src/servicesmanager/qml/components/UnitControls.qml:25
 msgid "Working…"
 msgstr "Trabalhando…"
 
-#: src/servicesmanager/qml/components/UnitControls.qml:29
+#: src/servicesmanager/qml/components/UnitControls.qml:31
 #: src/servicesmanager/qml/components/UnitMenu.qml:24
 #: src/servicesmanager/qml/pages/UnitPage.qml:33
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/servicesmanager/qml/components/UnitControls.qml:29
+#: src/servicesmanager/qml/components/UnitControls.qml:31
 #: src/servicesmanager/qml/components/UnitMenu.qml:29
 #: src/servicesmanager/qml/pages/UnitPage.qml:33
 msgid "Stop"
 msgstr "Parar"
 
-#: src/servicesmanager/qml/components/UnitControls.qml:40
+#: src/servicesmanager/qml/components/UnitControls.qml:43
 #: src/servicesmanager/qml/components/UnitMenu.qml:34
 #: src/servicesmanager/qml/pages/UnitPage.qml:39
 #: src/servicesmanager/qml/pages/UnitPage.qml:154
@@ -183,7 +183,7 @@ msgstr "Desmascarar"
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:21
 #: src/servicesmanager/qml/pages/LibraryPage.qml:64
-#: src/servicesmanager/qml/pages/LibraryPage.qml:261
+#: src/servicesmanager/qml/pages/LibraryPage.qml:257
 msgid "Refresh"
 msgstr "Atualizar"
 
@@ -199,7 +199,7 @@ msgid "Retry"
 msgstr "Tentar Novamente"
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:82
-#: src/servicesmanager/qml/pages/LibraryPage.qml:248
+#: src/servicesmanager/qml/pages/LibraryPage.qml:244
 msgid "Asking systemd…"
 msgstr "Consultando o systemd…"
 
@@ -214,13 +214,13 @@ msgstr "Rodando, ou já concluídos"
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:100
 #: src/servicesmanager/qml/pages/LibraryPage.qml:21
-#: src/servicesmanager/qt/services.py:58
+#: src/servicesmanager/qt/services.py:60
 msgid "Failed"
 msgstr "Com falha"
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:107
 #: src/servicesmanager/qml/pages/LibraryPage.qml:28
-#: src/servicesmanager/qt/services.py:77
+#: src/servicesmanager/qt/services.py:74
 msgid "Yours"
 msgstr "Seus"
 
@@ -261,7 +261,7 @@ msgid "Any state"
 msgstr "Qualquer estado"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:22
-#: src/servicesmanager/qt/services.py:60
+#: src/servicesmanager/qt/services.py:62
 msgid "Inactive"
 msgstr "Inativo"
 
@@ -282,12 +282,12 @@ msgid "From packages"
 msgstr "De pacotes"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:30
-#: src/servicesmanager/qt/services.py:68 src/servicesmanager/qt/services.py:78
+#: src/servicesmanager/qt/services.py:68 src/servicesmanager/qt/services.py:75
 msgid "Generated"
 msgstr "Gerado"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:31
-#: src/servicesmanager/qt/services.py:69 src/servicesmanager/qt/services.py:78
+#: src/servicesmanager/qt/services.py:68 src/servicesmanager/qt/services.py:75
 msgid "Transient"
 msgstr "Transitório"
 
@@ -300,7 +300,7 @@ msgid "Show as List"
 msgstr "Mostrar como Lista"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:71
-#: src/servicesmanager/qml/pages/LibraryPage.qml:261
+#: src/servicesmanager/qml/pages/LibraryPage.qml:257
 msgid "Clear Filters"
 msgstr "Limpar Filtros"
 
@@ -313,12 +313,12 @@ msgid "All Levels"
 msgstr "Todos os Níveis"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:115
-#: src/servicesmanager/qt/services.py:84
+#: src/servicesmanager/qt/services.py:93
 msgid "System"
 msgstr "Sistema"
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:116
-#: src/servicesmanager/qt/services.py:84
+#: src/servicesmanager/qt/services.py:93
 msgid "User"
 msgstr "Usuário"
 
@@ -328,19 +328,19 @@ msgid_plural "%1 services"
 msgstr[0] "%1 serviço"
 msgstr[1] "%1 serviços"
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:256
+#: src/servicesmanager/qml/pages/LibraryPage.qml:252
 msgid "No service matches"
 msgstr "Nenhum serviço corresponde"
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:256
+#: src/servicesmanager/qml/pages/LibraryPage.qml:252
 msgid "No services found"
 msgstr "Nenhum serviço encontrado"
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:258
+#: src/servicesmanager/qml/pages/LibraryPage.qml:254
 msgid "Try another search, or clear the filters."
 msgstr "Tente outra busca, ou limpe os filtros."
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:259
+#: src/servicesmanager/qml/pages/LibraryPage.qml:255
 msgid "systemd did not list any service. Is it running?"
 msgstr "O systemd não listou nenhum serviço. Ele está rodando?"
 
@@ -436,11 +436,11 @@ msgstr "Acompanhar"
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:315
+#: src/servicesmanager/qml/pages/UnitPage.qml:311
 msgid "Nothing logged"
 msgstr "Nada registrado"
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:316
+#: src/servicesmanager/qml/pages/UnitPage.qml:312
 msgid "This service has not written to the journal recently."
 msgstr "Este serviço não escreveu no journal recentemente."
 
@@ -464,11 +464,11 @@ msgstr "%1 falhou com código de saída %2"
 msgid "Could not start %1: %2"
 msgstr "Não foi possível iniciar %1: %2"
 
-#: src/servicesmanager/qt/controller.py:102
+#: src/servicesmanager/qt/controller.py:106
 msgid "See, identify and control your systemd services"
 msgstr "Veja, identifique e controle seus serviços do systemd"
 
-#: src/servicesmanager/qt/controller.py:107
+#: src/servicesmanager/qt/controller.py:111
 msgid "Author"
 msgstr "Autor"
 
@@ -600,51 +600,51 @@ msgstr "%1 copiado"
 msgid "Copied the log"
 msgstr "Log copiado"
 
-#: src/servicesmanager/qt/services.py:58
+#: src/servicesmanager/qt/services.py:59
 msgid "Done"
 msgstr "Concluído"
 
-#: src/servicesmanager/qt/services.py:58
+#: src/servicesmanager/qt/services.py:59
 msgid "Running"
 msgstr "Rodando"
 
-#: src/servicesmanager/qt/services.py:59
-msgid "Reloading"
-msgstr "Recarregando"
-
-#: src/servicesmanager/qt/services.py:59
+#: src/servicesmanager/qt/services.py:60
 msgid "Starting"
 msgstr "Iniciando"
 
-#: src/servicesmanager/qt/services.py:59
+#: src/servicesmanager/qt/services.py:61
+msgid "Reloading"
+msgstr "Recarregando"
+
+#: src/servicesmanager/qt/services.py:61
 msgid "Stopping"
 msgstr "Parando"
 
-#: src/servicesmanager/qt/services.py:60
+#: src/servicesmanager/qt/services.py:62
 msgid "Restarting"
 msgstr "Reiniciando"
 
-#: src/servicesmanager/qt/services.py:66
+#: src/servicesmanager/qt/services.py:65
 msgid "Enabled"
 msgstr "Ativado"
 
-#: src/servicesmanager/qt/services.py:66
+#: src/servicesmanager/qt/services.py:65
 msgid "Enabled (runtime)"
 msgstr "Ativado (em execução)"
 
-#: src/servicesmanager/qt/services.py:67
+#: src/servicesmanager/qt/services.py:66
 msgid "Disabled"
 msgstr "Desativado"
+
+#: src/servicesmanager/qt/services.py:66
+msgid "Static"
+msgstr "Estático"
 
 #: src/servicesmanager/qt/services.py:67
 msgid "Masked"
 msgstr "Mascarado"
 
 #: src/servicesmanager/qt/services.py:67
-msgid "Static"
-msgstr "Estático"
-
-#: src/servicesmanager/qt/services.py:68
 msgid "Masked (runtime)"
 msgstr "Mascarado (em execução)"
 
@@ -657,10 +657,6 @@ msgid "Indirect"
 msgstr "Indireto"
 
 #: src/servicesmanager/qt/services.py:70
-msgid "Invalid"
-msgstr "Inválido"
-
-#: src/servicesmanager/qt/services.py:70
 msgid "Linked"
 msgstr "Vinculado"
 
@@ -669,110 +665,114 @@ msgid "Linked (runtime)"
 msgstr "Vinculado (em execução)"
 
 #: src/servicesmanager/qt/services.py:71
+msgid "Invalid"
+msgstr "Inválido"
+
+#: src/servicesmanager/qt/services.py:71
 msgid "No unit file"
 msgstr "Sem arquivo de unidade"
 
-#: src/servicesmanager/qt/services.py:77
+#: src/servicesmanager/qt/services.py:74
 msgid "Package"
 msgstr "Pacote"
 
-#: src/servicesmanager/qt/services.py:79
+#: src/servicesmanager/qt/services.py:76
 msgid "Missing"
 msgstr "Ausente"
 
-#: src/servicesmanager/qt/services.py:95
+#: src/servicesmanager/qt/services.py:104
 msgid "since %1"
 msgstr "desde %1"
 
-#: src/servicesmanager/qt/services.py:159
+#: src/servicesmanager/qt/services.py:168
 msgid "Started %1"
 msgstr "%1 iniciado"
 
-#: src/servicesmanager/qt/services.py:159
+#: src/servicesmanager/qt/services.py:168
 msgid "Stopped %1"
 msgstr "%1 parado"
 
-#: src/servicesmanager/qt/services.py:160
+#: src/servicesmanager/qt/services.py:169
 msgid "Reloaded %1"
 msgstr "%1 recarregado"
 
-#: src/servicesmanager/qt/services.py:160
+#: src/servicesmanager/qt/services.py:169
 msgid "Restarted %1"
 msgstr "%1 reiniciado"
 
-#: src/servicesmanager/qt/services.py:161
+#: src/servicesmanager/qt/services.py:170
 msgid "Enabled %1: it starts on its own from now on"
 msgstr "%1 ativado: ele inicia sozinho a partir de agora"
 
-#: src/servicesmanager/qt/services.py:162
+#: src/servicesmanager/qt/services.py:171
 msgid "Disabled %1: it no longer starts on its own"
 msgstr "%1 desativado: ele não inicia mais sozinho"
 
-#: src/servicesmanager/qt/services.py:163
+#: src/servicesmanager/qt/services.py:172
 msgid "Masked %1: it cannot be started until unmasked"
 msgstr "%1 mascarado: não pode ser iniciado até ser desmascarado"
 
-#: src/servicesmanager/qt/services.py:164
+#: src/servicesmanager/qt/services.py:173
 msgid "Unmasked %1"
 msgstr "%1 desmascarado"
 
-#: src/servicesmanager/qt/services.py:165
+#: src/servicesmanager/qt/services.py:174
 msgid "Cleared the failure of %1"
 msgstr "Falha de %1 limpa"
 
-#: src/servicesmanager/qt/services.py:171
+#: src/servicesmanager/qt/services.py:180
 msgid "Could not start %1"
 msgstr "Não foi possível iniciar %1"
 
-#: src/servicesmanager/qt/services.py:172
+#: src/servicesmanager/qt/services.py:181
 msgid "Could not stop %1"
 msgstr "Não foi possível parar %1"
 
-#: src/servicesmanager/qt/services.py:173
+#: src/servicesmanager/qt/services.py:182
 msgid "Could not restart %1"
 msgstr "Não foi possível reiniciar %1"
 
-#: src/servicesmanager/qt/services.py:174
+#: src/servicesmanager/qt/services.py:183
 msgid "Could not reload %1"
 msgstr "Não foi possível recarregar %1"
 
-#: src/servicesmanager/qt/services.py:175
+#: src/servicesmanager/qt/services.py:184
 msgid "Could not enable %1"
 msgstr "Não foi possível ativar %1"
 
-#: src/servicesmanager/qt/services.py:176
+#: src/servicesmanager/qt/services.py:185
 msgid "Could not disable %1"
 msgstr "Não foi possível desativar %1"
 
-#: src/servicesmanager/qt/services.py:177
+#: src/servicesmanager/qt/services.py:186
 msgid "Could not mask %1"
 msgstr "Não foi possível mascarar %1"
 
-#: src/servicesmanager/qt/services.py:178
+#: src/servicesmanager/qt/services.py:187
 msgid "Could not unmask %1"
 msgstr "Não foi possível desmascarar %1"
 
-#: src/servicesmanager/qt/services.py:179
+#: src/servicesmanager/qt/services.py:188
 msgid "Could not clear the failure of %1"
 msgstr "Não foi possível limpar a falha de %1"
 
-#: src/servicesmanager/qt/services.py:354
+#: src/servicesmanager/qt/services.py:384
 msgid "%1 failed (%2)"
 msgstr "%1 falhou (%2)"
 
-#: src/servicesmanager/qt/services.py:356
+#: src/servicesmanager/qt/services.py:386
 msgid "Service failed"
 msgstr "Serviço falhou"
 
-#: src/servicesmanager/qt/services.py:499
+#: src/servicesmanager/qt/services.py:529
 msgid "Reloaded the unit files"
 msgstr "Arquivos de unidade recarregados"
 
-#: src/servicesmanager/qt/services.py:572
+#: src/servicesmanager/qt/services.py:602
 msgid "System services: %1"
 msgstr "Serviços do sistema: %1"
 
-#: src/servicesmanager/qt/services.py:573
+#: src/servicesmanager/qt/services.py:603
 msgid "User services: %1"
 msgstr "Serviços do usuário: %1"
 

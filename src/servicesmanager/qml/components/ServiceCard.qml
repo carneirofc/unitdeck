@@ -77,12 +77,12 @@ Kirigami.AbstractCard {
                 QQC2.ToolTip.text: card.title
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
-            Kirigami.Icon {
+            Loader {
                 Layout.preferredWidth: Kirigami.Units.iconSizes.small
                 Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                visible: card.pinned
-                source: "pin"
-                Accessible.name: i18n("Pinned")
+                active: card.pinned
+                visible: active
+                sourceComponent: Kirigami.Icon { source: "pin"; Accessible.name: i18n("Pinned") }
             }
         }
         QQC2.Label {

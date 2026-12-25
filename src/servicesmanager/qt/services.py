@@ -54,31 +54,39 @@ class Host(Protocol):
                        failed: bool = False) -> None: ...
 
 
+# Only the text asked for is translated: every row has several of these.
+STATUS_TEXTS = {
+    "running": lambda: tr("Running"), "exited": lambda: tr("Done"),
+    "failed": lambda: tr("Failed"), "starting": lambda: tr("Starting"),
+    "stopping": lambda: tr("Stopping"), "reloading": lambda: tr("Reloading"),
+    "restarting": lambda: tr("Restarting"), "inactive": lambda: tr("Inactive"),
+}
+FILE_STATE_TEXTS = {
+    "enabled": lambda: tr("Enabled"), "enabled-runtime": lambda: tr("Enabled (runtime)"),
+    "disabled": lambda: tr("Disabled"), "static": lambda: tr("Static"),
+    "masked": lambda: tr("Masked"), "masked-runtime": lambda: tr("Masked (runtime)"),
+    "generated": lambda: tr("Generated"), "transient": lambda: tr("Transient"),
+    "indirect": lambda: tr("Indirect"), "alias": lambda: tr("Alias"),
+    "linked": lambda: tr("Linked"), "linked-runtime": lambda: tr("Linked (runtime)"),
+    "bad": lambda: tr("Invalid"), "": lambda: tr("No unit file"),
+}
+ORIGIN_TEXTS = {
+    Origin.CUSTOM: lambda: tr("Yours"), Origin.VENDOR: lambda: tr("Package"),
+    Origin.GENERATED: lambda: tr("Generated"), Origin.TRANSIENT: lambda: tr("Transient"),
+    Origin.MISSING: lambda: tr("Missing"),
+}
+
+
 def status_text(status: str) -> str:
-    return {
-        "running": tr("Running"), "exited": tr("Done"), "failed": tr("Failed"),
-        "starting": tr("Starting"), "stopping": tr("Stopping"), "reloading": tr("Reloading"),
-        "restarting": tr("Restarting"), "inactive": tr("Inactive"),
-    }.get(status, status)
+    return STATUS_TEXTS.get(status, lambda: status)()
 
 
 def file_state_text(state: str) -> str:
-    return {
-        "enabled": tr("Enabled"), "enabled-runtime": tr("Enabled (runtime)"),
-        "disabled": tr("Disabled"), "static": tr("Static"), "masked": tr("Masked"),
-        "masked-runtime": tr("Masked (runtime)"), "generated": tr("Generated"),
-        "transient": tr("Transient"), "indirect": tr("Indirect"), "alias": tr("Alias"),
-        "linked": tr("Linked"), "linked-runtime": tr("Linked (runtime)"), "bad": tr("Invalid"),
-        "": tr("No unit file"),
-    }.get(state, state)
+    return FILE_STATE_TEXTS.get(state, lambda: state)()
 
 
 def origin_text(origin: Origin) -> str:
-    return {
-        Origin.CUSTOM: tr("Yours"), Origin.VENDOR: tr("Package"),
-        Origin.GENERATED: tr("Generated"), Origin.TRANSIENT: tr("Transient"),
-        Origin.MISSING: tr("Missing"),
-    }[origin]
+    return ORIGIN_TEXTS[origin]()
 
 
 def scope_text(scope: Scope) -> str:
