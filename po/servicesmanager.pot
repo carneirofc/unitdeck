@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: servicesmanager\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 06:43-0300\n"
+"POT-Creation-Date: 2026-12-25 17:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -90,6 +90,15 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
+#: src/servicesmanager/qml/components/CopyMenu.qml:16
+#: src/servicesmanager/qml/pages/UnitPage.qml:247
+msgid "Copy"
+msgstr ""
+
+#: src/servicesmanager/qml/components/CopyMenu.qml:21
+msgid "Select All"
+msgstr ""
+
 #: src/servicesmanager/qml/components/ServiceCard.qml:38
 #: src/servicesmanager/qml/components/ServiceRow.qml:39
 msgid "%1, %2"
@@ -102,7 +111,7 @@ msgid "Pinned"
 msgstr ""
 
 #: src/servicesmanager/qml/components/StatTile.qml:17
-#: src/servicesmanager/qt/services.py:170
+#: src/servicesmanager/qt/services.py:181
 msgid "%1: %2"
 msgstr ""
 
@@ -174,7 +183,7 @@ msgstr ""
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:21
 #: src/servicesmanager/qml/pages/LibraryPage.qml:64
-#: src/servicesmanager/qml/pages/LibraryPage.qml:255
+#: src/servicesmanager/qml/pages/LibraryPage.qml:261
 msgid "Refresh"
 msgstr ""
 
@@ -190,7 +199,7 @@ msgid "Retry"
 msgstr ""
 
 #: src/servicesmanager/qml/pages/DashboardPage.qml:82
-#: src/servicesmanager/qml/pages/LibraryPage.qml:242
+#: src/servicesmanager/qml/pages/LibraryPage.qml:248
 msgid "Asking systemd…"
 msgstr ""
 
@@ -291,7 +300,7 @@ msgid "Show as List"
 msgstr ""
 
 #: src/servicesmanager/qml/pages/LibraryPage.qml:71
-#: src/servicesmanager/qml/pages/LibraryPage.qml:255
+#: src/servicesmanager/qml/pages/LibraryPage.qml:261
 msgid "Clear Filters"
 msgstr ""
 
@@ -319,19 +328,19 @@ msgid_plural "%1 services"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:250
+#: src/servicesmanager/qml/pages/LibraryPage.qml:256
 msgid "No service matches"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:250
+#: src/servicesmanager/qml/pages/LibraryPage.qml:256
 msgid "No services found"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:252
+#: src/servicesmanager/qml/pages/LibraryPage.qml:258
 msgid "Try another search, or clear the filters."
 msgstr ""
 
-#: src/servicesmanager/qml/pages/LibraryPage.qml:253
+#: src/servicesmanager/qml/pages/LibraryPage.qml:259
 msgid "systemd did not list any service. Is it running?"
 msgstr ""
 
@@ -407,35 +416,31 @@ msgstr ""
 msgid "Unit File"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:177
+#: src/servicesmanager/qml/pages/UnitPage.qml:179
 msgid "No service selected"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:233
+#: src/servicesmanager/qml/pages/UnitPage.qml:237
 msgid "Following the log"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:233
+#: src/servicesmanager/qml/pages/UnitPage.qml:237
 msgid "Not following"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:238
+#: src/servicesmanager/qml/pages/UnitPage.qml:242
 msgid "Follow"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:238
+#: src/servicesmanager/qml/pages/UnitPage.qml:242
 msgid "Pause"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:243
-msgid "Copy"
-msgstr ""
-
-#: src/servicesmanager/qml/pages/UnitPage.qml:297
+#: src/servicesmanager/qml/pages/UnitPage.qml:315
 msgid "Nothing logged"
 msgstr ""
 
-#: src/servicesmanager/qml/pages/UnitPage.qml:298
+#: src/servicesmanager/qml/pages/UnitPage.qml:316
 msgid "This service has not written to the journal recently."
 msgstr ""
 
@@ -467,131 +472,131 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:48
+#: src/servicesmanager/qt/details.py:49
 msgid "%1 ms"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:50
+#: src/servicesmanager/qt/details.py:51
 msgid "%1 s"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:53
+#: src/servicesmanager/qt/details.py:54
 msgid "%1 min %2 s"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:55
+#: src/servicesmanager/qt/details.py:56
 msgid "%1 h %2 min"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:68
+#: src/servicesmanager/qt/details.py:69
 msgid "%1 (package %2)"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:71
+#: src/servicesmanager/qt/details.py:72
 msgid "%1 (preset: %2)"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:73
+#: src/servicesmanager/qt/details.py:74
 msgid "Status"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:74
+#: src/servicesmanager/qt/details.py:75
 msgid "Description"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:75
+#: src/servicesmanager/qt/details.py:76
 msgid "Level"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:76
+#: src/servicesmanager/qt/details.py:77
 msgid "Starts on its own"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:77
+#: src/servicesmanager/qt/details.py:78
 msgid "Comes from"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:78
+#: src/servicesmanager/qt/details.py:79
 msgid "Unit file"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:79
+#: src/servicesmanager/qt/details.py:80
 msgid "Drop-ins"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:80
+#: src/servicesmanager/qt/details.py:81
 msgid "Command"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:81
+#: src/servicesmanager/qt/details.py:82
 msgid "Type"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:82
+#: src/servicesmanager/qt/details.py:83
 msgid "Restart policy"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:83
+#: src/servicesmanager/qt/details.py:84
 msgid "Runs as"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:84
+#: src/servicesmanager/qt/details.py:85
 msgid "Working folder"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:85
+#: src/servicesmanager/qt/details.py:86
 msgid "Main process"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:86
+#: src/servicesmanager/qt/details.py:87
 msgid "Tasks"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:87
+#: src/servicesmanager/qt/details.py:88
 msgid "Memory"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:88
+#: src/servicesmanager/qt/details.py:89
 msgid "CPU time"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:89
+#: src/servicesmanager/qt/details.py:90
 msgid "Restarts"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:90
+#: src/servicesmanager/qt/details.py:91
 msgid "Last result"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:91
+#: src/servicesmanager/qt/details.py:92
 msgid "Says"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:92
+#: src/servicesmanager/qt/details.py:93
 msgid "Started by"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:93
+#: src/servicesmanager/qt/details.py:94
 msgid "Wanted by"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:94
+#: src/servicesmanager/qt/details.py:95
 msgid "Documentation"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:217
+#: src/servicesmanager/qt/details.py:233
 msgid "Cannot show the unit file: %1"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:294
+#: src/servicesmanager/qt/details.py:310
 msgid "No application opens %1"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:305
+#: src/servicesmanager/qt/details.py:321
 msgid "Copied %1"
 msgstr ""
 
-#: src/servicesmanager/qt/details.py:311
+#: src/servicesmanager/qt/details.py:327
 msgid "Copied the log"
 msgstr ""
 
@@ -679,95 +684,95 @@ msgstr ""
 msgid "since %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:148
+#: src/servicesmanager/qt/services.py:159
 msgid "Started %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:148
+#: src/servicesmanager/qt/services.py:159
 msgid "Stopped %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:149
+#: src/servicesmanager/qt/services.py:160
 msgid "Reloaded %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:149
+#: src/servicesmanager/qt/services.py:160
 msgid "Restarted %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:150
+#: src/servicesmanager/qt/services.py:161
 msgid "Enabled %1: it starts on its own from now on"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:151
+#: src/servicesmanager/qt/services.py:162
 msgid "Disabled %1: it no longer starts on its own"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:152
+#: src/servicesmanager/qt/services.py:163
 msgid "Masked %1: it cannot be started until unmasked"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:153
+#: src/servicesmanager/qt/services.py:164
 msgid "Unmasked %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:154
+#: src/servicesmanager/qt/services.py:165
 msgid "Cleared the failure of %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:160
+#: src/servicesmanager/qt/services.py:171
 msgid "Could not start %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:161
+#: src/servicesmanager/qt/services.py:172
 msgid "Could not stop %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:162
+#: src/servicesmanager/qt/services.py:173
 msgid "Could not restart %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:163
+#: src/servicesmanager/qt/services.py:174
 msgid "Could not reload %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:164
+#: src/servicesmanager/qt/services.py:175
 msgid "Could not enable %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:165
+#: src/servicesmanager/qt/services.py:176
 msgid "Could not disable %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:166
+#: src/servicesmanager/qt/services.py:177
 msgid "Could not mask %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:167
+#: src/servicesmanager/qt/services.py:178
 msgid "Could not unmask %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:168
+#: src/servicesmanager/qt/services.py:179
 msgid "Could not clear the failure of %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:322
+#: src/servicesmanager/qt/services.py:354
 msgid "%1 failed (%2)"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:324
+#: src/servicesmanager/qt/services.py:356
 msgid "Service failed"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:438
+#: src/servicesmanager/qt/services.py:499
 msgid "Reloaded the unit files"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:514
+#: src/servicesmanager/qt/services.py:572
 msgid "System services: %1"
 msgstr ""
 
-#: src/servicesmanager/qt/services.py:515
+#: src/servicesmanager/qt/services.py:573
 msgid "User services: %1"
 msgstr ""
 

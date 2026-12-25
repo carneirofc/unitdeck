@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Change polling and a desktop notification when a pinned or own service fails.
 - Brazilian Portuguese translation.
 
+### Changed
+- Much lighter on the window: the lists only touch the services that changed (and keep their
+  scroll position when one does), searching follows each key, opening a service no longer
+  freezes the window while its log loads, and its page shows before the owning package is
+  known.
+
 ### Fixed
+- A log line with markup in it is shown as it is, not as rich text.
 - A `systemctl` call that never answered stopped the polling until a manual refresh worked.
   It is now reported for its level (system or user), and the other level keeps updating.

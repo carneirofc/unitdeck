@@ -193,15 +193,19 @@ class Bench:
 
         for lines, times in ((300, 3), (LOG_LINES, 1)):
             self.controller.settings_ctl.setJournalLines(lines)
-            self.measure(f"log, {LOG_LINES} lines, keeping {lines}",
+            self.measure(f"log (tab hidden), {LOG_LINES} lines, keeping {lines}",
                          lambda _i: details.reloadLog(), logged, times=times)
+        self.controller.settings_ctl.setJournalLines(300)
+        self.find("Log", "text").click()
+        self.measure(f"log (tab open), {LOG_LINES} lines, keeping 300",
+                     lambda _i: details.reloadLog(), logged, times=3)
         return self.out
 
-    def find(self, name: str) -> Any:
+    def find(self, name: str, by: str = "objectName") -> Any:
         pending = [self.window.contentItem()]
         while pending:
             item = pending.pop()
-            if item.objectName() == name:
+            if item.property(by) == name:
                 return item
             pending.extend(item.childItems())
         raise LookupError(name)

@@ -418,6 +418,7 @@ class Systemd:
 
     def __init__(self, runner: Runner = run_command) -> None:
         self._run = runner
+        self._packages: dict[str, str] = {}  # unit file -> its package, see package_of
 
     async def _ok(self, argv: Sequence[str], timeout: float = QUERY_TIMEOUT) -> str:
         try:
@@ -470,18 +471,27 @@ class Systemd:
         if not shown:
             raise CommandError(f"{name} not found")
         props, unit = shown[0]
-        package = await self.package_of(unit.path) if unit.origin is Origin.VENDOR else ""
-        return Details(unit, props, package)
+        return Details(unit, props, self._packages.get(unit.path, ""))
 
-    async def package_of(self, path: str) -> str:
-        """The pacman package owning a unit file, or "" (other distributions, unowned files)."""
-        if not path or shutil.which("pacman") is None:
+    async def package_of(self, unit: Unit) -> str:
+        """The pacman package owning a packaged unit's file, or "" (the user's own units, other
+        distributions, unowned files). pacman reads its whole database for each question, which
+        takes longer than all of systemd's answers together: it is asked once per file, until
+        ``forget_packages``."""
+        path = unit.path
+        if unit.origin is not Origin.VENDOR or not path or shutil.which("pacman") is None:
             return ""
-        try:
-            result = await self._run(["pacman", "-Qqo", path], QUERY_TIMEOUT)
-        except (CommandError, OSError):
-            return ""
-        return result.out.strip().splitlines()[0] if result.code == 0 and result.out.strip() else ""
+        if path not in self._packages:
+            try:
+                result = await self._run(["pacman", "-Qqo", path], QUERY_TIMEOUT)
+            except (CommandError, OSError):
+                return ""
+            owners = result.out.split() if result.code == 0 else []
+            self._packages[path] = owners[0] if owners else ""
+        return self._packages[path]
+
+    def forget_packages(self) -> None:
+        self._packages = {}
 
     async def unit_file(self, scope: Scope, name: str) -> str:
         """The unit file with its drop-ins, as ``systemctl cat`` prints them."""
