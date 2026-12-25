@@ -46,6 +46,10 @@ class AppController(QObject):
             name: str(self._state.value(f"library/{name}", "all", type=str))
             for name in ("scope", "state", "origin")})
 
+    def prefetch(self) -> None:
+        """Before the window loads: systemd can answer in the meantime."""
+        self.services_ctl.prefetch()
+
     def start(self, window: QWindow | None) -> None:
         if window is not None:
             self._notifier = desktop.Notifier(window)

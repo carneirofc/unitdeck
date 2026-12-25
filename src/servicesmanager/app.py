@@ -112,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     worker = Worker()
     worker.start()
     controller = AppController(worker)
+    controller.prefetch()
     engine = QQmlApplicationEngine()
     i18n.install(engine)
     engine.setInitialProperties({"app": controller})

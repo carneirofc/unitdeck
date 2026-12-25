@@ -1,6 +1,7 @@
 """The services of both scopes, as the dashboard and the library show them.
 
-A full snapshot (every installed and loaded unit with its properties) is taken at start,
+A full snapshot (every installed and loaded unit with its properties) is taken at start (the
+loaded units first, as systemd answers for those at once),
 on Refresh and after daemon-reload; in between, a cheap poll of the loaded units' states
 finds what changed and re-reads only those units. Actions run on the worker; system-level
 ones make systemd ask polkit, so the desktop's authentication dialog appears by itself.
@@ -206,6 +207,7 @@ class ServicesController(QObject):
         self._busy: set[str] = set()
         self._loading = 0
         self._loaded = False
+        self._prefetched = False
         self._refresh_job: Pending[Any] | None = None
         self._poll_jobs: dict[Scope, Pending[Any]] = {}
         self._search = ""
@@ -224,10 +226,18 @@ class ServicesController(QObject):
 
     # --- lifecycle ------------------------------------------------------------------------
 
-    def start(self) -> None:
+    def prefetch(self) -> None:
+        """Ask for the pins and the units: before the window loads, so that they are there when
+        it is. Results wait for the event loop."""
+        if self._prefetched:
+            return
+        self._prefetched = True
         self._store.then(lambda store: self._worker.serial(store.pinned).then(self._set_pins),
                          error=lambda text: log.error("database: %s", text))
         self.refresh()
+
+    def start(self) -> None:
+        self.prefetch()
         self._poll.start()
 
     def closing(self) -> None:
@@ -254,36 +264,48 @@ class ServicesController(QObject):
         self._cancel_polls()
         systemd = self._systemd
 
-        async def both() -> list[Snapshot]:
+        def arrived(snapshot: Snapshot) -> None:
+            if self._refresh_job is job:  # else a newer refresh is on its way
+                self._take(snapshot)
+
+        def tell(snapshot: Snapshot) -> None:
+            self._worker.post(lambda: arrived(snapshot))
+
+        # Later on, showing the loaded units alone would drop the others for a moment.
+        early = None if self._loaded else tell
+
+        async def read(scope: Scope) -> None:
+            tell(await systemd.snapshot(scope, early))
+
+        async def both() -> None:
             systemd.forget_packages()
-            return list(await asyncio.gather(*(systemd.snapshot(scope) for scope in Scope)))
+            await asyncio.gather(*(read(scope) for scope in Scope))
 
         self._busy_more()
         job = self._worker.run(both)
         self._refresh_job = job
-        job.then(lambda snapshots: self._snapshots(job, snapshots),
-                 error=self._quiet_error, finally_=lambda: self._refresh_ended(job))
+        job.then(lambda _none: self._refreshed(job), error=self._quiet_error,
+                 finally_=lambda: self._refresh_ended(job))
+
+    def _refreshed(self, job: Pending[Any]) -> None:
+        if self._refresh_job is job:
+            self._loaded = True
 
     def _refresh_ended(self, job: Pending[Any]) -> None:
         if self._refresh_job is job:  # it failed: polling goes on with what is known
             self._refresh_job = None
         self._busy_less()
 
-    def _snapshots(self, job: Pending[Any], snapshots: list[Snapshot]) -> None:
-        if job is not self._refresh_job:
-            return  # a newer refresh is on its way
-        self._refresh_job = None
-        changed: list[str] = []
-        for snapshot in snapshots:
-            old = self._units[snapshot.scope]
-            if snapshot.error and not snapshot.units:
-                log.warning("%s units: %s", snapshot.scope, snapshot.error)
-            fresh = {unit.name: unit for unit in snapshot.units}
-            self._watch_failures(old, fresh.values())
-            self._units[snapshot.scope] = fresh
-            self._errors[snapshot.scope] = snapshot.error
-            changed += [unit.key for name, unit in fresh.items() if old.get(name) != unit]
-        self._loaded = True
+    def _take(self, snapshot: Snapshot) -> None:
+        """Every unit of one scope, or at first the loaded ones."""
+        scope, old = snapshot.scope, self._units[snapshot.scope]
+        if snapshot.error:
+            log.warning("%s units: %s", scope, snapshot.error)
+        fresh = {unit.name: unit for unit in snapshot.units}
+        changed = [unit.key for name, unit in fresh.items() if old.get(name) != unit]
+        self._watch_failures(old, fresh.values())
+        self._units[scope] = fresh
+        self._errors[scope] = snapshot.error
         self._rebuild()
         for key in changed:
             self.unitChanged.emit(key)
@@ -581,6 +603,9 @@ class ServicesController(QObject):
     attention = qt_property(lambda self: self.attention_rows, QObject)
     custom = qt_property(lambda self: self.custom_rows, QObject)
     loading = qt_property(lambda self: self._loading > 0, bool, notify=changed)
+    # ready: there is something to show; loaded: every unit has been read.
+    ready = qt_property(lambda self: self._loaded or any(self._units.values()), bool,
+                        notify=changed)
     loaded = qt_property(lambda self: self._loaded, bool, notify=changed)
     errorText = qt_property(_error_text, str, notify=changed)
     totalCount = qt_property(lambda self: self._counts["total"], int, notify=changed)

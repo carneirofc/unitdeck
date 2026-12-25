@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   scroll position when one does), searching follows each key, opening a service no longer
   freezes the window while its log loads, and its page shows before the owning package is
   known.
+- Starting is faster: systemd is asked while the window loads, and the services it has loaded
+  show first, before the unit files of all others are read.
 
 ### Fixed
 - A log line with markup in it is shown as it is, not as rich text.

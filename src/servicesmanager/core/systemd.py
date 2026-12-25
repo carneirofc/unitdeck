@@ -429,18 +429,29 @@ class Systemd:
             raise _failure(result, argv)
         return result.out
 
-    async def snapshot(self, scope: Scope) -> Snapshot:
+    async def snapshot(self, scope: Scope,
+                       early: Callable[[Snapshot], None] | None = None) -> Snapshot:
         """Every service of ``scope``: installed unit files and loaded units, with properties.
-        Templates (``name@.service``) are left out: their instances show up instead."""
+        Templates (``name@.service``) are left out: their instances show up instead.
+
+        systemd answers at once for the units it has loaded and reads the files of all others
+        for this. With ``early``, the loaded ones are read first and handed to it."""
+        units: dict[str, Unit] = {}
         try:
+            if early is not None:
+                loaded = {n for n in await self.states(scope) if not is_template(n)}
+                units = {u.name: u for u in await self.show(scope, sorted(loaded))}
+                early(Snapshot(scope, tuple(units.values())))
             files = parse_unit_files(await self._ok(
                 systemctl(scope, "list-unit-files", f"--type={UNIT_TYPE}", "-o", "json")))
-            loaded = parse_states(await self._ok(
-                systemctl(scope, "list-units", f"--type={UNIT_TYPE}", "--all", "-o", "json")))
-            names = sorted({n for n in (*files, *loaded) if not is_template(n)})
-            return Snapshot(scope, tuple(await self.show(scope, names)))
+            if early is None:
+                loaded = {n for n in await self.states(scope) if not is_template(n)}
+            names = sorted({n for n in files if not is_template(n)} | loaded)
+            for unit in await self.show(scope, [n for n in names if n not in units]):
+                units.setdefault(unit.name, unit)  # an alias shows as the unit it stands for
+            return Snapshot(scope, tuple(units.values()))
         except (CommandError, OSError, ValueError) as error:
-            return Snapshot(scope, (), str(error))
+            return Snapshot(scope, tuple(units.values()), str(error))
 
     async def states(self, scope: Scope) -> dict[str, tuple[str, str, str]]:
         """Load/active/sub state of the loaded units only: cheap enough to poll."""
