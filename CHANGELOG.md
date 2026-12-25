@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Changes show at once and an idle window starts no programs: systemd signals them over D-Bus.
   The refresh interval now applies to an open service's page, and to the lists only where
   systemd cannot be listened to; a check every minute covers lost signals.
+- Development: the test suite fails when a Python file gains a code comment.
 
 ### Fixed
 - A log line with markup in it is shown as it is, not as rich text.
