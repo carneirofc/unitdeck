@@ -267,10 +267,11 @@ def child(args: list[str], size: int, *, real: bool = False) -> dict[str, float]
             env["PATH"] = f"{install(Path(folder) / 'bin', Pretend(size), 10)}:{env['PATH']}"
         if real:  # systemctl --user needs the bus; it only gets read-only queries
             env["DBUS_SESSION_BUS_ADDRESS"] = os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")
-        run = subprocess.run(
-            [sys.executable, __file__, *args, "--folder", folder,
-             "--spawned", str(time.monotonic())],
-            env=env, capture_output=True, text=True, timeout=300)
+        for _ in range(2 if args[0] == "--startup" else 1):  # the first start fills Qt's caches
+            run = subprocess.run(
+                [sys.executable, __file__, *args, "--folder", folder,
+                 "--spawned", str(time.monotonic())],
+                env=env, capture_output=True, text=True, timeout=300)
     for line in run.stdout.splitlines():
         if line.startswith("RESULT "):
             return dict(json.loads(line.removeprefix("RESULT ")))

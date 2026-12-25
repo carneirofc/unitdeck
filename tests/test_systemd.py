@@ -13,6 +13,7 @@ from servicesmanager.core.systemd import (
     Origin,
     Runner,
     Scope,
+    Snapshot,
     Systemd,
     Unit,
     Verb,
@@ -161,3 +162,19 @@ def test_a_scope_that_does_not_answer_in_time_is_an_error_not_a_crash() -> None:
 def test_a_program_that_runs_out_of_time_is_killed_and_named() -> None:
     with pytest.raises(CommandError, match="sleep did not answer within 0.05 s"):
         asyncio.run(run_command(["sleep", "30"], 0.05))
+
+
+def test_a_first_snapshot_tells_the_loaded_units_early_and_ends_up_the_same() -> None:
+    fake = FakeSystemd()
+    early: list[Snapshot] = []
+    staged = asyncio.run(Systemd(fake).snapshot(Scope.SYSTEM, early.append))
+    assert [{u.name for u in s.units} for s in early] == [{"sshd.service", "backup.service"}]
+    whole = asyncio.run(Systemd(fake).snapshot(Scope.SYSTEM))
+    assert {u.name: u for u in staged.units} == {u.name: u for u in whole.units}
+
+
+def test_what_was_read_before_a_timeout_is_kept() -> None:
+    systemd = Systemd(slow(FakeSystemd(), "list-unit-files"))
+    snapshot = asyncio.run(systemd.snapshot(Scope.SYSTEM, lambda _early: None))
+    assert "did not answer" in snapshot.error
+    assert {u.name for u in snapshot.units} == {"sshd.service", "backup.service"}

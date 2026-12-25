@@ -78,13 +78,13 @@ Kirigami.ScrollablePage {
         Kirigami.LoadingPlaceholder {
             Layout.alignment: Qt.AlignCenter
             Layout.topMargin: Kirigami.Units.gridUnit * 4
-            visible: !page.services.loaded
+            visible: !page.services.ready
             text: i18n("Asking systemd…")
         }
 
         Kirigami.CardsLayout {
             Layout.fillWidth: true
-            visible: page.services.loaded
+            visible: page.services.ready
             maximumColumnWidth: Kirigami.Units.gridUnit * 14
             StatTile {
                 value: page.services.runningCount

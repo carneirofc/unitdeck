@@ -240,7 +240,7 @@ Kirigami.Page {
 
     Kirigami.LoadingPlaceholder {
         anchors.centerIn: parent
-        visible: !page.services.loaded
+        visible: !page.services.ready
         text: i18n("Asking systemd…")
     }
 

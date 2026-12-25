@@ -20,11 +20,11 @@ class Flaky(FakeSystemd):
     def __init__(self) -> None:
         super().__init__()
         self.stuck: set[str] = set()  # these scopes time out
-        self.held: set[str] = set()  # these scopes do not answer until released
+        self.held: set[str] = set()  # these scopes, or commands, do not answer until released
 
     async def __call__(self, argv: Sequence[str], timeout: float) -> Completed:
         scope = "user" if "--user" in argv else "system"
-        while scope in self.held:
+        while self.held & {scope, *argv}:
             await asyncio.sleep(0.001)
         if scope in self.stuck:
             raise TimeoutError
@@ -93,3 +93,63 @@ def test_one_scope_stuck_in_a_poll_does_not_hold_back_the_other(
             qtbot.waitUntil(lambda s=state: services.get("user/webapp.service").active == s)
     finally:
         fake.held = set()
+
+
+def test_the_first_units_show_before_everything_is_known(
+        controller: AppController, fake: Flaky, qtbot: Any) -> None:
+    services = controller.services_ctl
+    problems: list[str] = []
+    controller.problem.connect(problems.append)
+    fake.held = {"list-unit-files"}
+    controller.prefetch()  # before there is a window
+    controller.start(None)
+    qtbot.waitUntil(lambda: services.runningCount == 2)
+    assert services.ready and services.loading and not services.loaded
+    assert services.get("system/cups.service") is None  # not loaded by systemd: comes later
+    fake.held = set()
+    qtbot.waitUntil(lambda: services.loaded and not services.loading)
+    assert services.get("system/cups.service") is not None and services.totalCount == 5
+    assert problems == []  # a unit that had failed all along is no news
+    assert sum("list-units" in argv for argv in fake.ran) == 2  # starting did not ask again
+
+
+def test_a_later_refresh_never_shows_fewer_units_meanwhile(
+        controller: AppController, fake: Flaky, qtbot: Any) -> None:
+    services = start(controller, qtbot)
+    totals: set[int] = set()
+    services.changed.connect(lambda: totals.add(services.totalCount))
+    services.refresh()
+    qtbot.waitUntil(lambda: not services.loading)
+    assert totals == {5}
+
+
+def test_a_scope_that_answers_shows_without_waiting_for_the_other(
+        controller: AppController, fake: Flaky, qtbot: Any) -> None:
+    fake.held = {"system"}
+    controller.start(None)
+    services = controller.services_ctl
+    qtbot.waitUntil(lambda: services.get("user/webapp.service") is not None)
+    fake.held = set()
+    qtbot.waitUntil(lambda: services.loaded)
+
+
+def test_what_looking_after_the_services_costs(
+        controller: AppController, fake: Flaky, qtbot: Any) -> None:
+    """Budgets: programs started, and rebuilt lists, never time."""
+    services = start(controller, qtbot)
+    rebuilt: list[None] = []
+    services.changed.connect(lambda: rebuilt.append(None))
+
+    def cost(act: Any) -> tuple[int, int]:
+        fake.ran.clear()
+        rebuilt.clear()
+        act()
+        qtbot.waitUntil(lambda: not services._poll_jobs and not services.loading)
+        return len(fake.ran), len(rebuilt)
+
+    assert cost(services.poll) == (2, 0)  # nothing changed: one look per scope
+    fake.find("user", "webapp.service").active = "active"
+    assert cost(services.poll) == (3, 1)  # and one to read all that changed
+    assert cost(services.refresh)[0] == 6
+    services.put(services.get("user/webapp.service"))
+    assert cost(lambda: None) == (0, 0)
