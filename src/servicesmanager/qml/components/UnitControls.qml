@@ -17,12 +17,12 @@ RowLayout {
 
     spacing: 0
 
-    QQC2.BusyIndicator {
+    Loader {  // there are many of these, and they are hardly ever busy
         Layout.preferredWidth: Kirigami.Units.iconSizes.medium
         Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-        running: controls.busy
-        visible: controls.busy
-        Accessible.name: i18n("Working…")
+        active: controls.busy
+        visible: active
+        sourceComponent: QQC2.BusyIndicator { Accessible.name: i18n("Working…") }
     }
     QQC2.ToolButton {
         id: startStop
