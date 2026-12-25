@@ -7,9 +7,9 @@
 Each size and each startup runs in its own process, headless (offscreen platform, software
 renderer). ``gui`` is CPU time on the window's thread, which is what makes it stutter; ``wall``
 runs from the user's action to the first frame showing the result; ``cpu`` is the whole
-process, its children included. Medians. No figure includes the real systemd's answering time,
-except with ``--real``: startup against this machine's systemd, with the read-only queries the
-app always makes. It prints times only.
+process, its children included. Medians (scrolling: means). No figure includes the real
+systemd's answering time, except with ``--real``: startup against this machine's systemd, with
+the read-only queries the app always makes. It prints times only.
 """
 
 from __future__ import annotations
@@ -104,7 +104,8 @@ class Bench:
 
     def measure(self, name: str, act: Callable[[int], object],
                 done: Callable[[], bool] = lambda: True, *, times: int = 5,
-                rest: float = 0.3, commands: bool = False) -> None:
+                rest: float = 0.3, commands: bool = False,
+                middle: Callable[[list[float]], float] = statistics.median) -> None:
         print(name, file=sys.stderr, flush=True)  # where it stopped, if it does
         walls, guis, runs = [], [], []
         for i in range(times):
@@ -117,8 +118,8 @@ class Bench:
             walls.append(time.perf_counter() - wall)
             guis.append(time.thread_time() - gui)
             runs.append(len(self.pretend.commands) - ran)
-        self.out[f"{name} wall ms"] = statistics.median(walls) * 1e3
-        self.out[f"{name} gui ms"] = statistics.median(guis) * 1e3
+        self.out[f"{name} wall ms"] = middle(walls) * 1e3
+        self.out[f"{name} gui ms"] = middle(guis) * 1e3
         if commands:
             self.out[f"{name} commands"] = statistics.median(runs)
 
@@ -171,7 +172,8 @@ class Bench:
         top = float(grid.property("contentHeight")) - float(grid.property("height"))
         steps = 60
         self.measure("scroll step", lambda i: grid.setProperty(
-            "contentY", min(top, 80.0 * i)), times=steps, rest=0)
+            "contentY", min(top, 80.0 * i)), times=steps, rest=0,
+                     middle=statistics.fmean)  # only some steps bring in a new row of cards
         grid.setProperty("contentY", 0.0)
 
         details = self.controller.details_ctl

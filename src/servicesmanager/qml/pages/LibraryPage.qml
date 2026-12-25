@@ -202,10 +202,7 @@ Kirigami.Page {
                     width: GridView.view.cellWidth - Kirigami.Units.largeSpacing
                     height: GridView.view.cellHeight - Kirigami.Units.largeSpacing
                     highlighted: GridView.isCurrentItem && GridView.view.activeFocus
-                    // Cards are reused for other services: drop a press still under way, so that
-                    // releasing it never acts on a service that took the place of the pressed one.
-                    GridView.onPooled: enabled = false
-                    GridView.onReused: enabled = true
+                    GridView.onPooled: dropPress()
                     onActivated: page.window.openUnit(key)
                     onMenuRequested: menu.popupFor(key)
                     onActionRequested: verb => page.window.request(key, verb)
@@ -228,8 +225,7 @@ Kirigami.Page {
                 currentIndex: -1
                 delegate: ServiceRow {
                     width: ListView.view.width
-                    ListView.onPooled: enabled = false  // as in the grid
-                    ListView.onReused: enabled = true
+                    ListView.onPooled: dropPress()
                     onActivated: page.window.openUnit(key)
                     onMenuRequested: menu.popupFor(key)
                     onActionRequested: verb => page.window.request(key, verb)

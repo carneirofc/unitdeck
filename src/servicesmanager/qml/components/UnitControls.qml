@@ -11,6 +11,7 @@ RowLayout {
     property bool canStop: false
     property bool canRestart: false
     property bool busy: false
+    readonly property bool pressed: startStop.pressed || restart.pressed
 
     signal requested(string verb)
 
@@ -24,6 +25,7 @@ RowLayout {
         Accessible.name: i18n("Working…")
     }
     QQC2.ToolButton {
+        id: startStop
         visible: !controls.busy
         enabled: controls.canStop || controls.canStart
         text: controls.canStop ? i18n("Stop") : i18n("Start")
@@ -35,6 +37,7 @@ RowLayout {
         onClicked: controls.requested(controls.canStop ? "stop" : "start")
     }
     QQC2.ToolButton {
+        id: restart
         visible: !controls.busy
         enabled: controls.canRestart
         text: i18n("Restart")

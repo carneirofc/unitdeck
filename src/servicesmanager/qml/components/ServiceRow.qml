@@ -32,6 +32,15 @@ QQC2.ItemDelegate {
     signal menuRequested()
     signal actionRequested(string verb)
 
+    // Views reuse delegates for other services: a press still under way must not end up acting
+    // on the next one. Only then, as switching "enabled" restyles everything inside.
+    function dropPress(): void {
+        if (row.pressed || controls.pressed) {
+            enabled = false;
+            enabled = true;
+        }
+    }
+
     highlighted: ListView.isCurrentItem
     focusPolicy: Qt.NoFocus
     onClicked: { ListView.view.currentIndex = index; activated(); }
@@ -72,6 +81,7 @@ QQC2.ItemDelegate {
         }
         ToneBadge { text: row.statusText; tone: row.tone }
         UnitControls {
+            id: controls
             canStart: row.canStart
             canStop: row.canStop
             canRestart: row.canRestart

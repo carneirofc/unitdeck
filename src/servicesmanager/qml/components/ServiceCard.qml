@@ -31,6 +31,15 @@ Kirigami.AbstractCard {
     signal menuRequested()
     signal actionRequested(string verb)
 
+    // Views reuse delegates for other services: a press still under way must not end up acting
+    // on the next one. Only then, as switching "enabled" restyles everything inside.
+    function dropPress(): void {
+        if (card.pressed || controls.pressed) {
+            enabled = false;
+            enabled = true;
+        }
+    }
+
     showClickFeedback: true
     focusPolicy: Qt.NoFocus
     onClicked: activated()
@@ -99,6 +108,7 @@ Kirigami.AbstractCard {
                 elide: Text.ElideRight
             }
             UnitControls {
+                id: controls
                 canStart: card.canStart
                 canStop: card.canStop
                 canRestart: card.canRestart
