@@ -3,7 +3,8 @@
 A full snapshot (every installed and loaded unit with its properties) is taken at start (the
 loaded units first, as systemd answers for those at once),
 on Refresh and after daemon-reload; in between, a cheap poll of the loaded units' states
-finds what changed and re-reads only those units. Actions run on the worker; system-level
+finds what changed and re-reads only those units. It runs when systemd signals a change (see
+signals.py), or every few seconds where it does not. Actions run on the worker; system-level
 ones make systemd ask polkit, so the desktop's authentication dialog appears by itself.
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
@@ -39,6 +41,9 @@ from servicesmanager.qt.worker import CANCELLED, Pending, Worker
 
 log = logging.getLogger(__name__)
 
+SETTLE_MS = 100  # after a signal: the others of the same change follow at once
+LOOK_GAP_MS = 1000  # between two looks that signals ask for
+SAFETY_MS = 60_000
 STATE_FILTERS = ("all", "running", "failed", "inactive", "enabled", "disabled")
 SCOPE_FILTERS = ("all", "system", "user")
 ORIGIN_FILTERS = ("all", "custom", "vendor", "generated", "transient")
@@ -227,7 +232,16 @@ class ServicesController(QObject):
         self.attention_rows = RecordsModel(ServiceRow, self)
         self.custom_rows = RecordsModel(ServiceRow, self)
         self._poll = QTimer(self, interval=settings.current.refresh_seconds * 1000)
-        self._poll.timeout.connect(self.poll)
+        self._poll.timeout.connect(self._poll_silent)
+        # A scope whose systemd tells about changes is only looked at when it does, and once in
+        # a while in case a signal was lost.
+        self._live: set[Scope] = set()
+        self._signalled: set[Scope] = set()
+        self._looked = 0.0
+        self._look = QTimer(self, singleShot=True)
+        self._look.timeout.connect(self._look_signalled)
+        self._safety = QTimer(self, interval=SAFETY_MS)
+        self._safety.timeout.connect(self.poll)
         self._typing = QTimer(self, singleShot=True, interval=0)  # keys typed in one go: once
         self._typing.timeout.connect(self._filter)
         settings.changed.connect(self._settings_changed)
@@ -247,9 +261,11 @@ class ServicesController(QObject):
     def start(self) -> None:
         self.prefetch()
         self._poll.start()
+        self._safety.start()
 
     def closing(self) -> None:
-        self._poll.stop()
+        for timer in (self._poll, self._safety, self._look):
+            timer.stop()
         if self._refresh_job is not None:
             self._refresh_job.cancel()
         self._cancel_polls()
@@ -327,6 +343,40 @@ class ServicesController(QObject):
         for scope in Scope:
             # Without units, this scope failed to load: the next refresh retries it.
             if scope not in self._poll_jobs and self._units[scope]:
+                self._poll_scope(scope)
+
+    def _poll_silent(self) -> None:
+        """The regular poll: only the scopes whose systemd does not tell."""
+        if self._refresh_job is None and self._loaded:
+            for scope in Scope:
+                if (scope not in self._live and scope not in self._poll_jobs
+                        and self._units[scope]):
+                    self._poll_scope(scope)
+
+    def set_live(self, scope: Scope, live: bool) -> None:
+        """Whether this scope's systemd tells about changes from now on."""
+        (self._live.add if live else self._live.discard)(scope)
+        if len(self._live) == len(Scope):
+            self._poll.stop()  # nothing left for it to do: no wake-ups
+        elif not self._poll.isActive():
+            self._poll.start()
+        self.signalled(scope)  # what happened before
+
+    def signalled(self, scope: Scope) -> None:
+        """systemd says that a service of this scope changed. Signals come in bursts, and a
+        service that keeps restarting never stops sending them: one look serves many."""
+        self._signalled.add(scope)
+        if not self._look.isActive():
+            since = (time.monotonic() - self._looked) * 1000
+            self._look.start(max(SETTLE_MS, round(LOOK_GAP_MS - since)))
+
+    def _look_signalled(self) -> None:
+        self._looked = time.monotonic()
+        waiting, self._signalled = self._signalled, set()
+        for scope in waiting:
+            if self._refresh_job is not None or not self._loaded or scope in self._poll_jobs:
+                self.signalled(scope)  # that look may have come too early to see it
+            elif self._units[scope]:
                 self._poll_scope(scope)
 
     def _poll_scope(self, scope: Scope) -> None:
