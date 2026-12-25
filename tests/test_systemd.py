@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Sequence
 
 import pytest
 
 from servicesmanager.core.systemd import (
     CommandError,
+    Completed,
     Origin,
+    Runner,
     Scope,
     Systemd,
     Unit,
@@ -21,6 +24,7 @@ from servicesmanager.core.systemd import (
     origin_of,
     parse_journal_line,
     parse_show,
+    run_command,
     unit_from,
 )
 from tests.fakes import HOME, FakeSystemd
@@ -122,3 +126,24 @@ def test_details_name_the_owning_package() -> None:
     details = asyncio.run(Systemd(FakeSystemd()).details(Scope.SYSTEM, "sshd.service"))
     assert details.package == "openssh"
     assert details.exec_start == "/usr/bin/sshd.service --serve"
+
+
+def slow(fake: FakeSystemd, *stuck: str) -> Runner:
+    """``fake``, but commands containing one of ``stuck`` run out of time."""
+    async def run(argv: Sequence[str], timeout: float) -> Completed:
+        if any(word in argv for word in stuck):
+            raise TimeoutError
+        return await fake(argv, timeout)
+    return run
+
+
+def test_a_scope_that_does_not_answer_in_time_is_an_error_not_a_crash() -> None:
+    systemd = Systemd(slow(FakeSystemd(), "--user"))
+    stuck = asyncio.run(systemd.snapshot(Scope.USER))
+    assert stuck.units == () and "did not answer" in stuck.error
+    assert len(asyncio.run(systemd.snapshot(Scope.SYSTEM)).units) == 3
+
+
+def test_a_program_that_runs_out_of_time_is_killed_and_named() -> None:
+    with pytest.raises(CommandError, match="sleep did not answer within 0.05 s"):
+        asyncio.run(run_command(["sleep", "30"], 0.05))

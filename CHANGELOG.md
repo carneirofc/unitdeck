@@ -20,3 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Unit page with properties, a live-followed journal and the unit file with drop-ins.
 - Change polling and a desktop notification when a pinned or own service fails.
 - Brazilian Portuguese translation.
+
+### Fixed
+- A `systemctl` call that never answered stopped the polling until a manual refresh worked.
+  It is now reported for its level (system or user), and the other level keeps updating.

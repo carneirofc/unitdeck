@@ -190,7 +190,7 @@ class ServicesController(QObject):
         self._loading = 0
         self._loaded = False
         self._refresh_job: Pending[Any] | None = None
-        self._poll_job: Pending[Any] | None = None
+        self._poll_jobs: dict[Scope, Pending[Any]] = {}
         self._search = ""
         self._scope = "all"
         self._state = "all"
@@ -215,9 +215,9 @@ class ServicesController(QObject):
 
     def closing(self) -> None:
         self._poll.stop()
-        for job in (self._refresh_job, self._poll_job):
-            if job is not None:
-                job.cancel()
+        if self._refresh_job is not None:
+            self._refresh_job.cancel()
+        self._cancel_polls()
 
     def _settings_changed(self) -> None:
         self._poll.setInterval(self._settings.current.refresh_seconds * 1000)
@@ -234,8 +234,7 @@ class ServicesController(QObject):
         """Re-read every unit of both scopes. A newer refresh replaces a running one."""
         if self._refresh_job is not None:
             self._refresh_job.cancel()
-        if self._poll_job is not None:
-            self._poll_job.cancel()
+        self._cancel_polls()
         systemd = self._systemd
 
         async def both() -> list[Snapshot]:
@@ -245,7 +244,12 @@ class ServicesController(QObject):
         job = self._worker.run(both)
         self._refresh_job = job
         job.then(lambda snapshots: self._snapshots(job, snapshots),
-                 error=self._quiet_error, finally_=self._busy_less)
+                 error=self._quiet_error, finally_=lambda: self._refresh_ended(job))
+
+    def _refresh_ended(self, job: Pending[Any]) -> None:
+        if self._refresh_job is job:  # it failed: polling goes on with what is known
+            self._refresh_job = None
+        self._busy_less()
 
     def _snapshots(self, job: Pending[Any], snapshots: list[Snapshot]) -> None:
         if job is not self._refresh_job:
@@ -267,36 +271,40 @@ class ServicesController(QObject):
 
     @Slot()
     def poll(self) -> None:
-        """Find the units whose state changed since the last look and re-read only them."""
-        if self._refresh_job is not None or self._poll_job is not None or not self._loaded:
+        """Find the units whose state changed since the last look and re-read only them. Each
+        scope on its own: one that does not answer never holds back the other."""
+        if self._refresh_job is not None or not self._loaded:
             return
-        systemd = self._systemd
-        known = {scope: dict(units) for scope, units in self._units.items()}  # values, not self
+        for scope in Scope:
+            # Without units, this scope failed to load: the next refresh retries it.
+            if scope not in self._poll_jobs and self._units[scope]:
+                self._poll_scope(scope)
 
-        async def changes() -> dict[Scope, list[Unit]]:
-            found: dict[Scope, list[Unit]] = {}
-            for scope in Scope:
-                if not known[scope]:
-                    continue  # this scope failed to load: the next refresh retries it
-                states = await systemd.states(scope)
-                names = changed_names(known[scope], states)
-                if names:
-                    found[scope] = await systemd.show(scope, sorted(names))
-            return found
+    def _poll_scope(self, scope: Scope) -> None:
+        systemd = self._systemd
+        known = self._units[scope]  # replaced, never changed in place: safe on the worker
+
+        async def changes() -> list[Unit]:
+            names = changed_names(known, await systemd.states(scope))
+            return await systemd.show(scope, sorted(names)) if names else []
 
         job = self._worker.run(changes)
-        self._poll_job = job
-        job.then(lambda found: self._polled(job, found), error=self._quiet_error,
-                 finally_=lambda: self._poll_ended(job))
+        self._poll_jobs[scope] = job
+        job.then(lambda units: self._polled(job, scope, units), error=self._quiet_error,
+                 finally_=lambda: self._poll_ended(job, scope))
 
-    def _poll_ended(self, job: Pending[Any]) -> None:
-        if self._poll_job is job:
-            self._poll_job = None
+    def _cancel_polls(self) -> None:
+        for job in self._poll_jobs.values():
+            job.cancel()
+        self._poll_jobs.clear()
 
-    def _polled(self, job: Pending[Any], found: dict[Scope, list[Unit]]) -> None:
-        if job is not self._poll_job or self._refresh_job is not None:
-            return
-        self._apply(found)
+    def _poll_ended(self, job: Pending[Any], scope: Scope) -> None:
+        if self._poll_jobs.get(scope) is job:
+            del self._poll_jobs[scope]
+
+    def _polled(self, job: Pending[Any], scope: Scope, units: list[Unit]) -> None:
+        if self._poll_jobs.get(scope) is job and self._refresh_job is None:
+            self._apply({scope: units})
 
     def _apply(self, found: dict[Scope, list[Unit]]) -> None:
         if not any(found.values()):
