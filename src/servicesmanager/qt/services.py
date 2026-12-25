@@ -255,6 +255,7 @@ class ServicesController(QObject):
         systemd = self._systemd
 
         async def both() -> list[Snapshot]:
+            systemd.forget_packages()
             return list(await asyncio.gather(*(systemd.snapshot(scope) for scope in Scope)))
 
         self._busy_more()

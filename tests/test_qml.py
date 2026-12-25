@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 from PySide6.QtCore import QObject, QSize, Qt, QUrl
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import (
     QQmlApplicationEngine,
     QQmlComponent,
@@ -268,12 +269,96 @@ def test_the_unit_page_shows_facts_the_unit_file_and_opens_beside_the_list(
     window.openUnit("system/sshd.service")
     details = window.controller.details_ctl
     qtbot.waitUntil(lambda: bool(details.facts) and details.unitFile != "")
+    def comes_from() -> str:
+        return next(f["value"] for f in details.facts if f["label"] == "Comes from")
+
+    qtbot.waitUntil(lambda: comes_from() == "Package (package openssh)")
     facts = {f["label"]: f["value"] for f in details.facts}
-    assert facts["Comes from"] == "Package (package openssh)"
     assert facts["Command"] == "/usr/bin/sshd.service --serve"
     assert facts["Memory"] != ""
     assert evaluate(window, "pageStack.depth") == 2
     assert evaluate(window, "pageStack.currentItem.title") == "sshd.service"
+
+
+def test_an_open_unit_page_only_touches_the_facts_that_changed(
+        window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    window.openUnit("system/sshd.service")
+    details = window.controller.details_ctl
+    qtbot.waitUntil(lambda: any("openssh" in f["value"] for f in details.facts))
+    details._tick.stop()
+    window.controller.services_ctl._poll.stop()
+    qtbot.waitUntil(lambda: details._job is None and not window.controller.services_ctl._poll_jobs)
+    seen: list[str] = []
+    details.changed.connect(lambda: seen.append("page"))
+    details.fact_rows.dataChanged.connect(lambda *_: seen.append("fact"))
+    for signal in (details.fact_rows.rowsInserted, details.fact_rows.rowsRemoved,
+                   details.fact_rows.modelReset):
+        signal.connect(lambda *_: seen.append("rebuilt"))
+    fake.ran.clear()
+    details._reload_quietly()
+    qtbot.waitUntil(lambda: details._job is None)
+    assert seen == []
+    assert [argv[2] for argv in fake.ran] == ["show"]  # and pacman is not asked again
+
+    fake.find("system", "sshd.service").description = "Another name"
+    details._reload_quietly()
+    qtbot.waitUntil(lambda: details._job is None)
+    assert seen.count("fact") == 1 and "rebuilt" not in seen
+
+
+def journalctl(folder: Path, lines: int) -> None:
+    """A stand-in that prints ``lines`` invented lines, then one more when told to."""
+    text = "".join(f'{{"MESSAGE":"message {i}","PRIORITY":"6","__REALTIME_TIMESTAMP":"{i}"}}\n'
+                   for i in range(lines + 1)).splitlines(keepends=True)
+    (folder / "first").write_text("".join(text[:-1]))
+    (folder / "next").write_text(text[-1])
+    program = folder / "journalctl"
+    program.write_text(f"#!/bin/sh\ncd '{folder}'\ncat first\n"
+                       "while [ ! -e more ]; do sleep 0.01; done\ncat next\nexec sleep 60\n")
+    program.chmod(0o755)
+
+
+def test_a_long_log_only_creates_the_lines_on_screen_and_follows_its_end(
+        window: Any, qtbot: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    journalctl(folder, 300)
+    monkeypatch.setenv("PATH", str(folder), prepend=":")
+    window.resize(QSize(1400, 900))
+    window.openUnit("system/sshd.service")
+    rows = window.controller.details_ctl.log_rows
+    qtbot.waitUntil(lambda: rows.count == 300)
+    log = by_name(window, "log")
+
+    def lines() -> list[QQuickItem]:
+        return [i for i in log.property("contentItem").childItems()
+                if i.property("source") is not None and i.isVisible()]
+
+    qtbot.wait(50)
+    assert len(lines()) < 100  # the log's tab is not even open
+    next(i for i in items(window) if i.property("text") == "Log").click()
+    qtbot.waitUntil(lambda: log.property("atYEnd") and len(lines()) > 5)
+    assert len(lines()) < 100
+    assert max(int(i.property("text").split()[1]) for i in lines()) == 299
+    (folder / "more").touch()
+    qtbot.waitUntil(lambda: rows.rows()[-1].text == "message 300")
+    assert rows.count == 300
+    qtbot.waitUntil(lambda: log.property("atYEnd") and max(
+        int(i.property("text").split()[1]) for i in lines()) == 300)
+
+
+def test_right_clicking_a_text_copies_it(window: Any, qtbot: Any) -> None:
+    window.openUnit("system/sshd.service")
+    qtbot.waitUntil(lambda: bool(window.controller.details_ctl.facts))
+    text = next(i for i in items(by_name(window, "overview"))
+                if i.property("text") == "OpenSSH Daemon")
+    evaluate(text, "menu.popupFor(this), true")
+    qtbot.waitUntil(lambda: evaluate(text, "menu.opened") is True)
+    assert evaluate(text, "menu.itemAt(0).enabled") is False  # nothing is selected yet
+    evaluate(text, "menu.itemAt(1).triggered(), true")
+    assert text.property("selectedText") == "OpenSSH Daemon"
+    evaluate(text, "menu.itemAt(0).triggered(), true")
+    assert QGuiApplication.clipboard().text() == "OpenSSH Daemon"
 
 
 def test_the_drawer_collapses_when_the_window_narrows(window: Any, qtbot: Any) -> None:

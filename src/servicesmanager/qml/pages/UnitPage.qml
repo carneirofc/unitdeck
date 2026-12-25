@@ -169,6 +169,8 @@ Kirigami.Page {
         }
     }
 
+    CopyMenu { id: copyMenu }
+
     Kirigami.PlaceholderMessage {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
@@ -193,10 +195,11 @@ Kirigami.Page {
                 spacing: Kirigami.Units.smallSpacing
                 Item { implicitHeight: Kirigami.Units.smallSpacing }
                 Repeater {
-                    model: page.details.facts
+                    model: page.details.factRows
                     delegate: RowLayout {
                         id: fact
-                        required property var modelData
+                        required property string label
+                        required property string value
                         Layout.fillWidth: true
                         Layout.leftMargin: Kirigami.Units.largeSpacing
                         Layout.rightMargin: Kirigami.Units.largeSpacing
@@ -204,14 +207,15 @@ Kirigami.Page {
                         QQC2.Label {
                             Layout.preferredWidth: Kirigami.Units.gridUnit * 8
                             Layout.alignment: Qt.AlignTop
-                            text: fact.modelData.label
+                            text: fact.label
                             color: Kirigami.Theme.disabledTextColor
                             horizontalAlignment: Text.AlignRight
                             wrapMode: Text.Wrap
                         }
-                        Kirigami.SelectableLabel {
+                        SelectableText {
+                            menu: copyMenu
                             Layout.fillWidth: true
-                            text: fact.modelData.value
+                            text: fact.value
                             wrapMode: Text.WrapAnywhere
                         }
                     }
@@ -256,13 +260,22 @@ Kirigami.Page {
             QQC2.ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                // While its tab is hidden a page has its implicit size, and a ScrollView's is all
+                // of its content: the list would create every line of the log.
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 10
                 ListView {
                     id: lines
                     objectName: "log"
                     property bool following: true
                     model: page.details.log
                     onMovementEnded: following = atYEnd
-                    onCountChanged: if (following) Qt.callLater(positionViewAtEnd)
+                    function follow(): void {
+                        if (following)
+                            Qt.callLater(positionViewAtEnd);
+                    }
+                    onCountChanged: follow()
+                    onHeightChanged: follow()  // the tab was opened, or the window resized
+                    reuseItems: true
                     delegate: RowLayout {
                         id: line
                         required property string time
@@ -278,7 +291,8 @@ Kirigami.Page {
                             font: Kirigami.Theme.fixedWidthFont
                             color: Kirigami.Theme.disabledTextColor
                         }
-                        Kirigami.SelectableLabel {
+                        SelectableText {
+                            menu: copyMenu
                             Layout.fillWidth: true
                             Layout.rightMargin: Kirigami.Units.largeSpacing
                             text: line.text

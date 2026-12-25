@@ -2,12 +2,13 @@
 
 The journal streams through ``journalctl -f -o json`` in a QProcess (already asynchronous on
 the GUI thread); lines arrive in bursts, so they are parsed and appended in batches.
-Properties are re-read on the services poll interval while the page is open.
+Properties are re-read on the services poll interval while the page is open; the page is only
+told when something in them changed.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,7 @@ from servicesmanager.core.systemd import (
 from servicesmanager.qt import desktop
 from servicesmanager.qt.commands import CommandRunner
 from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.models import LineRow, RecordsModel
+from servicesmanager.qt.models import FactRow, LineRow, RecordsModel
 from servicesmanager.qt.props import qt_property
 from servicesmanager.qt.services import (
     Host,
@@ -60,8 +61,8 @@ def log_time(time_us: int) -> str:
     return QLocale().toString(moment, "MMM d HH:mm:ss")
 
 
-def facts(details: Details) -> list[dict[str, str]]:
-    """Label/value pairs for the overview, the empty ones left out."""
+def facts(details: Details) -> list[FactRow]:
+    """Labels and values for the overview, the empty ones left out."""
     unit, props = details.unit, details.properties
     origin = origin_text(unit.origin)
     if details.package:
@@ -93,7 +94,7 @@ def facts(details: Details) -> list[dict[str, str]]:
         (tr("Wanted by"), props.get("WantedBy", "")),
         (tr("Documentation"), props.get("Documentation", "").replace('"', "").replace(" ", "\n")),
     ]
-    return [{"label": label, "value": value} for label, value in pairs if value]
+    return [FactRow(str(i), label, value) for i, (label, value) in enumerate(pairs) if value]
 
 
 def _number(value: str | None) -> str:
@@ -120,6 +121,8 @@ class DetailsController(QObject):
         self._unit_file = ""
         self._loading = False
         self.log_rows = RecordsModel(LineRow, self)
+        self.fact_rows = RecordsModel(FactRow, self)
+        self.changed.connect(self._update_facts)
         self._journal = CommandRunner(self)
         self._journal.line.connect(self._line)
         self._journal.finished.connect(self._journal_finished)
@@ -146,7 +149,6 @@ class DetailsController(QObject):
         self._key = key
         self._details = None
         self._unit_file = ""
-        self.changed.emit()
         self._load(quiet=False)
         self._load_unit_file()
         self.reloadLog()
@@ -190,9 +192,23 @@ class DetailsController(QObject):
     def _loaded(self, key: str, details: Details) -> None:
         if key != self._key:
             return  # the user moved on
+        first = self._details is None
+        if self._details is not None and not details.package:  # forgotten by a refresh
+            details = replace(details, package=self._details.package)
+        if details == self._details:
+            return
         self._details = details
         self._services.put(details.unit)
         self.changed.emit()
+        if first:  # what systemd says is on screen; the package manager takes its time
+            systemd = self._systemd
+            self._worker.run(lambda: systemd.package_of(details.unit)).then(
+                lambda package: self._set_package(key, package), error=lambda _text: None)
+
+    def _set_package(self, key: str, package: str) -> None:
+        if key == self._key and self._details is not None and package != self._details.package:
+            self._details = replace(self._details, package=package)
+            self.changed.emit()
 
     def _failed(self, key: str, text: str, quiet: bool) -> None:
         if key == self._key and text != CANCELLED and not quiet:
@@ -325,10 +341,12 @@ class DetailsController(QObject):
                              busy=self._services.is_busy(unit.key)))
 
     def _facts(self) -> list[dict[str, str]]:
-        if self._details is None:
-            return []
-        unit = self._unit() or self._details.unit
-        return facts(Details(unit, self._details.properties, self._details.package))
+        return [{"label": f.label, "value": f.value} for f in self.fact_rows.rows()]
+
+    def _update_facts(self) -> None:
+        details = self._details
+        self.fact_rows.set_rows([] if details is None else facts(
+            replace(details, unit=self._unit() or details.unit)))
 
     def _editable(self) -> bool:
         unit = self._unit()
@@ -337,6 +355,7 @@ class DetailsController(QObject):
     key = qt_property(lambda self: self._key, str, notify=changed)
     row = qt_property(_row, "QVariantMap", notify=changed)
     facts = qt_property(_facts, "QVariantList", notify=changed)
+    factRows = qt_property(lambda self: self.fact_rows, QObject)
     unitFile = qt_property(lambda self: self._unit_file, str, notify=changed)
     loading = qt_property(lambda self: self._loading, bool, notify=changed)
     hasFile = qt_property(lambda self: self._path() is not None, bool, notify=changed)

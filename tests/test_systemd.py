@@ -122,9 +122,23 @@ def test_an_action_returns_the_new_state_and_failures_carry_systemds_words() -> 
         asyncio.run(systemd.act(Scope.SYSTEM, Verb.STOP, "sshd.service"))
 
 
-def test_details_name_the_owning_package() -> None:
+def test_the_owning_package_is_asked_for_once_until_a_refresh() -> None:
+    fake = FakeSystemd()
+    systemd = Systemd(fake)
+    asked = lambda: sum(argv[0] == "pacman" for argv in fake.ran)  # noqa: E731
+    details = asyncio.run(systemd.details(Scope.SYSTEM, "sshd.service"))
+    for _ in range(3):
+        assert asyncio.run(systemd.package_of(details.unit)) == "openssh"
+    details = asyncio.run(systemd.details(Scope.SYSTEM, "sshd.service"))
+    assert (details.package, asked()) == ("openssh", 1)
+    systemd.forget_packages()
+    assert asyncio.run(systemd.package_of(details.unit)) == "openssh" and asked() == 2
+    own = asyncio.run(systemd.details(Scope.SYSTEM, "backup.service")).unit
+    assert asyncio.run(systemd.package_of(own)) == "" and asked() == 2
+
+
+def test_details_tell_the_command_line() -> None:
     details = asyncio.run(Systemd(FakeSystemd()).details(Scope.SYSTEM, "sshd.service"))
-    assert details.package == "openssh"
     assert details.exec_start == "/usr/bin/sshd.service --serve"
 
 

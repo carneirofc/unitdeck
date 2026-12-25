@@ -70,6 +70,13 @@ class LineRow:
     tone: str = "neutral"
 
 
+@dataclass(frozen=True, slots=True)
+class FactRow:
+    key: str
+    label: str
+    value: str
+
+
 def in_order(positions: Sequence[int]) -> set[int]:
     """The members of the longest increasing subsequence: the rows that can stay put while the
     others move around them."""
