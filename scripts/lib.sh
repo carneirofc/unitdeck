@@ -1,6 +1,6 @@
-# Shared by the scripts next to it. The same file lives in scraper, fzonetrack, seanime
-# and readest: edit it in one repository and copy it to the others. What differs per
-# repository is in scripts/project.sh, which this file sources.
+# Shared by the scripts next to it. Other repositories carry the same file: edit it in one
+# and copy it to the others. What differs per repository is in scripts/project.sh, which
+# this file sources.
 #
 # The contract every repository follows (each script answers -h/--help):
 #

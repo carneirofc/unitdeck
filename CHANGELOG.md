@@ -20,8 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Unit page with properties, a live-followed journal and the unit file with drop-ins.
 - Change polling and a desktop notification when a pinned or own service fails.
 - Brazilian Portuguese translation.
+- The keyboard reaches everything: dashboard cards, an opened service (Escape closes it), and
+  the menu of a narrow window. Enter presses buttons, not only Space.
 
 ### Changed
+- New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
+  pointer, rounded cards that light up under it, softly rounded controls, a sidebar whose
+  highlight stretches between entries, and organic icon shapes. Colours, fonts, scale and
+  animation speed still come from the Plasma settings; `QT_QUICK_CONTROLS_STYLE` still wins.
 - Much lighter on the window: the lists only touch the services that changed (and keep their
   scroll position when one does), searching follows each key, opening a service no longer
   freezes the window while its log loads, and its page shows before the owning package is
@@ -34,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Development: the test suite fails when a Python file gains a code comment.
 
 ### Fixed
+- Searching in card view no longer leaves cards of other services on screen.
+- An open service gets the width it asks for, so its log and paths wrap far less.
 - A log line with markup in it is shown as it is, not as rich text.
 - A `systemctl` call that never answered stopped the polling until a manual refresh worked.
   It is now reported for its level (system or user), and the other level keeps updating.

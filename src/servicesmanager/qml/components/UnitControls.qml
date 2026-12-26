@@ -11,6 +11,7 @@ RowLayout {
     property bool canStop: false
     property bool canRestart: false
     property bool busy: false
+    property bool tabStops: true
     readonly property bool pressed: startStop.pressed || restart.pressed
 
     signal requested(string verb)
@@ -31,6 +32,7 @@ RowLayout {
         text: controls.canStop ? i18n("Stop") : i18n("Start")
         icon.name: controls.canStop ? "media-playback-stop" : "media-playback-start"
         display: QQC2.AbstractButton.IconOnly
+        focusPolicy: controls.tabStops ? Qt.StrongFocus : Qt.NoFocus
         QQC2.ToolTip.text: text
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -43,6 +45,7 @@ RowLayout {
         text: i18n("Restart")
         icon.name: "view-refresh"
         display: QQC2.AbstractButton.IconOnly
+        focusPolicy: controls.tabStops ? Qt.StrongFocus : Qt.NoFocus
         QQC2.ToolTip.text: text
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay

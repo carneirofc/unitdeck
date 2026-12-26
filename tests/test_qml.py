@@ -18,12 +18,11 @@ from PySide6.QtQml import (
     QQmlExpression,
 )
 from PySide6.QtQuick import QQuickItem
-from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
 from servicesmanager.app import QML_MAIN
 from servicesmanager.core.systemd import Systemd
-from servicesmanager.qt import i18n
+from servicesmanager.qt import i18n, style
 from servicesmanager.qt.controller import AppController
 from servicesmanager.qt.worker import Worker
 from tests.fakes import FakeSystemd, FakeUnit
@@ -32,8 +31,9 @@ from tests.fakes import FakeSystemd, FakeUnit
 @pytest.fixture(scope="session")
 def kirigami(qapp: Any) -> None:
     """Skip, rather than fail, where Kirigami or kirigami-addons are not installed."""
-    QQuickStyle.setStyle("org.kde.desktop")  # settable once, before the first engine
+    style.choose()
     engine = QQmlEngine()
+    style.dress(engine)
     component = QQmlComponent(engine)
     component.setData(b"import org.kde.kirigami\nimport org.kde.kirigamiaddons.formcard\n"
                       b"import QtQuick\nItem {}", QUrl())
@@ -59,6 +59,7 @@ def window(kirigami: None, qtbot: Any, worker: Worker, fake: FakeSystemd,
            qt_warnings: list[str]) -> Iterator[Any]:
     controller = AppController(worker, Systemd(fake))
     engine = QQmlApplicationEngine()
+    style.dress(engine)
     i18n.install(engine)
     engine.setInitialProperties({"app": controller})
     engine.load(QUrl.fromLocalFile(str(QML_MAIN)))
@@ -367,6 +368,70 @@ def test_the_drawer_collapses_when_the_window_narrows(window: Any, qtbot: Any) -
     qtbot.waitUntil(lambda: evaluate(window, "globalDrawer.collapsed") is False)
     window.resize(QSize(600, 800))
     qtbot.waitUntil(lambda: evaluate(window, "globalDrawer.collapsed") is True)
+
+
+def test_the_sidebar_comes_back_after_the_window_was_narrow(window: Any, qtbot: Any) -> None:
+    def sidebar(state: str) -> Any:
+        return evaluate(window, f"globalDrawer.{state}")
+
+    window.resize(QSize(1280, 800))
+    qtbot.waitUntil(lambda: sidebar("visible") and not sidebar("collapsed"))
+    window.resize(QSize(420, 800))
+    qtbot.waitUntil(lambda: sidebar("modal") and not sidebar("visible"))
+    window.resize(QSize(1280, 800))
+    qtbot.waitUntil(lambda: sidebar("visible") and not sidebar("modal")
+                    and not sidebar("collapsed"))
+    window.resize(QSize(700, 800))
+    qtbot.waitUntil(lambda: sidebar("visible") and sidebar("collapsed"))
+
+
+def cards(root: QObject) -> list[QQuickItem]:
+    return [i for i in items(root) if i.metaObject().className().startswith("ServiceCard_")
+            and i.isVisible()]
+
+
+def test_a_search_leaves_no_card_of_another_service_on_screen(
+        window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    services = window.controller.services_ctl
+    window.resize(QSize(1400, 900))
+    fake.units["system"] = many(60)
+    services.refresh()
+    window.showPage("library")
+    grid = by_name(window, "grid")
+    qtbot.waitUntil(lambda: services.library_rows.count == 62 and len(cards(grid)) > 8)
+    services.setSearch("unit007")
+    qtbot.waitUntil(lambda: services.library_rows.count == 1)
+    qtbot.wait(100)
+    assert [card.property("key") for card in cards(grid)] == ["system/unit007.service"]
+
+
+def test_the_keyboard_reaches_dashboard_cards_and_escape_closes_a_service(
+        window: Any, qtbot: Any) -> None:
+    window.resize(QSize(1400, 900))
+    qtbot.waitUntil(lambda: len(cards(window)) >= 3)
+    card = next(c for c in cards(window) if c.property("key") == "user/webapp.service")
+    assert card.property("activeFocusOnTab")
+    card.forceActiveFocus(Qt.FocusReason.TabFocusReason)
+    qtbot.keyClick(window, Qt.Key.Key_Return)
+    qtbot.waitUntil(lambda: evaluate(window, "pageStack.depth") == 2)
+    qtbot.waitUntil(lambda: window.activeFocusItem() is not None
+                    and window.activeFocusItem().property("text") == "Overview")
+    qtbot.keyClick(window, Qt.Key.Key_Escape)
+    qtbot.waitUntil(lambda: evaluate(window, "pageStack.depth") == 1)
+
+
+def test_an_open_service_gets_a_comfortable_width(window: Any, qtbot: Any) -> None:
+    window.resize(QSize(1700, 900))
+    window.showPage("library")
+    evaluate(window, 'openUnit("user/syncthing.service"), true')
+    qtbot.waitUntil(lambda: evaluate(
+        window, "pageStack.get(1).width >= Kirigami.Units.gridUnit * 26"))
+    for width in (1500, 1280, 1000, 800, 1000, 1700):
+        window.resize(QSize(width, 900))
+        qtbot.wait(400)
+        qtbot.waitUntil(lambda: evaluate(
+            window, "pageStack.columnView.contentX === 0"
+                    " && pageStack.columnView.contentWidth === pageStack.columnView.width"))
 
 
 def test_every_page_loads(window: Any, qtbot: Any) -> None:

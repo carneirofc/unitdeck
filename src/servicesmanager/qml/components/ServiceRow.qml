@@ -5,6 +5,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigami.delegates as KD
+import Blob.Kit as Kit
 
 // A service as a list row: the style draws hover/selection; IconTitleSubtitle lays it out.
 QQC2.ItemDelegate {
@@ -43,6 +44,7 @@ QQC2.ItemDelegate {
 
     highlighted: ListView.isCurrentItem
     focusPolicy: Qt.NoFocus
+    background: Kit.RowFill { control: row; chosen: row.highlighted; soft: true }
     onClicked: { ListView.view.currentIndex = index; activated(); }
     Accessible.name: row.title
     Accessible.description: i18n("%1, %2", statusText, description)
@@ -54,38 +56,43 @@ QQC2.ItemDelegate {
 
     contentItem: RowLayout {
         spacing: Kirigami.Units.largeSpacing
-        KD.IconTitleSubtitle {
+        Kit.BlobIcon {
+            source: row.iconName
+            seedText: row.tone
+            tone: badge.toneColor
+            iconSize: Kirigami.Units.iconSizes.small
+        }
+        KD.TitleSubtitle {
             Layout.fillWidth: true
-            icon.name: row.iconName
             title: row.title
             subtitle: row.description
-            selected: row.highlighted
         }
         Loader {
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
             Layout.preferredHeight: Kirigami.Units.iconSizes.small
             active: row.pinned
             visible: active
-            sourceComponent: Kirigami.Icon { source: "pin"; Accessible.name: i18n("Pinned") }
+            sourceComponent: Kirigami.Icon { source: "pin"; isMask: true; color: Kirigami.Theme.highlightColor; Accessible.name: i18n("Pinned") }
         }
         QQC2.Label {
             visible: row.since !== "" && row.width > Kirigami.Units.gridUnit * 36
             text: row.since
             font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
         }
-        ToneBadge {
+        Kit.Badge {
             visible: text !== "" && row.width > Kirigami.Units.gridUnit * 28
             text: row.originText
             tone: row.origin === "custom" ? "accent" : "neutral"
         }
-        ToneBadge { text: row.statusText; tone: row.tone }
+        Kit.Badge { id: badge; text: row.statusText; tone: row.tone; dot: true }
         UnitControls {
             id: controls
             canStart: row.canStart
             canStop: row.canStop
             canRestart: row.canRestart
             busy: row.busy
+            tabStops: false
             onRequested: verb => row.actionRequested(verb)
         }
     }

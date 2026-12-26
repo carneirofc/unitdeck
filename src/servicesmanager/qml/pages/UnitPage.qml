@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 import "../components"
 
 // One service: what it is and where it comes from, its log (followed live), its unit file.
@@ -21,8 +22,34 @@ Kirigami.Page {
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
     Kirigami.ColumnView.fillWidth: false
-    Kirigami.ColumnView.preferredWidth: Math.max(Kirigami.Units.gridUnit * 30,
-                                                 page.window.width * 0.45)
+    Kirigami.ColumnView.maximumWidth: page.window.width + relayouts
+    Kirigami.ColumnView.preferredWidth: Kirigami.Units.gridUnit * (roomy ? 26 : 20)
+
+    property bool roomy: true
+    property int relayouts: 0
+
+    function measure(): void {
+        roomy = window.pageStack.width >= Kirigami.Units.gridUnit * 47;
+        relayouts = 1 - relayouts;
+    }
+
+    Component.onCompleted: measure()
+    onWidthChanged: resizeSettled.restart()
+    Connections {
+        target: page.window.pageStack
+        function onWidthChanged(): void { resizeSettled.restart() }
+    }
+    Timer {
+        id: resizeSettled
+        interval: Kirigami.Units.longDuration
+        onTriggered: page.measure()
+    }
+
+    function takeFocus(): void {
+        tabs.currentItem.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    Keys.onEscapePressed: window.closeUnit()
 
     function request(verb: string): void {
         window.request(row.key, verb);
@@ -33,11 +60,13 @@ Kirigami.Page {
             text: page.row.canStop ? i18n("Stop") : i18n("Start")
             icon.name: page.row.canStop ? "media-playback-stop" : "media-playback-start"
             enabled: page.hasUnit && !page.row.busy && (page.row.canStop || page.row.canStart)
+            displayHint: Kirigami.DisplayHint.KeepVisible | Kirigami.DisplayHint.IconOnly
             onTriggered: page.request(page.row.canStop ? "stop" : "start")
         },
         Kirigami.Action {
             text: i18n("Restart"); icon.name: "view-refresh"
             enabled: page.hasUnit && !page.row.busy && !!page.row.canRestart
+            displayHint: Kirigami.DisplayHint.KeepVisible | Kirigami.DisplayHint.IconOnly
             onTriggered: page.request("restart")
         },
         Kirigami.Action {
@@ -46,7 +75,7 @@ Kirigami.Page {
             checkable: true
             checked: !!page.row.canDisable
             enabled: page.hasUnit && !page.row.busy && (!!page.row.canDisable || !!page.row.canEnable)
-            displayHint: Kirigami.DisplayHint.KeepVisible
+            displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: page.request(page.row.canDisable ? "disable" : "enable")
         },
         Kirigami.Action {
@@ -55,6 +84,7 @@ Kirigami.Page {
             checkable: true
             checked: !!page.row.pinned
             enabled: page.hasUnit
+            displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: page.app.services.togglePin(page.row.key)
         },
         Kirigami.Action {
@@ -102,36 +132,29 @@ Kirigami.Page {
         }
     ]
 
-    header: ColumnLayout {
-        spacing: 0
+    header: Kit.PageHeader {
+        subtitle: page.row.description ?? ""
         visible: page.hasUnit
 
         QQC2.ToolBar {
             Layout.fillWidth: true
-            position: QQC2.ToolBar.Header
-            Kirigami.Theme.colorSet: Kirigami.Theme.Window
-            Kirigami.Theme.inherit: false
+            horizontalPadding: Kit.Look.side
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: page.row.description ?? ""
-                    wrapMode: Text.Wrap
-                }
                 RowLayout {
                     spacing: Kirigami.Units.smallSpacing
-                    ToneBadge { text: page.row.statusText ?? ""; tone: page.row.tone ?? "neutral" }
-                    ToneBadge {
+                    Kit.Badge { text: page.row.statusText ?? ""; tone: page.row.tone ?? "neutral"; dot: true }
+                    Kit.Badge {
                         text: page.row.originText ?? ""
                         tone: page.row.origin === "custom" ? "accent" : "neutral"
                     }
-                    ToneBadge { text: page.row.scopeText ?? "" }
-                    ToneBadge { text: page.row.fileStateText ?? "" }
+                    Kit.Badge { text: page.row.scopeText ?? "" }
+                    Kit.Badge { text: page.row.fileStateText ?? "" }
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: page.row.since ?? ""
                         font: Kirigami.Theme.smallFont
-                        color: Kirigami.Theme.disabledTextColor
+                        color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
                         elide: Text.ElideRight
                     }
                     QQC2.BusyIndicator {
@@ -143,9 +166,10 @@ Kirigami.Page {
                 }
             }
         }
-        Kirigami.InlineMessage {
+        Kit.Notice {
             Layout.fillWidth: true
-            position: Kirigami.InlineMessage.Position.Header
+            Layout.leftMargin: Kit.Look.side
+            Layout.rightMargin: Kit.Look.side
             type: Kirigami.MessageType.Error
             visible: page.row.status === "failed"
             text: i18n("This service failed. Its log usually says why.")
@@ -162,7 +186,8 @@ Kirigami.Page {
         }
         QQC2.TabBar {
             id: tabs
-            Layout.fillWidth: true
+            Layout.leftMargin: Kit.Look.side
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
             QQC2.TabButton { text: i18n("Overview") }
             QQC2.TabButton { text: i18n("Log") }
             QQC2.TabButton { text: i18n("Unit File") }
@@ -171,7 +196,7 @@ Kirigami.Page {
 
     CopyMenu { id: copyMenu }
 
-    Kirigami.PlaceholderMessage {
+    Kit.Placeholder {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: !page.hasUnit
@@ -193,33 +218,38 @@ Kirigami.Page {
             ColumnLayout {
                 width: overview.availableWidth
                 spacing: Kirigami.Units.smallSpacing
-                Item { implicitHeight: Kirigami.Units.smallSpacing }
-                Repeater {
-                    model: page.details.factRows
-                    delegate: RowLayout {
-                        id: fact
-                        required property string label
-                        required property string value
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Kirigami.Units.largeSpacing
-                        Layout.rightMargin: Kirigami.Units.largeSpacing
-                        spacing: Kirigami.Units.largeSpacing
-                        QQC2.Label {
-                            Layout.preferredWidth: Kirigami.Units.gridUnit * 8
-                            Layout.alignment: Qt.AlignTop
-                            text: fact.label
-                            color: Kirigami.Theme.disabledTextColor
-                            horizontalAlignment: Text.AlignRight
-                            wrapMode: Text.Wrap
-                        }
-                        SelectableText {
-                            menu: copyMenu
+                Kit.FormCard {
+                    Item { implicitHeight: Kirigami.Units.largeSpacing }
+                    Repeater {
+                        model: page.details.factRows
+                        delegate: RowLayout {
+                            id: fact
+                            required property string label
+                            required property string value
                             Layout.fillWidth: true
-                            text: fact.value
-                            wrapMode: Text.WrapAnywhere
+                            Layout.leftMargin: Kirigami.Units.gridUnit
+                            Layout.rightMargin: Kirigami.Units.gridUnit
+                            Layout.topMargin: Kirigami.Units.smallSpacing
+                            Layout.bottomMargin: Kirigami.Units.smallSpacing
+                            spacing: Kirigami.Units.largeSpacing
+                            QQC2.Label {
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 7
+                                Layout.alignment: Qt.AlignTop
+                                text: fact.label
+                                color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
+                                wrapMode: Text.Wrap
+                            }
+                            SelectableText {
+                                menu: copyMenu
+                                Layout.fillWidth: true
+                                text: fact.value
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
+                    Item { implicitHeight: Kirigami.Units.largeSpacing }
                 }
+                Item { implicitHeight: Kirigami.Units.gridUnit }
             }
         }
 
@@ -229,13 +259,12 @@ Kirigami.Page {
             spacing: 0
             QQC2.ToolBar {
                 Layout.fillWidth: true
-                Kirigami.Theme.colorSet: Kirigami.Theme.Window
-                Kirigami.Theme.inherit: false
+                horizontalPadding: Kit.Look.side
                 contentItem: RowLayout {
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: page.details.following ? i18n("Following the log") : i18n("Not following")
-                        color: Kirigami.Theme.disabledTextColor
+                        color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
                         elide: Text.ElideRight
                     }
                     QQC2.ToolButton {
@@ -251,8 +280,10 @@ Kirigami.Page {
                     }
                 }
             }
-            Kirigami.InlineMessage {
+            Kit.Notice {
                 Layout.fillWidth: true
+                Layout.leftMargin: Kit.Look.side
+                Layout.rightMargin: Kit.Look.side
                 type: Kirigami.MessageType.Warning
                 visible: text !== ""
                 text: page.details.logNote
@@ -285,11 +316,11 @@ Kirigami.Page {
                         width: ListView.view.width
                         spacing: Kirigami.Units.largeSpacing
                         QQC2.Label {
-                            Layout.leftMargin: Kirigami.Units.largeSpacing
+                            Layout.leftMargin: Kit.Look.side
                             Layout.alignment: Qt.AlignTop
                             text: line.time
                             font: Kirigami.Theme.fixedWidthFont
-                            color: Kirigami.Theme.disabledTextColor
+                            color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
                         }
                         SelectableText {
                             menu: copyMenu
@@ -297,13 +328,13 @@ Kirigami.Page {
                             Layout.rightMargin: Kirigami.Units.largeSpacing
                             text: line.text
                             font: Kirigami.Theme.fixedWidthFont
-                            wrapMode: Text.WrapAnywhere
+                            wrapMode: Text.Wrap
                             color: line.tone === "bad" ? Kirigami.Theme.negativeTextColor
                                  : line.tone === "warn" ? Kirigami.Theme.neutralTextColor
                                  : Kirigami.Theme.textColor
                         }
                     }
-                    Kirigami.PlaceholderMessage {
+                    Kit.Placeholder {
                         anchors.centerIn: parent
                         width: parent.width - Kirigami.Units.gridUnit * 4
                         visible: lines.count === 0
@@ -316,15 +347,21 @@ Kirigami.Page {
         }
 
         // The unit file and its drop-ins, as systemctl cat shows them.
-        QQC2.ScrollView {
-            QQC2.TextArea {
-                objectName: "unitFile"
-                readOnly: true
-                text: page.details.unitFile
-                textFormat: TextEdit.PlainText
-                font: Kirigami.Theme.fixedWidthFont
-                wrapMode: TextEdit.NoWrap
-                selectByMouse: true
+        Item {
+            QQC2.ScrollView {
+                anchors.fill: parent
+                anchors.leftMargin: Kit.Look.side
+                anchors.rightMargin: Kirigami.Units.smallSpacing
+                anchors.bottomMargin: Kit.Look.side
+                QQC2.TextArea {
+                    objectName: "unitFile"
+                    readOnly: true
+                    text: page.details.unitFile
+                    textFormat: TextEdit.PlainText
+                    font: Kirigami.Theme.fixedWidthFont
+                    wrapMode: TextEdit.NoWrap
+                    selectByMouse: true
+                }
             }
         }
     }

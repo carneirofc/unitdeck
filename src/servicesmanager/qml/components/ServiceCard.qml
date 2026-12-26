@@ -4,9 +4,10 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 
 // A service as a card: name, what it is, its state, quick controls. Dashboard and library grid.
-Kirigami.AbstractCard {
+Kit.Card {
     id: card
 
     required property string key
@@ -27,6 +28,8 @@ Kirigami.AbstractCard {
     required property bool canStop
     required property bool canRestart
 
+    property bool tabStops: true
+
     signal activated()
     signal menuRequested()
     signal actionRequested(string verb)
@@ -40,8 +43,12 @@ Kirigami.AbstractCard {
         }
     }
 
-    showClickFeedback: true
-    focusPolicy: Qt.NoFocus
+    focusPolicy: tabStops ? Qt.StrongFocus : Qt.NoFocus
+    Keys.onMenuPressed: event => {
+        event.accepted = tabStops;
+        if (tabStops)
+            menuRequested();
+    }
     onClicked: activated()
     Accessible.name: card.title
     Accessible.description: i18n("%1, %2", statusText, description)
@@ -56,40 +63,57 @@ Kirigami.AbstractCard {
     }
 
     contentItem: ColumnLayout {
-        spacing: Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.largeSpacing
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
-            Kirigami.Icon {
-                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+            spacing: Kirigami.Units.largeSpacing
+            Kit.BlobIcon {
                 source: card.iconName
+                seedText: card.tone
+                tone: badge.toneColor
+                lively: card.hovered
                 Accessible.name: card.scopeText
             }
-            QQC2.Label {
-                id: nameLabel
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: card.title
-                font.bold: true
-                elide: Text.ElideRight
-                QQC2.ToolTip.visible: card.hovered && truncated
-                QQC2.ToolTip.text: card.title
-                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                spacing: 0
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: card.title
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    QQC2.ToolTip.visible: card.hovered && truncated
+                    QQC2.ToolTip.text: card.title
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: card.scopeText
+                    font: Kirigami.Theme.smallFont
+                    color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
+                    elide: Text.ElideRight
+                }
             }
             Loader {
                 Layout.preferredWidth: Kirigami.Units.iconSizes.small
                 Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                Layout.alignment: Qt.AlignTop
                 active: card.pinned
                 visible: active
-                sourceComponent: Kirigami.Icon { source: "pin"; Accessible.name: i18n("Pinned") }
+                sourceComponent: Kirigami.Icon {
+                    source: "pin"
+                    isMask: true
+                    color: Kirigami.Theme.highlightColor
+                    Accessible.name: i18n("Pinned")
+                }
             }
         }
         QQC2.Label {
             Layout.fillWidth: true
             Layout.fillHeight: true
             text: card.description
-            color: Kirigami.Theme.disabledTextColor
+            color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -98,21 +122,16 @@ Kirigami.AbstractCard {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            ToneBadge { text: card.statusText; tone: card.tone }
-            ToneBadge { text: card.originText; tone: card.origin === "custom" ? "accent" : "neutral" }
-            QQC2.Label {
-                Layout.fillWidth: true
-                text: card.scopeText
-                font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
-                elide: Text.ElideRight
-            }
+            Kit.Badge { id: badge; text: card.statusText; tone: card.tone; dot: true }
+            Kit.Badge { text: card.originText; tone: card.origin === "custom" ? "accent" : "neutral" }
+            Item { Layout.fillWidth: true }
             UnitControls {
                 id: controls
                 canStart: card.canStart
                 canStop: card.canStop
                 canRestart: card.canRestart
                 busy: card.busy
+                tabStops: card.tabStops
                 onRequested: verb => card.actionRequested(verb)
             }
         }

@@ -3,7 +3,7 @@
 Order matters:
  1. notifyrc findable, logging and Qt message routing    (before anything can warn)
  2. QApplication, not QGuiApplication                     (org.kde.desktop paints via QStyle)
- 3. the KDE style unless the user chose another           (QT_QUICK_CONTROLS_STYLE wins)
+ 3. the Blob style unless the user chose another          (QT_QUICK_CONTROLS_STYLE wins)
  4. icon theme fallback + app identity (desktop file name = app id = Wayland app id)
  5. single instance                                       (a 2nd launch raises the 1st)
  6. engine: i18n context, the controller as an initial property, load
@@ -16,7 +16,6 @@ import argparse
 import faulthandler
 import locale
 import logging
-import os
 import signal
 import sys
 from pathlib import Path
@@ -25,7 +24,6 @@ from servicesmanager import APP_ID, APP_NAME, DISPLAY_NAME, __version__
 from servicesmanager.core import paths
 
 QML_MAIN = Path(__file__).resolve().parent / "qml" / "Main.qml"
-STYLE = "org.kde.desktop"
 
 log = logging.getLogger(__name__)
 
@@ -87,10 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QUrl
     from PySide6.QtGui import QIcon
     from PySide6.QtQml import QQmlApplicationEngine
-    from PySide6.QtQuickControls2 import QQuickStyle
     from PySide6.QtWidgets import QApplication
 
-    from servicesmanager.qt import desktop, i18n
+    from servicesmanager.qt import desktop, i18n, style
     from servicesmanager.qt.controller import AppController
     from servicesmanager.qt.worker import Worker
 
@@ -98,8 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     _route_qt_messages()
     app = QApplication([sys.argv[0], *qt_args])
     _c_locale()
-    if not os.environ.get("QT_QUICK_CONTROLS_STYLE"):
-        QQuickStyle.setStyle(STYLE)
+    style.choose()
     desktop.add_xdg_icon_paths()
     QIcon.setFallbackThemeName("breeze")  # only the fallback: the user's theme stays active
     _identity(app)
@@ -114,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     controller = AppController(worker)
     controller.prefetch()
     engine = QQmlApplicationEngine()
+    style.dress(engine)
     i18n.install(engine)
     engine.setInitialProperties({"app": controller})
     engine.load(QUrl.fromLocalFile(str(QML_MAIN)))
