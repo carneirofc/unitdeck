@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the menu of a narrow window. Enter presses buttons, not only Space.
 - Screenshots in the README, taken by `scripts/screenshots.py` from invented services in a
   scrubbed environment.
+- The README starts with badges.
 
 ### Changed
 - New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
