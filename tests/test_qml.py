@@ -446,13 +446,21 @@ def test_the_list_view_loads_too(window: Any, qtbot: Any) -> None:
     qtbot.waitUntil(lambda: by_name(window, "list").property("count") == 5)
 
 
-def test_the_about_page_opens(window: Any, qtbot: Any) -> None:
+def test_the_about_page_opens(window: Any, qtbot: Any, qt_warnings: list[str]) -> None:
+    """ki18n 6.33 warns once per process, when kirigami-addons' AboutPage makes the first
+    KI18nContext. Only this test forgives it: elsewhere the message would be about our code."""
     window.showAbout()
     qtbot.wait(50)
+    from_ki18n = ("QObject::installEventFilter(): "
+                  "Cannot filter events for objects in a different thread.")
+    if from_ki18n in qt_warnings:
+        qt_warnings.remove(from_ki18n)
 
 
 @pytest.fixture
-def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Portuguese for one test: tr() keeps the last window's catalogs, so later tests need them
+    replaced. The context itself stays, as Qt objects still refer to it."""
     import subprocess
 
     out = tmp_path / "locale" / "pt_BR" / "LC_MESSAGES" / "servicesmanager.mo"
@@ -461,6 +469,9 @@ def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     subprocess.run(["msgfmt", "-o", str(out), str(po)], check=True)
     monkeypatch.setattr(i18n, "DEV_LOCALEDIR", tmp_path / "locale")
     monkeypatch.setenv("LANGUAGE", "pt_BR")
+    yield
+    if i18n._context:
+        i18n._context._c = i18n.Catalogs([], None)
 
 
 def test_the_window_speaks_the_users_language(pt_br: None, window: Any) -> None:
