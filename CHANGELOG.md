@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Unit page with properties, a live-followed journal and the unit file with drop-ins.
 - Change polling and a desktop notification when a pinned or own service fails.
 - Brazilian Portuguese translation.
+- The README starts with badges.
 
 ### Changed
 - Much lighter on the window: the lists only touch the services that changed (and keep their
