@@ -1,4 +1,4 @@
-# Maintainer: carneirofc <claudiofcarneiro@gmail.com>
+# Maintainer: carneirofc
 #
 # A Kirigami app on the system Python and the distribution's Qt. Builds the committed HEAD
 # of $PKG_SOURCE: scripts/package.sh sets it to this checkout and runs makepkg on a copy of

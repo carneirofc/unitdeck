@@ -1,0 +1,23 @@
+module Blob.Kit
+singleton Look 1.0 Look.qml
+Backdrop 1.0 Backdrop.qml
+Badge 1.0 Badge.qml
+BlobIcon 1.0 BlobIcon.qml
+BlobShape 1.0 BlobShape.qml
+Card 1.0 Card.qml
+CardGrid 1.0 CardGrid.qml
+Chip 1.0 Chip.qml
+Dialog 1.0 Dialog.qml
+Floating 1.0 Floating.qml
+FocusFollower 1.0 FocusFollower.qml
+FormCard 1.0 FormCard.qml
+Notice 1.0 Notice.qml
+PageHeader 1.0 PageHeader.qml
+Picture 1.0 Picture.qml
+Placeholder 1.0 Placeholder.qml
+PromptDialog 1.0 PromptDialog.qml
+RowFill 1.0 RowFill.qml
+Segments 1.0 Segments.qml
+Spotlight 1.0 Spotlight.qml
+Sidebar 1.0 Sidebar.qml
+SidebarItem 1.0 SidebarItem.qml

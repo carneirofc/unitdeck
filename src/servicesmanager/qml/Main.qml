@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 
 // The window shell: navigation, toasts, confirmations. Pages own their content.
 // No colour, pixel size or duration literal anywhere: Kirigami.Theme and Kirigami.Units
@@ -24,9 +25,17 @@ Kirigami.ApplicationWindow {
     minimumWidth: Kirigami.Units.gridUnit * 22
     minimumHeight: Kirigami.Units.gridUnit * 20
 
-    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
-    pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.ShowBackButton
-    pageStack.columnView.columnResizeMode: wideScreen
+    background: Kit.Backdrop {
+        island: root.pageStack
+        scene: Object.keys(root.pageUrls).indexOf(root.currentPage)
+    }
+
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
+    pageStack.anchors.topMargin: Kit.Look.gap
+    pageStack.anchors.bottomMargin: Kit.Look.gap
+    pageStack.anchors.leftMargin: globalDrawer.modal ? Kit.Look.gap : 0
+    pageStack.anchors.rightMargin: Kit.Look.gap
+    pageStack.columnView.columnResizeMode: pageStack.wideMode
         ? Kirigami.ColumnView.DynamicColumns : Kirigami.ColumnView.SingleColumn
 
     // Pages are created once and kept: their scroll position and state survive switching.
@@ -47,17 +56,31 @@ Kirigami.ApplicationWindow {
         pageEnter.restart();
     }
 
+    readonly property string openKey: pageStack.depth > 1 ? (app.details.row.key ?? "") : ""
+
     // A service's page: a second column next to the list when there is room, else on top.
     function openUnit(key: string): void {
         app.details.open(key);
         const page = pool.loadPage(Qt.resolvedUrl("pages/UnitPage.qml"));
         if (pageStack.depth > 1 && pageStack.get(1) === page) {
             pageStack.currentIndex = 1;
-            return;
+        } else {
+            while (pageStack.depth > 1)
+                pageStack.removePage(pageStack.depth - 1);
+            pageStack.push(page);
         }
-        while (pageStack.depth > 1)
-            pageStack.removePage(pageStack.depth - 1);
-        pageStack.push(page);
+    }
+
+    function openUnitByKeyboard(key: string): void {
+        openUnit(key);
+        Qt.callLater(() => pageStack.get(1)?.takeFocus());
+    }
+
+    function closeUnit(): void {
+        if (pageStack.depth < 2)
+            return;
+        pageStack.pop();
+        Qt.callLater(() => pageStack.currentItem?.takeFocus());
     }
 
     // Every action goes through here: the ones that can cut other programs off ask first.
@@ -97,7 +120,10 @@ Kirigami.ApplicationWindow {
                                   { aboutData: app.aboutData });
     }
 
-    Component.onCompleted: showPage(app.loadState("page", "dashboard"))
+    Component.onCompleted: {
+        Kit.Look.words = { back: i18n("Back"), close: i18n("Close"), menu: i18n("Menu"), remove: i18n("Remove") };
+        showPage(app.loadState("page", "dashboard"));
+    }
 
     // One shared enter animation, retargeted per page. If it is cut short (a fast page
     // switch), onStopped puts the page back to fully visible.
@@ -118,23 +144,21 @@ Kirigami.ApplicationWindow {
         onTriggered: root.showPage(name)
     }
 
-    // Wide: a sidebar. Medium: icons only. Narrow: a hamburger menu over the content.
-    globalDrawer: Kirigami.GlobalDrawer {
+    // Wide: a sidebar. Medium: icons only. Narrow: a menu over the content.
+    globalDrawer: Kit.Sidebar {
         title: i18n("Services Manager")
-        titleIcon: root.app.iconSource
-        isMenu: !root.wideScreen && Kirigami.Settings.isMobile
-        modal: !root.wideScreen
-        collapsible: true
-        collapsed: root.width < Kirigami.Units.gridUnit * 45
-        showHeaderWhenCollapsed: true
+        iconName: root.app.iconSource
+        modal: root.width < Kirigami.Units.gridUnit * 32
+        rail: root.width < Kirigami.Units.gridUnit * 45
         actions: [
-            PageAction { name: "dashboard"; text: i18n("Dashboard"); icon.name: "dashboard-show"
+            PageAction { name: "dashboard"; text: i18n("Dashboard"); icon.name: "go-home-symbolic"
                          shortcut: "Ctrl+1" },
             PageAction { name: "library"; text: i18n("Library"); icon.name: "view-list-icons"
-                         shortcut: "Ctrl+2" },
+                         shortcut: "Ctrl+2" }
+        ]
+        footerActions: [
             PageAction { name: "settings"; text: i18n("Settings"); icon.name: "configure"
                          shortcut: StandardKey.Preferences },
-            Kirigami.Action { separator: true },
             Kirigami.Action { text: i18n("About Services Manager"); icon.name: "help-about"
                               onTriggered: root.showAbout() },
             Kirigami.Action { text: i18n("Quit"); icon.name: "application-exit"
@@ -149,7 +173,7 @@ Kirigami.ApplicationWindow {
         function onProblem(text: string): void { root.showPassiveNotification(text, "long") }
     }
 
-    Kirigami.PromptDialog {
+    Kit.PromptDialog {
         id: confirm
         property string key: ""
         property string verb: ""

@@ -30,6 +30,17 @@ system-level (`systemctl`) and user-level (`systemctl --user`).
   what did. Where that is not possible it checks every few seconds (3 by default). It notifies
   you when a pinned service, or one of yours, fails.
 
+![The dashboard: counts, a failed service, pinned services and your own](docs/screenshots/dashboard.webp)
+
+| | |
+|---|---|
+| ![The library as cards, with search and filters](docs/screenshots/library.webp) <br> **Library**: search and filter every service | ![The library as a list with one service open beside it](docs/screenshots/service.webp) <br> **A service**: what it is and where it comes from |
+| ![A service's journal, warnings and errors coloured](docs/screenshots/log.webp) <br> **Log**: the journal, followed live | ![A service's unit file](docs/screenshots/unit-file.webp) <br> **Unit file**: what systemd reads |
+| ![Asking before a system service is stopped](docs/screenshots/confirm.webp) <br> **Asks first** before stopping a system service | ![The settings page](docs/screenshots/settings.webp) <br> **Settings** |
+| ![The dashboard in a light colour scheme](docs/screenshots/light.webp) <br> **Your colours**: the same dashboard in Breeze Light | <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too |
+
+Every service in these pictures is invented.
+
 It follows your Plasma theme, colours, icons, fonts and animation speed, and speaks
 Brazilian Portuguese (`LANGUAGE=pt_BR`).
 
@@ -52,6 +63,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     scripts/dev.sh pytest -q           # headless tests against a pretend systemd
     scripts/dev.sh python scripts/check_comments.py   # no new code comments (pytest runs it too)
     scripts/dev.sh python benchmarks/run.py   # timings; --real: startup on this machine
+    scripts/dev.sh python scripts/screenshots.py   # retake docs/screenshots from invented services
     scripts/i18n.sh update             # refresh po/ after changing strings
     scripts/package.sh -si             # build the pacman package from HEAD and install it
     scripts/install.sh                 # or: a per-user install without a package
@@ -64,6 +76,8 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     src/servicesmanager/qt/signals.py     systemd's change signals over D-Bus (listening only)
     src/servicesmanager/qt/details.py     one unit: facts, live journal, unit file
     src/servicesmanager/qml/              Main.qml, pages/, components/
+    src/servicesmanager/qml/Blob/         the look: Qt Quick Controls style, shared parts (Kit), shaders
+    docs/screenshots/                     the pictures above; scripts/screenshots.py takes them
     tests/fakes.py                        the pretend systemd the tests run against
     benchmarks/run.py                     how long what a user feels takes, on 100-2000 pretend units
 

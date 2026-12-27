@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
 
 // Everything one can do to a service, for right-click and the Menu key.
 QQC2.Menu {
@@ -8,9 +9,13 @@ QQC2.Menu {
     property var row: ({})
     readonly property var window: applicationWindow()
 
-    function popupFor(key: string): void {
+    function popupFor(key: string, beside: Item): void {
         row = window.app.services.rowFor(key);
-        if (row.key)
+        if (!row.key)
+            return;
+        if (beside)
+            popup(beside, Kirigami.Units.gridUnit, beside.height);
+        else
             popup();
     }
 

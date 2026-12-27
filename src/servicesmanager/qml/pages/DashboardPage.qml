@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 import "../components"
 
 // At a glance: counts that open the library filtered, what failed, what is pinned, and the
@@ -30,12 +31,22 @@ Kirigami.ScrollablePage {
         }
     ]
 
-    header: ColumnLayout {
-        spacing: 0
-        BusyLine { Layout.fillWidth: true; busy: page.services.loading }
-        Kirigami.InlineMessage {
+    leftPadding: Kit.Look.side
+    rightPadding: Kit.Look.side - Kirigami.Units.largeSpacing
+
+    header: Kit.PageHeader {
+        subtitle: page.services.ready
+            ? i18np("%1 service on this machine", "%1 services on this machine", page.services.totalCount) : ""
+        BusyLine {
             Layout.fillWidth: true
-            position: Kirigami.InlineMessage.Position.Header
+            Layout.leftMargin: Kit.Look.side
+            Layout.rightMargin: Kit.Look.side
+            busy: page.services.loading
+        }
+        Kit.Notice {
+            Layout.fillWidth: true
+            Layout.leftMargin: Kit.Look.side
+            Layout.rightMargin: Kit.Look.side
             type: Kirigami.MessageType.Warning
             visible: text !== ""
             text: page.services.errorText
@@ -46,6 +57,19 @@ Kirigami.ScrollablePage {
         }
     }
 
+    function takeFocus(): void {
+        if (cameFrom)
+            cameFrom.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    property Item cameFrom: null
+    readonly property Item focused: Window.activeFocusItem
+    onFocusedChanged: if (focused instanceof ServiceCard) cameFrom = focused
+
+    Keys.onEscapePressed: window.closeUnit()
+
+    Kit.FocusFollower { flickable: page.flickable }
+
     function showLibrary(state: string, origin: string): void {
         services.showOnly(state, origin);
         window.showPage("library");
@@ -53,20 +77,23 @@ Kirigami.ScrollablePage {
 
     component Section: Kirigami.Heading {
         Layout.fillWidth: true
-        Layout.topMargin: Kirigami.Units.largeSpacing
-        level: 2
+        Layout.topMargin: Kirigami.Units.gridUnit
+        level: 3
+        font.weight: Font.DemiBold
     }
 
-    component Cards: Kirigami.CardsLayout {
+    component Cards: Kit.CardGrid {
         id: cards
         required property QtObject model
-        Layout.fillWidth: true
-        maximumColumnWidth: Kirigami.Units.gridUnit * 20
+        minimumCardWidth: Kirigami.Units.gridUnit * 17
         Repeater {
             model: cards.model
             delegate: ServiceCard {
-                onActivated: page.window.openUnit(key)
-                onMenuRequested: menu.popupFor(key)
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                tinted: page.window.openKey === key
+                onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
+                onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
                 onActionRequested: verb => page.window.request(key, verb)
             }
         }
@@ -82,10 +109,9 @@ Kirigami.ScrollablePage {
             text: i18n("Asking systemd…")
         }
 
-        Kirigami.CardsLayout {
-            Layout.fillWidth: true
+        Kit.CardGrid {
             visible: page.services.ready
-            maximumColumnWidth: Kirigami.Units.gridUnit * 14
+            minimumCardWidth: Kirigami.Units.gridUnit * 13
             StatTile {
                 value: page.services.runningCount
                 label: i18n("Active")
@@ -98,7 +124,7 @@ Kirigami.ScrollablePage {
                 objectName: "failedTile"
                 value: page.services.failedCount
                 label: i18n("Failed")
-                iconName: "dialog-error"
+                iconName: "dialog-error-symbolic"
                 tone: page.services.failedCount > 0 ? "bad" : "neutral"
                 onClicked: page.showLibrary("failed", "all")
             }
@@ -114,7 +140,7 @@ Kirigami.ScrollablePage {
                 value: page.services.totalCount
                 label: i18n("All services")
                 detail: i18n("%1 system · %2 user", page.services.systemCount, page.services.userCount)
-                iconName: "preferences-system-services"
+                iconName: "view-list-icons"
                 onClicked: page.showLibrary("all", "all")
             }
         }
@@ -137,7 +163,7 @@ Kirigami.ScrollablePage {
             visible: page.services.pinned.count > 0
             model: page.services.pinned
         }
-        Kirigami.PlaceholderMessage {
+        Kit.Placeholder {
             Layout.fillWidth: true
             visible: page.services.loaded && page.services.pinned.count === 0
             icon.name: "pin"

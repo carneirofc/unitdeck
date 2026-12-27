@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 import "../components"
 
 // Every service of both levels, as cards or a list, filtered by level, state and origin.
@@ -41,8 +42,15 @@ Kirigami.Page {
     function activate(position: int): void {
         const key = rows.keyAt(position);
         if (key !== "")
-            window.openUnit(key);
+            window.openUnitByKeyboard(key);
     }
+
+    function takeFocus(): void {
+        const view = (viewLoader.item as QQC2.ScrollView)?.contentItem;
+        view?.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    Keys.onEscapePressed: window.closeUnit()
 
     actions: [
         Kirigami.Action {
@@ -80,14 +88,12 @@ Kirigami.Page {
         }
     ]
 
-    header: ColumnLayout {
-        spacing: 0
+    header: Kit.PageHeader {
+        subtitle: i18np("%1 service", "%1 services", page.rows.count)
 
         QQC2.ToolBar {
             Layout.fillWidth: true
-            position: QQC2.ToolBar.Header
-            Kirigami.Theme.colorSet: Kirigami.Theme.Window
-            Kirigami.Theme.inherit: false
+            horizontalPadding: Kit.Look.side
 
             // A Flow in a zero-implicit-width Item: wraps on narrow windows instead of
             // forcing the page as wide as all its children.
@@ -97,7 +103,7 @@ Kirigami.Page {
                 Flow {
                     id: filters
                     width: parent.width
-                    spacing: Kirigami.Units.smallSpacing
+                    spacing: Kirigami.Units.largeSpacing
 
                     Kirigami.SearchField {
                         id: search
@@ -106,26 +112,21 @@ Kirigami.Page {
                         text: page.services.search
                         focusSequences: []  // the page's own Find action focuses it
                         onTextChanged: page.services.setSearch(text)
-                    }
-                    Row {
-                        spacing: 0
-                        Repeater {
-                            model: [
-                                { value: "all", text: i18n("All Levels") },
-                                { value: "system", text: i18n("System") },
-                                { value: "user", text: i18n("User") }
-                            ]
-                            delegate: QQC2.ToolButton {
-                                required property var modelData
-                                text: modelData.text
-                                checkable: true
-                                checked: page.services.scopeFilter === modelData.value
-                                onClicked: page.services.setScopeFilter(modelData.value)
-                            }
+                        Keys.onEscapePressed: event => {
+                            event.accepted = text !== "";
+                            clear();
                         }
                     }
+                    Kit.Segments {
+                        options: [
+                            { value: "all", text: i18n("All Levels") },
+                            { value: "system", text: i18n("System") },
+                            { value: "user", text: i18n("User") }
+                        ]
+                        value: page.services.scopeFilter
+                        onChosen: value => page.services.setScopeFilter(value)
+                    }
                     QQC2.ComboBox {
-                        id: stateBox
                         objectName: "stateFilter"
                         textRole: "text"
                         valueRole: "value"
@@ -141,20 +142,19 @@ Kirigami.Page {
                         currentIndex: page.originOptions.findIndex(o => o.value === page.services.originFilter)
                         onActivated: page.services.setOriginFilter(currentValue)
                     }
-                    QQC2.Label {
-                        height: stateBox.height
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: Kirigami.Units.smallSpacing
-                        text: i18np("%1 service", "%1 services", page.rows.count)
-                        color: Kirigami.Theme.disabledTextColor
-                    }
                 }
             }
         }
-        BusyLine { Layout.fillWidth: true; busy: page.services.loading }
-        Kirigami.InlineMessage {
+        BusyLine {
             Layout.fillWidth: true
-            position: Kirigami.InlineMessage.Position.Header
+            Layout.leftMargin: Kit.Look.side
+            Layout.rightMargin: Kit.Look.side
+            busy: page.services.loading
+        }
+        Kit.Notice {
+            Layout.fillWidth: true
+            Layout.leftMargin: Kit.Look.side
+            Layout.rightMargin: Kit.Look.side
             type: Kirigami.MessageType.Warning
             visible: text !== ""
             text: page.services.errorText
@@ -183,32 +183,37 @@ Kirigami.Page {
                 id: grid
                 objectName: "grid"
                 // Columns fill the width exactly: as many cards of at least cardWidth as fit.
-                readonly property real cardWidth: Kirigami.Units.gridUnit * 16
+                readonly property real cardWidth: Kirigami.Units.gridUnit * 18
                 readonly property int columns: Math.max(1, Math.floor((width - leftMargin) / cardWidth))
                 model: page.rows
-                leftMargin: Kirigami.Units.largeSpacing
-                topMargin: Kirigami.Units.largeSpacing
+                leftMargin: Kit.Look.side
+                topMargin: Kirigami.Units.smallSpacing
                 bottomMargin: Kirigami.Units.largeSpacing
                 cellWidth: Math.floor((width - leftMargin) / columns)
-                cellHeight: Kirigami.Units.gridUnit * 7
+                cellHeight: Kirigami.Units.gridUnit * 9
                 reuseItems: true
                 cacheBuffer: Math.round(height)
                 keyNavigationEnabled: true
+                activeFocusOnTab: true
                 currentIndex: -1
+                onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
                 populate: Transition { NumberAnimation { properties: "opacity"; from: 0; to: 1
                                        duration: Kirigami.Units.longDuration } }
                 delegate: ServiceCard {
                     required property int index
-                    width: GridView.view.cellWidth - Kirigami.Units.largeSpacing
-                    height: GridView.view.cellHeight - Kirigami.Units.largeSpacing
+                    width: GridView.view.cellWidth - Kirigami.Units.largeSpacing * 1.5
+                    height: GridView.view.cellHeight - Kirigami.Units.largeSpacing * 1.5
+                    tabStops: false
                     highlighted: GridView.isCurrentItem && GridView.view.activeFocus
-                    GridView.onPooled: dropPress()
+                    tinted: page.window.openKey === key
+                    GridView.onPooled: { dropPress(); visible = false; }
+                    GridView.onReused: visible = true
                     onActivated: page.window.openUnit(key)
-                    onMenuRequested: menu.popupFor(key)
+                    onMenuRequested: menu.popupFor(key, null)
                     onActionRequested: verb => page.window.request(key, verb)
                 }
                 Keys.onReturnPressed: page.activate(currentIndex)
-                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex))
+                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex), currentItem)
             }
         }
     }
@@ -222,16 +227,21 @@ Kirigami.Page {
                 model: page.rows
                 reuseItems: true
                 keyNavigationEnabled: true
+                activeFocusOnTab: true
                 currentIndex: -1
+                onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
+                leftMargin: Kit.Look.side - Kirigami.Units.largeSpacing
+                rightMargin: Kirigami.Units.smallSpacing
                 delegate: ServiceRow {
-                    width: ListView.view.width
-                    ListView.onPooled: dropPress()
+                    width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
+                    ListView.onPooled: { dropPress(); visible = false; }
+                    ListView.onReused: visible = true
                     onActivated: page.window.openUnit(key)
-                    onMenuRequested: menu.popupFor(key)
+                    onMenuRequested: menu.popupFor(key, null)
                     onActionRequested: verb => page.window.request(key, verb)
                 }
                 Keys.onReturnPressed: page.activate(currentIndex)
-                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex))
+                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex), currentItem)
             }
         }
     }
@@ -244,7 +254,7 @@ Kirigami.Page {
         text: i18n("Asking systemd…")
     }
 
-    Kirigami.PlaceholderMessage {
+    Kit.Placeholder {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: page.services.loaded && page.rows.count === 0
