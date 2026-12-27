@@ -2,6 +2,11 @@
 
 # Services Manager
 
+![python: 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
+![Qt 6](https://img.shields.io/badge/Qt%206-41CD52?logo=qt&logoColor=white)
+![KDE Plasma](https://img.shields.io/badge/KDE%20Plasma-1D99F3?logo=kdeplasma&logoColor=white)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/carneirofc/unitdeck/blob/main/LICENSE)
+
 A KDE-native desktop app to **see, identify and control systemd services**, both
 system-level (`systemctl`) and user-level (`systemctl --user`).
 
