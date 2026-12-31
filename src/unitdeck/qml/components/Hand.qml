@@ -15,6 +15,7 @@ Column {
 
     visible: dealt.count > 0
     width: Math.ceil(cards.spacing * (across - 1) + cardWidth * across)
+    property alias count: dealt.count
     spacing: Kirigami.Units.largeSpacing * 1.5
 
     SectionTitle {

@@ -4,12 +4,13 @@ warning, and behaves."""
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QObject, QSize, Qt, QUrl
+from PySide6.QtCore import QMetaObject, QObject, QSize, Qt, QUrl
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import (
     QQmlApplicationEngine,
@@ -22,9 +23,11 @@ from PySide6.QtTest import QTest
 
 from tests.fakes import FakeSystemd, FakeUnit
 from unitdeck.app import QML_MAIN
-from unitdeck.core.systemd import Systemd
+from unitdeck.core import decks
+from unitdeck.core.systemd import Scope, Systemd, Unit
 from unitdeck.qt import i18n, style
 from unitdeck.qt.controller import AppController
+from unitdeck.qt.services import row_of
 from unitdeck.qt.worker import Worker
 
 
@@ -487,3 +490,79 @@ def test_the_window_speaks_the_users_language(pt_br: None, window: Any) -> None:
     assert evaluate(window, "globalDrawer.footerActions[1].text") == "Sobre o UnitDeck"
     assert evaluate(window, "pageStack.currentItem.title") == "Painel"
     assert evaluate(window, "globalDrawer.actions[1].text") == "Biblioteca"
+
+
+def find(root: QObject, name: str) -> QQuickItem | None:
+    return next((i for i in items(root) if i.objectName() == name), None)
+
+
+def drawn(item: QQuickItem) -> list[str]:
+    """The files of the art pictures an item shows, once they are loaded."""
+    return [i.property("choices")[0].fileName() for i in items(item) if i.property("ready")]
+
+
+def test_a_deck_is_chosen_in_the_settings_and_dresses_the_whole_window(
+        window: Any, qtbot: Any) -> None:
+    app = window.controller
+    window.showPage("settings")
+    ids = [deck["id"] for deck in app.art_ctl.decks]
+    qtbot.waitUntil(lambda: find(window, f"deck-{ids[1]}") is not None)
+    assert [find(window, f"deck-{each}").property("chosen") for each in ids[:2]] == [True, False]
+    QMetaObject.invokeMethod(find(window, f"deck-{ids[1]}"), "click")
+    assert app.settings_ctl.current.deck == ids[1]
+    assert find(window, f"deck-{ids[1]}").property("chosen")
+    tone = "dark" if QGuiApplication.palette().window().color().lightnessF() < 0.5 else "light"
+    accent = decks.find()[ids[1]].colours(tone).accent
+    chosen = find(window, f"deck-{ids[1]}")
+    assert evaluate(chosen, "background.border.color.toString()") == accent
+    window.showPage("dashboard")
+    cover = by_name(window, "cover")
+    qtbot.waitUntil(lambda: drawn(cover) == ["cover.webp"])
+    assert cover.property("color").name() == app.art_ctl.coverInks["ground"]
+
+
+def test_a_service_keeps_its_picture_and_one_origin_shows_several(window: Any) -> None:
+    services = window.controller.services_ctl
+    faces = {row.name: row.face for row in services.library_rows.rows()}
+    services.refresh()
+    assert {row.name: row.face for row in services.library_rows.rows()} == faces
+    suits = window.controller.art_ctl.pictures
+    assert len(suits["yours"]) > 1
+    assert len({row_face(f"x{i}.service") % len(suits["yours"]) for i in range(30)}) > 1
+
+
+def row_face(name: str) -> int:
+    return row_of(Unit(name=name, scope=Scope.USER), pinned=False, busy=False).face
+
+
+def test_the_pictures_and_colours_are_reached_by_keyboard(window: Any, qtbot: Any) -> None:
+    window.showPage("settings")
+    qtbot.waitUntil(lambda: find(window, "resetAll") is not None)
+    qtbot.wait(300)
+    seen: set[str] = set()
+    for _ in range(40):
+        QTest.keyClick(window, Qt.Key.Key_Tab)
+        item = window.activeFocusItem()
+        while item is not None:
+            seen.add(item.objectName())
+            item = item.parentItem()
+    assert {"deck-ink", "deck-watercolour", "colours", "showCover", "choose-cover",
+            "choose-yours", "choose-package", "choose-generated", "choose-transient"} <= seen
+
+
+def test_a_card_shows_its_buttons_to_the_keyboard_too(window: Any, qtbot: Any) -> None:
+    qtbot.wait(300)
+    texts: list[str] = []
+    for _ in range(30):
+        QTest.keyClick(window, Qt.Key.Key_Tab)
+        qtbot.wait(5)
+        focused = window.activeFocusItem()
+        texts.append(focused.property("title") or focused.property("text") or "")
+    card = texts.index("backup.service")
+    assert "Start" in texts[card + 1:card + 4]
+
+
+def test_no_animation_has_a_length_of_its_own() -> None:
+    """Kirigami's durations are zero when the user turns animations off; a number would not be."""
+    for path in QML_MAIN.parent.rglob("*.qml"):
+        assert not re.search(r"duration:\s*[1-9]", path.read_text()), path

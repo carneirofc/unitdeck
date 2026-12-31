@@ -1,0 +1,8 @@
+{
+  "name": "Watercolour",
+  "names": {"pt_BR": "Aquarela"},
+  "order": 2,
+  "cover": "light",
+  "dark": {"ground": "#1b1723", "surface": "#25202f", "accent": "#d99a78", "text": "#f0e8da"},
+  "light": {"ground": "#ebe1cd", "surface": "#f9f3e6", "accent": "#8a4a34", "text": "#2b2433"}
+}

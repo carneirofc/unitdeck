@@ -17,8 +17,8 @@ RowLayout {
     signal picking()
 
     Layout.fillWidth: true
-    Layout.leftMargin: Kirigami.Units.gridUnit
-    Layout.rightMargin: Kirigami.Units.gridUnit
+    Layout.leftMargin: Kirigami.Units.largeSpacing * 1.5
+    Layout.rightMargin: Kirigami.Units.largeSpacing * 1.5
     Layout.topMargin: Kirigami.Units.largeSpacing
     Layout.bottomMargin: Kirigami.Units.largeSpacing
     spacing: Kirigami.Units.gridUnit
@@ -47,7 +47,7 @@ RowLayout {
         QQC2.Label {
             Layout.fillWidth: true
             text: choice.working ? i18n("Checking the picture…")
-                : choice.owned ? i18n("Your picture") : i18n("UnitDeck's picture")
+                : choice.owned ? i18n("Your picture") : i18n("From the deck")
             font: Kirigami.Theme.smallFont
             color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
             elide: Text.ElideRight
@@ -57,7 +57,7 @@ RowLayout {
         objectName: "reset-" + choice.slot
         visible: choice.owned
         enabled: choice.gallery?.busy === ""
-        text: i18n("Use UnitDeck's picture for %1", choice.name)
+        text: i18n("Use the deck's picture for %1", choice.name)
         icon.name: "edit-reset"
         display: QQC2.AbstractButton.IconOnly
         QQC2.ToolTip.text: text

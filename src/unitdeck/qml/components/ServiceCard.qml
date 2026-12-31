@@ -16,6 +16,7 @@ T.AbstractButton {
     required property string statusText
     required property string tone
     required property string suit
+    required property int face
     required property string originText
     required property bool pinned
     required property bool busy
@@ -28,11 +29,13 @@ T.AbstractButton {
     property bool chosen: false
     property var pictures: ({})
     property QtObject gallery: null
-    property bool plain: false
+    property url frames
 
     readonly property var controls: more.item?.controls ?? null
     property bool held: false
     readonly property bool near: enabled && (hovered || activeFocus || highlighted || held)
+    property bool open: near
+    onNearChanged: near ? settle() : Qt.callLater(settle)
     readonly property color stock: Kit.Look.mix(Kirigami.Theme.backgroundColor, Kit.Look.wash, 0.07)
     readonly property real edge: Math.round(width * 0.028)
     readonly property real inset: Math.round(width * 0.068)
@@ -41,6 +44,10 @@ T.AbstractButton {
     signal activated()
     signal menuRequested()
     signal actionRequested(string verb)
+
+    function settle(): void {
+        open = near;
+    }
 
     function dropPress(): void {
         if (card.pressed || (controls?.pressed ?? false)) {
@@ -98,6 +105,7 @@ T.AbstractButton {
             pictures: card.pictures
             gallery: card.gallery
             slot: card.suit
+            face: card.face
             rotation: card.tone === "bad" ? 180 : 0
             opacity: card.tone === "neutral" ? 0.42 : 1
         }
@@ -114,7 +122,7 @@ T.AbstractButton {
             color: card.stock
             clip: growing.running
             Behavior on height {
-                enabled: card.near || growing.running
+                enabled: card.open || growing.running
                 NumberAnimation { id: growing; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
             }
 
@@ -132,7 +140,7 @@ T.AbstractButton {
             }
             Loader {
                 id: more
-                active: card.near
+                active: card.open
                 x: title.x
                 y: title.y + title.height
                 width: title.width
@@ -151,22 +159,18 @@ T.AbstractButton {
         CardFrame {
             anchors.fill: parent
             suit: card.suit
-            plain: card.plain
+            frames: card.frames
         }
-        Rectangle {
+        Plaque {
             x: card.inset
             y: card.inset
-            width: Math.round(Kirigami.Units.iconSizes.small * 1.7)
-            height: width
-            radius: width / 2
-            color: card.stock
-            border.width: 1
-            border.color: Kirigami.Theme.highlightColor
+            stock: card.stock
             SuitSign {
                 anchors.centerIn: parent
-                width: Math.round(parent.width * 0.56)
+                width: Math.round(parent.width * 0.6)
                 height: width
                 suit: card.suit
+                color: parent.border.color
             }
         }
         Loader {
@@ -174,19 +178,16 @@ T.AbstractButton {
             visible: active
             x: parent.width - card.inset - width
             y: card.inset
-            sourceComponent: Rectangle {
-                implicitWidth: Math.round(Kirigami.Units.iconSizes.small * 1.7)
-                implicitHeight: implicitWidth
-                radius: width / 2
-                color: card.stock
+            sourceComponent: Plaque {
+                stock: card.stock
                 Kirigami.Icon {
                     anchors.centerIn: parent
-                    width: Kirigami.Units.iconSizes.small
+                    width: Math.round(parent.width * 0.62)
                     height: width
                     visible: !card.busy
                     source: "pin"
                     isMask: true
-                    color: Kirigami.Theme.highlightColor
+                    color: parent.border.color
                     Accessible.name: i18n("Pinned")
                 }
                 QQC2.BusyIndicator {

@@ -16,17 +16,27 @@ Rectangle {
     property QtObject gallery: null
     default property alias counts: row.data
 
-    readonly property bool bare: !(pictures.cover ?? "").toString()
+    property var inks: ({})
+    readonly property bool bare: (pictures.cover ?? []).length === 0
     readonly property real edge: Math.round(Kirigami.Units.smallSpacing * 1.25)
     readonly property real pad: Kirigami.Units.gridUnit * 1.4
+    property bool calm: false
+    readonly property real veil: calm && reach < 0.5 ? 0.66 : 0.88
     readonly property real reach: Math.min(1, (words.x + words.width) / Math.max(1, width))
 
-    Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
+    Kirigami.Theme.backgroundColor: inks.ground ?? parent.Kirigami.Theme.backgroundColor
+    Kirigami.Theme.textColor: inks.text ?? parent.Kirigami.Theme.textColor
+    Kirigami.Theme.disabledTextColor: inks.quiet ?? parent.Kirigami.Theme.disabledTextColor
+    Kirigami.Theme.highlightColor: inks.accent ?? parent.Kirigami.Theme.highlightColor
+    Kirigami.Theme.activeTextColor: inks.active ?? parent.Kirigami.Theme.activeTextColor
+    Kirigami.Theme.positiveTextColor: inks.good ?? parent.Kirigami.Theme.positiveTextColor
+    Kirigami.Theme.neutralTextColor: inks.warn ?? parent.Kirigami.Theme.neutralTextColor
+    Kirigami.Theme.negativeTextColor: inks.bad ?? parent.Kirigami.Theme.negativeTextColor
 
     implicitHeight: Math.max(bare ? 0 : Kirigami.Units.gridUnit * 14, words.implicitHeight + pad * 2)
     radius: Kit.Look.cardRadius
-    color: Kirigami.Theme.backgroundColor
+    color: bare ? "transparent" : Kirigami.Theme.backgroundColor
 
     ArtPicture {
         anchors.fill: parent
@@ -44,15 +54,16 @@ Rectangle {
         visible: !cover.bare
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(cover.color, 0.84) }
-            GradientStop { position: Math.min(0.98, cover.reach); color: Qt.alpha(cover.color, 0.8) }
-            GradientStop { position: Math.min(0.99, cover.reach + 0.22); color: Qt.alpha(cover.color, cover.reach > 0.8 ? 0.7 : 0) }
-            GradientStop { position: 1; color: Qt.alpha(cover.color, cover.reach > 0.8 ? 0.7 : 0) }
+            GradientStop { position: 0; color: Qt.alpha(cover.color, cover.veil) }
+            GradientStop { position: Math.min(0.98, cover.reach); color: Qt.alpha(cover.color, cover.veil) }
+            GradientStop { position: Math.min(0.99, cover.reach + 0.22); color: Qt.alpha(cover.color, cover.reach > 0.8 ? cover.veil : 0) }
+            GradientStop { position: 1; color: Qt.alpha(cover.color, cover.reach > 0.8 ? cover.veil : 0) }
         }
     }
     Rectangle {
         anchors.fill: parent
         anchors.margins: cover.edge
+        visible: !cover.bare
         color: "transparent"
         border.width: 1
         border.color: Kirigami.Theme.activeTextColor
@@ -113,7 +124,7 @@ Rectangle {
         width: tools.width + Kirigami.Units.smallSpacing
         height: tools.height + Kirigami.Units.smallSpacing
         radius: Kit.Look.controlRadius
-        color: Qt.alpha(cover.color, cover.bare ? 0 : 0.84)
+        color: cover.color
         Kirigami.ActionToolBar {
             id: tools
             anchors.centerIn: parent

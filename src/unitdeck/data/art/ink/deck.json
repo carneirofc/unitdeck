@@ -1,0 +1,8 @@
+{
+  "name": "Ink and Brass",
+  "names": {"pt_BR": "Tinta e latão"},
+  "order": 1,
+  "cover": "dark",
+  "dark": {"ground": "#0f1321", "surface": "#161b2c", "accent": "#d6a84b", "text": "#efe7d6"},
+  "light": {"ground": "#e8dcc4", "surface": "#faf5e9", "accent": "#7f5a0f", "text": "#1d2336"}
+}

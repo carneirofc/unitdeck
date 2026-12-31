@@ -47,6 +47,7 @@ class ServiceRow:
     origin: str  # custom | vendor | generated | transient | missing
     originText: str
     suit: str
+    face: int
     since: str  # "since 21:03", or ""
     pinned: bool = False
     busy: bool = False  # an action on it is running

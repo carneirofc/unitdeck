@@ -220,10 +220,11 @@ Kirigami.Page {
                     Layout.rightMargin: Kit.Look.side
                     Layout.topMargin: Kirigami.Units.largeSpacing
                     suit: page.row.suit ?? ""
+                    face: page.row.face ?? 0
                     tone: page.row.tone ?? "neutral"
                     pictures: page.app.art.pictures
                     gallery: page.app.art
-                    plain: page.app.settings.colours === "plasma"
+                    frames: page.app.look.frames
                 }
                 Kit.FormCard {
                     Item { implicitHeight: Kirigami.Units.largeSpacing }

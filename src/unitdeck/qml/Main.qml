@@ -27,7 +27,7 @@ Kirigami.ApplicationWindow {
 
     background: Kit.Backdrop {
         island: root.pageStack
-        weave: root.ownColours ? Qt.resolvedUrl("../data/weave.svg") : ""
+        weave: root.app.look.weave
         scene: Object.keys(root.pageUrls).indexOf(root.currentPage)
     }
 

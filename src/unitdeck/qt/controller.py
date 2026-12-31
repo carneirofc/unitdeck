@@ -15,7 +15,7 @@ from PySide6.QtDBus import QDBusConnection
 from PySide6.QtGui import QWindow
 
 from unitdeck import APP_ID, APP_NAME, DISPLAY_NAME, __version__
-from unitdeck.core import paths
+from unitdeck.core import decks, paths
 from unitdeck.core.store import Store
 from unitdeck.core.systemd import Scope, Systemd
 from unitdeck.qt import desktop, signals, style
@@ -45,8 +45,9 @@ class AppController(QObject):
             buses = signals.real_buses() if real else {}
         systemd = systemd or Systemd()
         self.settings_ctl = SettingsController(self)
-        self.colours = Colours(self.settings_ctl, self)
-        self.art_ctl = ArtController(worker, self.settings_ctl, self)
+        found = decks.find()
+        self.colours = Colours(self.settings_ctl, found, self)
+        self.art_ctl = ArtController(worker, self.settings_ctl, found, self)
         # sqlite objects belong to the thread that made them: the store lives on the serial lane.
         self.store = worker.serial(lambda: Store(paths.data_dir() / f"{APP_NAME}.sqlite"))
         self.services_ctl = ServicesController(worker, systemd, self.store, self.settings_ctl,
@@ -147,6 +148,7 @@ class AppController(QObject):
     details = qt_property(lambda self: self.details_ctl, QObject)
     settings = qt_property(lambda self: self.settings_ctl, QObject)
     art = qt_property(lambda self: self.art_ctl, QObject)
+    look = qt_property(lambda self: self.colours, QObject)
     aboutData = qt_property(_about, dict)
     displayFont = qt_property(lambda self: style.display_font(), str)
     iconSource = qt_property(lambda self: desktop.app_icon_source(), str)

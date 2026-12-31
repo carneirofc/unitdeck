@@ -7,6 +7,7 @@ Window size, the last page and the library's filters are *state*, kept apart in
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, fields, replace
 from typing import Any
 
@@ -18,6 +19,7 @@ from unitdeck.qt.props import qt_property
 
 COLOURS = ("unitdeck", "plasma")
 COVERS = ("default", "own", "none")
+DECK = re.compile(r"[a-z0-9-]{0,64}", re.ASCII)
 
 
 @dataclass(frozen=True)
@@ -27,13 +29,15 @@ class Settings:
     show_transient: bool = False  # units the desktop creates at runtime, and missing ones
     colours: str = "unitdeck"
     cover: str = "default"
+    deck: str = ""
 
     def validated(self) -> Settings:
         if not 1 <= self.refresh_seconds <= 300:
             raise ValueError(tr("The refresh interval must be within 1–300 seconds."))
         if not 50 <= self.journal_lines <= 5000:
             raise ValueError(tr("The log length must be within 50–5000 lines."))
-        if self.colours not in COLOURS or self.cover not in COVERS:
+        if self.colours not in COLOURS or self.cover not in COVERS \
+                or not DECK.fullmatch(self.deck):
             raise ValueError(tr("That is not one of the choices."))
         return self
 
@@ -105,6 +109,10 @@ class SettingsController(QObject):
     @Slot(str)
     def setColours(self, value: str) -> None:
         self._apply(colours=value)
+
+    @Slot(str)
+    def setDeck(self, value: str) -> None:
+        self._apply(deck=value)
 
     @Slot(str)
     def setCover(self, value: str) -> None:

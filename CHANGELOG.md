@@ -22,13 +22,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Brazilian Portuguese translation.
 - The keyboard reaches everything: dashboard cards, an opened service (Escape closes it), and
   the menu of a narrow window. Enter presses buttons, not only Space.
-- Colours of its own, deep ink and brass, in a dark and a light variant that follows the desktop.
-  They reach every control, menu, dialog and the title bar. A setting follows Plasma's colours.
-- Pictures for the cover, the four origins and empty screens. The cover and the origins can show
-  the user's own PNG, JPEG or WebP picture: it is checked, scaled down and copied, so the original
-  can move. Showing them needs `qt6-imageformats`, Qt's own reader for WebP.
-- Settings, Appearance: the colours, the cover, and a picture for each origin, with a reset for
-  each and for all.
+- Decks: a folder each with pictures for the cover, the four origins and empty screens, and the
+  colours that go with them, for a dark and a light desktop. They reach every control, menu, dialog
+  and the title bar. Two decks come with it, Ink and Brass and Watercolour, both with stand-in
+  pictures; another one takes a folder and no code. Pictures need `qt6-imageformats`, Qt's own
+  reader for WebP.
+- An origin can have several pictures: a service always shows the same one, chosen from its name.
+- Settings, Appearance: the deck, with a preview of each; the deck's colours or Plasma's; the
+  cover; and a picture for each origin, with a reset for each and for all. The user's own PNG, JPEG
+  or WebP picture is checked, scaled down and copied, so the original can move, and it stays when
+  the deck changes.
 - Screenshots in the README, taken by `scripts/screenshots.py` from invented services in a
   scrubbed environment.
 - The README starts with badges.

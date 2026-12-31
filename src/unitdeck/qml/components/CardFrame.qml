@@ -3,10 +3,10 @@ import QtQuick.Window
 
 Image {
     property string suit: "missing"
-    property bool plain: false
+    property url frames
     readonly property int step: 64
 
-    source: Qt.resolvedUrl("../../data/frames/" + suit + (plain ? "-plain" : "") + ".svg")
+    source: frames.toString() === "" ? "" : frames + suit + ".svg"
     sourceSize.width: Math.max(step, Math.ceil(width * Screen.devicePixelRatio / step) * step)
     asynchronous: true
     retainWhileLoading: true

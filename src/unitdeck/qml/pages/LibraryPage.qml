@@ -16,7 +16,6 @@ Kirigami.Page {
     readonly property QtObject services: app.services
     readonly property QtObject rows: services.library
     readonly property var pictures: app.art.pictures
-    readonly property bool plain: app.settings.colours === "plasma"
     property bool gridMode: app.loadState("libraryView", "grid") === "grid"
     readonly property var stateOptions: [
         { value: "all", text: i18n("Any state") },
@@ -208,7 +207,7 @@ Kirigami.Page {
                     height: grid.cellHeight - grid.gap
                     pictures: page.pictures
                     gallery: page.app.art
-                    plain: page.plain
+                    frames: page.app.look.frames
                     tabStops: false
                     highlighted: GridView.isCurrentItem && GridView.view.activeFocus
                     chosen: page.window.openKey === key
@@ -264,7 +263,7 @@ Kirigami.Page {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: page.services.loaded && page.rows.count === 0
-        picture: page.pictures.back
+        picture: page.pictures.back[0]
         text: page.services.filtered ? i18n("No service matches") : i18n("No services found")
         explanation: page.services.filtered
             ? i18n("Try another search, or clear the filters.")

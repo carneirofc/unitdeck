@@ -11,7 +11,8 @@ RowLayout {
     property string tone: "neutral"
     property var pictures: ({})
     property QtObject gallery: null
-    property bool plain: false
+    property url frames
+    property int face: 0
 
     readonly property var story: {
         switch (suit) {
@@ -39,6 +40,7 @@ RowLayout {
             anchors.fill: parent
             anchors.margins: miniature.edge
             slot: intro.suit
+            face: intro.face
             pictures: intro.pictures
             gallery: intro.gallery
             rotation: intro.tone === "bad" ? 180 : 0
@@ -47,7 +49,7 @@ RowLayout {
         CardFrame {
             anchors.fill: parent
             suit: intro.suit === "" ? "missing" : intro.suit
-            plain: intro.plain
+            frames: intro.frames
         }
     }
     ColumnLayout {

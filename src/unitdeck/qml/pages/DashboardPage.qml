@@ -37,7 +37,6 @@ Kirigami.ScrollablePage {
     bottomPadding: Kirigami.Units.gridUnit
 
     readonly property var pictures: app.art.pictures
-    readonly property bool plain: app.settings.colours === "plasma"
     readonly property string news: {
         if (!services.ready)
             return i18n("Asking systemd…");
@@ -95,7 +94,7 @@ Kirigami.ScrollablePage {
             height: Math.round(width * 1.4)
             pictures: page.pictures
             gallery: page.app.art
-            plain: page.plain
+            frames: page.app.look.frames
             chosen: page.window.openKey === key
             onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
             onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
@@ -115,6 +114,8 @@ Kirigami.ScrollablePage {
             actions: page.actions
             drawer: page.window.globalDrawer
             pictures: page.pictures
+            inks: page.app.art.coverInks
+            calm: page.app.art.cover === "default"
             gallery: page.app.art
 
             Count {
@@ -148,24 +149,30 @@ Kirigami.ScrollablePage {
         Flow {
             id: spread
             readonly property real gap: Math.round(Kirigami.Units.largeSpacing * 1.5)
-            readonly property int columns: Math.max(2, Math.floor((width + gap) / (Kirigami.Units.gridUnit * 10 + gap)))
+            readonly property real smallest: Kirigami.Units.gridUnit * 10
+            readonly property int fitting: Math.max(2, Math.floor((width + gap) / (smallest + gap)))
+            readonly property int longest: Math.max(needing.count + pins.count, yours.count)
+            readonly property int columns: Math.max(Math.ceil(fitting / 1.5), Math.min(fitting, longest))
             readonly property real cardWidth: Math.floor((width - gap * (columns - 1)) / columns)
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.gridUnit
             spacing: gap
 
             Cards {
+                id: needing
                 title: i18n("Needs attention")
                 model: page.services.attention
                 bottomPadding: Kirigami.Units.gridUnit
             }
             Cards {
+                id: pins
                 objectName: "pinnedCards"
                 title: i18n("Pinned")
                 model: page.services.pinned
                 bottomPadding: Kirigami.Units.gridUnit
             }
             Cards {
+                id: yours
                 title: i18n("Your services")
                 model: page.services.custom
                 bottomPadding: Kirigami.Units.gridUnit
@@ -174,7 +181,7 @@ Kirigami.ScrollablePage {
         Kit.Placeholder {
             Layout.fillWidth: true
             visible: page.services.loaded && page.services.pinned.count === 0
-            picture: page.pictures.back
+            picture: page.pictures.back[0]
             text: i18n("Nothing pinned yet")
             explanation: i18n("Pin the services you look after to keep them here: right-click one, or use Pin on its page.")
             helpfulAction: Kirigami.Action {

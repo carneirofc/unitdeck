@@ -46,16 +46,44 @@ FormCard.FormCardPage {
 
     FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Appearance") }
     Kit.FormCard {
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.largeSpacing * 1.5
+            spacing: Kirigami.Units.largeSpacing
+            QQC2.Label { text: i18n("Deck") }
+            GridLayout {
+                id: choices
+                Layout.fillWidth: true
+                columns: Math.max(2, Math.floor(width / (Kirigami.Units.gridUnit * 11)))
+                columnSpacing: Kirigami.Units.largeSpacing
+                rowSpacing: Kirigami.Units.largeSpacing
+                uniformCellWidths: true
+                Accessible.role: Accessible.Grouping
+                Accessible.name: i18n("Deck")
+                Repeater {
+                    model: page.art.decks
+                    delegate: DeckChoice {
+                        required property var modelData
+                        objectName: "deck-" + modelData.id
+                        Layout.fillWidth: true
+                        deck: modelData
+                        chosen: page.art.deck === modelData.id
+                        onClicked: page.settings.setDeck(modelData.id)
+                    }
+                }
+            }
+        }
+        FormCard.FormDelegateSeparator {}
         FormCard.FormComboBoxDelegate {
             objectName: "colours"
             text: i18n("Colours")
-            description: i18n("UnitDeck's own follow your light or dark desktop too.")
+            description: i18n("The deck's own follow your light or dark desktop too.")
             displayMode: FormCard.FormComboBoxDelegate.ComboBox
             textRole: "text"
             valueRole: "value"
             model: [
-                { value: "unitdeck", text: "UnitDeck" },
-                { value: "plasma", text: "Plasma" }
+                { value: "unitdeck", text: i18n("From the deck") },
+                { value: "plasma", text: i18n("From Plasma") }
             ]
             currentIndex: page.settings.colours === "plasma" ? 1 : 0
             onActivated: page.settings.setColours(currentValue)
@@ -92,7 +120,7 @@ FormCard.FormCardPage {
         FormCard.FormDelegateSeparator {}
         FormCard.FormButtonDelegate {
             objectName: "resetAll"
-            text: i18n("Use UnitDeck's pictures everywhere")
+            text: i18n("Use the deck's pictures everywhere")
             icon.name: "edit-reset"
             enabled: page.art.busy === "" && (page.art.owned.length > 0 || page.art.cover !== "default")
             onClicked: page.art.resetAll()

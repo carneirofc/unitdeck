@@ -1,9 +1,10 @@
-"""The pictures: the cover, one per suit and the card's back. Shipped ones, or the user's own.
+"""The pictures: the cover, the suits and the card's back. The chosen deck's, or the user's own.
 
 A file the user picks is untrusted. Its first bytes must name a known format, its size and
 pixels are limited before anything decodes it, and it has to decode. What is kept is a scaled
 copy in the data folder, without the original's metadata, so the original can move or go. A copy
-that is missing or broken gives way to the shipped picture. Nothing here uses the network.
+that is missing or broken gives way to the deck's picture. The copies lie on top of whichever deck
+is chosen. Nothing here uses the network.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import hashlib
 import logging
 import os
 import stat
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -19,15 +21,14 @@ from pathlib import Path
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QSize, Qt, QUrl, Signal, Slot
 from PySide6.QtGui import QColorSpace, QImage, QImageReader
 
-from unitdeck.core import paths
-from unitdeck.qt.i18n import tr
+from unitdeck.core import decks, paths, shades
+from unitdeck.qt.i18n import languages, tr
 from unitdeck.qt.props import qt_property
 from unitdeck.qt.settings import SettingsController
 from unitdeck.qt.worker import CANCELLED, Worker
 
 log = logging.getLogger(__name__)
 
-SHIPPED = Path(__file__).resolve().parent.parent / "data" / "art"
 MAX_BYTES = 32 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 MIN_SIDE = 64
@@ -43,22 +44,13 @@ class Place:
 
 CARD = (750, 1050)
 SLOTS = {
-    "cover": Place("cover", 2400, 800),
-    "yours": Place("suit-yours", *CARD),
-    "package": Place("suit-package", *CARD),
-    "generated": Place("suit-generated", *CARD),
-    "transient": Place("suit-transient", *CARD),
-    "back": Place("card-back", *CARD),
+    "cover": Place(decks.FILES["cover"], 2400, 800),
+    **{suit: Place(decks.FILES[suit], *CARD) for suit in decks.SUITS},
 }
-CHANGEABLE = ("cover", "yours", "package", "generated", "transient")
 
 
 class PictureError(Exception):
     """Why a file cannot be used, in the user's language."""
-
-
-def shipped(slot: str) -> Path:
-    return SHIPPED / f"{SLOTS[slot].file}.webp"
 
 
 def art_dir() -> Path:
@@ -87,9 +79,10 @@ def read_file(path: Path) -> bytes:
         handle = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
     except OSError as error:
         raise PictureError(tr("The file cannot be read: %1", error.strerror)) from error
+    if not stat.S_ISREG(os.fstat(handle).st_mode):
+        os.close(handle)
+        raise PictureError(tr("That is not a file."))
     with os.fdopen(handle, "rb") as file:
-        if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
-            raise PictureError(tr("That is not a file."))
         data = file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise PictureError(tr("The file is larger than %1 MB.", MAX_BYTES // 1024 // 1024))
@@ -133,6 +126,15 @@ def fitted(image: QImage, wanted: QSize) -> QImage:
                          Qt.TransformationMode.SmoothTransformation)
 
 
+def tone_of(image: QImage) -> str:
+    """Whether dark or light words go with a cover: how bright it is where they stand."""
+    side = image.copy(0, 0, max(1, image.width() // 2), image.height())
+    small = side.scaled(16, 16, Qt.AspectRatioMode.IgnoreAspectRatio,
+                        Qt.TransformationMode.SmoothTransformation)
+    lightness = sum(small.pixelColor(x, y).lightnessF() for x in range(16) for y in range(16))
+    return "light" if lightness / 256 > 0.55 else "dark"
+
+
 def keep(source: Path, slot: str) -> Path:
     """Check a file the user picked and keep a copy for ``slot``. Blocking: runs on the worker."""
     place = SLOTS[slot]
@@ -144,7 +146,10 @@ def keep(source: Path, slot: str) -> Path:
         raise PictureError(tr("The copy cannot be written."))
     data = bytes(content.data())
     folder = art_dir()
-    target = folder / f"{place.file}-{hashlib.sha256(data).hexdigest()[:12]}.webp"
+    mark = hashlib.sha256(data).hexdigest()[:12]
+    if slot == "cover":
+        mark += f"-{tone_of(image)}"
+    target = folder / f"{place.file}-{mark}.webp"
     part = target.with_suffix(".part")
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -162,28 +167,39 @@ def forget(slot: str, but: Path | None = None) -> None:
             old.unlink(missing_ok=True)
 
 
+def urls_of(deck: decks.Deck) -> dict[str, list[QUrl]]:
+    found = {slot: [QUrl.fromLocalFile(str(path)) for path in paths_]
+             for slot, paths_ in deck.pictures.items()}
+    found["missing"] = found["back"]
+    return found
+
+
 class ArtController(QObject):
-    """What QML shows and Settings changes. ``pictures`` maps each slot to a file URL; the
-    cover's is empty when the user wants none."""
+    """What QML shows and Settings changes. ``pictures`` maps each slot to the file URLs it can
+    show; the cover's list is empty when the user wants none."""
 
     changed = Signal()
 
     def __init__(self, worker: Worker, settings: SettingsController,
-                 parent: QObject | None = None) -> None:
+                 found: Mapping[str, decks.Deck], parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._worker = worker
         self._settings = settings
+        self._decks = found
         self._own: dict[str, Path] = {}
         self._problem = ""
         self._busy = ""
-        for slot in CHANGEABLE:
+        for slot in SLOTS:
             if (path := own_picture(slot)) is not None:
                 self._own[slot] = path
         settings.changed.connect(self.changed)
 
+    def _deck(self) -> decks.Deck:
+        return decks.pick(self._decks, self._settings.current.deck)
+
     @Slot(str, QUrl)
     def choose(self, slot: str, url: QUrl) -> None:
-        if slot not in CHANGEABLE or self._busy:
+        if slot not in SLOTS or self._busy:
             return
         if not url.isLocalFile():
             self._tell(tr("Only a file on this computer can be used."))
@@ -211,7 +227,7 @@ class ArtController(QObject):
 
     @Slot(str)
     def reset(self, slot: str) -> None:
-        if slot not in CHANGEABLE or self._busy:
+        if slot not in SLOTS or self._busy:
             return
         self._own.pop(slot, None)
         try:
@@ -224,7 +240,7 @@ class ArtController(QObject):
 
     @Slot()
     def resetAll(self) -> None:
-        for slot in CHANGEABLE:
+        for slot in SLOTS:
             self.reset(slot)
 
     @Slot(str, QUrl)
@@ -233,29 +249,47 @@ class ArtController(QObject):
         own = self._own.get(slot)
         if own is None or url != QUrl.fromLocalFile(str(own)):
             return
-        log.warning("the picture %s cannot be shown: using UnitDeck's own", own)
+        log.warning("the picture %s cannot be shown: using the deck's", own)
         del self._own[slot]
         self.changed.emit()
 
-    def _pictures(self) -> dict[str, QUrl]:
-        found = {slot: QUrl.fromLocalFile(str(self._own.get(slot) or shipped(slot)))
-                 for slot in SLOTS}
-        found["missing"] = found["back"]
-        cover = self.cover_choice()
-        if cover == "none":
-            found["cover"] = QUrl()
-        elif cover == "default":
-            found["cover"] = QUrl.fromLocalFile(str(shipped("cover")))
+    def _pictures(self) -> dict[str, list[QUrl]]:
+        found = urls_of(self._deck())
+        found |= {slot: [QUrl.fromLocalFile(str(path))] for slot, path in self._own.items()
+                  if slot != "cover"}
+        choice = self.cover_choice()
+        if choice == "own":
+            found["cover"] = [QUrl.fromLocalFile(str(self._own["cover"]))]
+        elif choice == "none":
+            found["cover"] = []
         return found
+
+    def _cover_inks(self) -> dict[str, str]:
+        """The colours of the words on the cover, or nothing without a cover."""
+        choice, deck = self.cover_choice(), self._deck()
+        if choice == "none":
+            return {}
+        tone = deck.cover
+        if choice == "own":
+            tone = "light" if self._own["cover"].stem.endswith("-light") else "dark"
+        return shades.cover_inks(deck.colours(tone))
+
+    def _all_decks(self) -> list[dict[str, object]]:
+        speaks = languages()
+        return [{"id": deck.id, "name": deck.title(speaks), "pictures": urls_of(deck),
+                 "metal": deck.colours(deck.cover).accent} for deck in self._decks.values()]
 
     def cover_choice(self) -> str:
         choice = self._settings.current.cover
         return "default" if choice == "own" and "cover" not in self._own else choice
 
     def _owned(self) -> list[str]:
-        return [slot for slot in CHANGEABLE if slot in self._own]
+        return [slot for slot in SLOTS if slot in self._own]
 
     pictures = qt_property(_pictures, dict, notify=changed)
+    coverInks = qt_property(_cover_inks, dict, notify=changed)
+    decks = qt_property(_all_decks, list)
+    deck = qt_property(lambda self: self._deck().id, str, notify=changed)
     owned = qt_property(_owned, list, notify=changed)
     cover = qt_property(cover_choice, str, notify=changed)
     problem = qt_property(lambda self: self._problem, str, notify=changed)

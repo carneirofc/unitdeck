@@ -1,29 +1,37 @@
-"""UnitDeck's own colours, or Plasma's: the user's choice, applied to the whole application.
+"""The deck's colours, or Plasma's: the user's choice, applied to the whole application.
 
-The own colours are two ordinary KDE colour schemes, data/colours/UnitDeckInk.colors for a dark
-desktop and UnitDeckPaper.colors for a light one. KColorScheme reads the file that an application
+A deck names four colours for a dark desktop and four for a light one. They become an ordinary
+KDE colour scheme in the cache folder, and KColorScheme reads the file that an application
 property names, which is how KColorSchemeManager works (it has no Python binding). Kirigami,
-FormCard, menus, dialogs, the widget style and the window's title bar all follow from there.
+FormCard, menus, dialogs, the widget style and the window's title bar all follow from there. The
+cards' frames and the backdrop's weave are drawn in the deck's accent the same way.
 
-With Plasma's colours nothing is set at all. With the own ones Plasma's platform theme no longer
-says when the desktop turns dark or light, so its colours are read, and its signal heard, here.
+With Plasma's colours nothing is set at all, and the frames are grey. With the deck's Plasma's
+platform theme no longer says when the desktop turns dark or light, so its colours are read, and
+its signal heard, here.
 """
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 
-from PySide6.QtCore import SLOT, QObject, Qt, Slot
+from PySide6.QtCore import SLOT, QObject, Qt, QUrl, Signal, Slot
 from PySide6.QtDBus import QDBusConnection
 from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
+from unitdeck.core import decks, paths, shades
+from unitdeck.qt.props import qt_property
 from unitdeck.qt.settings import SettingsController
 
-SCHEMES = Path(__file__).resolve().parent.parent / "data" / "colours"
-INK, PAPER = SCHEMES / "UnitDeckInk.colors", SCHEMES / "UnitDeckPaper.colors"
+log = logging.getLogger(__name__)
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+DRAWN = shades.metal("#d6a84b")
+GREY = ("#a0a4aa", "#84888e", "#a0a4aa")
 PROPERTY = "KDE_COLOR_SCHEME_PATH"
 ROLES = {
     QPalette.ColorRole.Window: ("Window", "BackgroundNormal"),
@@ -101,10 +109,40 @@ def desktop_is_dark() -> bool:
     return QGuiApplication.styleHints().colorScheme() is Qt.ColorScheme.Dark
 
 
+def put(path: Path, text: str) -> Path:
+    """Write a file of the cache, unless it already says this."""
+    try:
+        if path.read_text(encoding="utf-8") == text:
+            return path
+    except (OSError, ValueError):
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(text, encoding="utf-8")
+    return part.replace(path)
+
+
+def tinted(name: str, tones: tuple[str, str, str]) -> Path:
+    """The folder with the frames and the weave in these tones instead of the drawn ones."""
+    folder = paths.cache_dir() / "look" / name
+    for source in (*(DATA / "frames").glob("*.svg"), DATA / "weave.svg"):
+        text = source.read_text(encoding="utf-8")
+        for drawn, tone in zip(DRAWN, tones, strict=True):
+            text = text.replace(drawn, tone)
+        put(folder / source.name, text)
+    return folder
+
+
 class Colours(QObject):
-    def __init__(self, settings: SettingsController, parent: QObject | None = None) -> None:
+    changed = Signal()
+
+    def __init__(self, settings: SettingsController, found: Mapping[str, decks.Deck],
+                 parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._settings = settings
+        self._decks = found
+        self._frames = DATA / "frames"
+        self._weave = QUrl()
         settings.changed.connect(self.apply)
         QGuiApplication.styleHints().colorSchemeChanged.connect(self.apply)
         self.apply()
@@ -123,11 +161,31 @@ class Colours(QObject):
         app = QGuiApplication.instance()
         if app is None:
             return
-        wanted = ""
-        if self._settings.current.colours == "unitdeck":
-            wanted = str(INK if desktop_is_dark() else PAPER)
+        own = self._settings.current.colours == "unitdeck"
+        deck = decks.pick(self._decks, self._settings.current.deck)
+        try:
+            scheme = self._scheme(deck) if own else None
+            self._draw(tinted(deck.id, shades.metal(deck.colours(deck.cover).accent)) if own
+                       else tinted("plasma", GREY), own)
+        except OSError as error:
+            log.warning("the deck's colours cannot be kept, so Plasma's are shown: %s", error)
+            scheme = None
+        wanted = str(scheme or "")
         if wanted == (app.property(PROPERTY) or ""):
             return
         app.setProperty(PROPERTY, wanted)
-        palette = palette_of(read_scheme(Path(wanted))) if wanted else QPalette()
-        QApplication.setPalette(palette)
+        QApplication.setPalette(palette_of(read_scheme(scheme)) if scheme else QPalette())
+
+    def _scheme(self, deck: decks.Deck) -> Path:
+        tone, other = ("dark", "light") if desktop_is_dark() else ("light", "dark")
+        text = shades.scheme(f"UnitDeck {deck.id} {tone}", deck.colours(tone), deck.colours(other))
+        return put(paths.cache_dir() / "look" / f"{deck.id}-{tone}.colors", text)
+
+    def _draw(self, folder: Path, woven: bool) -> None:
+        weave = QUrl.fromLocalFile(str(folder / "weave.svg")) if woven else QUrl()
+        if (folder, weave) != (self._frames, self._weave):
+            self._frames, self._weave = folder, weave
+            self.changed.emit()
+
+    frames = qt_property(lambda self: QUrl.fromLocalFile(f"{self._frames}/"), QUrl, notify=changed)
+    weave = qt_property(lambda self: self._weave, QUrl, notify=changed)
