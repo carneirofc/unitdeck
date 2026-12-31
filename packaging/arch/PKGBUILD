@@ -10,7 +10,7 @@
 pkgname=unitdeck-git
 _name=unitdeck
 _id=io.github.carneirofc.unitdeck
-pkgver=0.1.0.r0.g0000000
+pkgver=0.1.0.r26.gafaa9d3
 pkgrel=1
 pkgdesc='See, identify and control systemd services, system and user level'
 arch=('any')
@@ -31,6 +31,7 @@ depends=(
   'breeze-icons'              # the fallback icon theme
   'hicolor-icon-theme'        # owns /usr/share/icons/hicolor
   'qt6-svg'                   # SVG icons
+  'qt6-imageformats'          # WebP: the decks' pictures and the copies of the user's own
   'qt6-wayland'
   'kcoreaddons'               # KAboutData (+ its Python binding)
   'knotifications'            # desktop notifications (+ its Python binding)
@@ -41,7 +42,7 @@ optdepends=(
 )
 makedepends=('git' 'gettext' 'python-build' 'python-installer' 'python-hatchling' 'python-wheel')
 checkdepends=('python-pytest' 'python-pytest-qt' 'desktop-file-utils' 'appstream')
-provides=("$_name")
+provides=("$_name=$pkgver")
 conflicts=("$_name")
 source=("$_name::git+${PKG_SOURCE:-https://github.com/carneirofc/unitdeck.git}")
 sha256sums=('SKIP')
@@ -73,6 +74,7 @@ check() {
   listing=$(python -m zipfile -l dist/*.whl)
   grep -q "$_name/qml/Main.qml" <<<"$listing"
   grep -q "$_name/data/knotifications6/$_name.notifyrc" <<<"$listing"
+  grep -q "$_name/data/art/ink/deck.json" <<<"$listing"
   # The suite, against the installed wheel rather than the source tree, headless.
   local site
   site=$(python -c 'import site; print(site.getsitepackages()[0])')

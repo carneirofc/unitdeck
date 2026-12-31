@@ -8,7 +8,7 @@ APP_ID=io.github.carneirofc.unitdeck
 SYSTEM_PYTHON=/usr/bin/python
 # The pacman packages setup, dev, build and install need (`scripts/setup.sh --deps`).
 DEPS=(git uv gettext 'python>=3.12' pyside6 kirigami kirigami-addons qqc2-desktop-style
-  breeze-icons kcoreaddons knotifications)
+  breeze-icons qt6-imageformats kcoreaddons knotifications)
 # PyPI's PySide6 (and its parts) is left out: it bundles its own Qt, which cannot load
 # the system's Kirigami.
 PYSIDE_WHEELS=(pyside6 pyside6-essentials pyside6-addons shiboken6)
