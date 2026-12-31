@@ -16,18 +16,25 @@ from unitdeck.core import paths
 from unitdeck.qt.i18n import tr
 from unitdeck.qt.props import qt_property
 
+COLOURS = ("unitdeck", "plasma")
+COVERS = ("default", "own", "none")
+
 
 @dataclass(frozen=True)
 class Settings:
     refresh_seconds: int = 3  # how often unit states are polled
     journal_lines: int = 300  # log lines loaded when a unit is opened (and kept while following)
     show_transient: bool = False  # units the desktop creates at runtime, and missing ones
+    colours: str = "unitdeck"
+    cover: str = "default"
 
     def validated(self) -> Settings:
         if not 1 <= self.refresh_seconds <= 300:
             raise ValueError(tr("The refresh interval must be within 1–300 seconds."))
         if not 50 <= self.journal_lines <= 5000:
             raise ValueError(tr("The log length must be within 50–5000 lines."))
+        if self.colours not in COLOURS or self.cover not in COVERS:
+            raise ValueError(tr("That is not one of the choices."))
         return self
 
 
@@ -95,7 +102,16 @@ class SettingsController(QObject):
     def setShowTransient(self, value: bool) -> None:
         self._apply(show_transient=value)
 
+    @Slot(str)
+    def setColours(self, value: str) -> None:
+        self._apply(colours=value)
+
+    @Slot(str)
+    def setCover(self, value: str) -> None:
+        self._apply(cover=value)
+
     refreshSeconds = qt_property(lambda self: self.current.refresh_seconds, int, notify=changed)
     journalLines = qt_property(lambda self: self.current.journal_lines, int, notify=changed)
     showTransient = qt_property(lambda self: self.current.show_transient, bool, notify=changed)
+    colours = qt_property(lambda self: self.current.colours, str, notify=changed)
     problem = qt_property(lambda self: self._problem, str, notify=problemChanged)

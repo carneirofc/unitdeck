@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Brazilian Portuguese translation.
 - The keyboard reaches everything: dashboard cards, an opened service (Escape closes it), and
   the menu of a narrow window. Enter presses buttons, not only Space.
+- Colours of its own, deep ink and brass, in a dark and a light variant that follows the desktop.
+  They reach every control, menu, dialog and the title bar. A setting follows Plasma's colours.
+- Pictures for the cover, the four origins and empty screens. The cover and the origins can show
+  the user's own PNG, JPEG or WebP picture: it is checked, scaled down and copied, so the original
+  can move. Showing them needs `qt6-imageformats`, Qt's own reader for WebP.
 - Screenshots in the README, taken by `scripts/screenshots.py` from invented services in a
   scrubbed environment.
 - The README starts with badges.
