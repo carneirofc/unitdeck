@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Pictures for the cover, the four origins and empty screens. The cover and the origins can show
   the user's own PNG, JPEG or WebP picture: it is checked, scaled down and copied, so the original
   can move. Showing them needs `qt6-imageformats`, Qt's own reader for WebP.
+- Settings, Appearance: the colours, the cover, and a picture for each origin, with a reset for
+  each and for all.
 - Screenshots in the README, taken by `scripts/screenshots.py` from invented services in a
   scrubbed environment.
 - The README starts with badges.

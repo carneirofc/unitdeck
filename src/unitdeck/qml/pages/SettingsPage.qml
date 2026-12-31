@@ -1,7 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.formcard as FormCard
 import Blob.Kit as Kit
+import "../components"
 
 // KDE-style preferences: FormCard sections, applied live (no OK/Apply for simple prefs).
 // Each control reads the controller and writes back through a setter slot that validates;
@@ -15,6 +20,94 @@ FormCard.FormCardPage {
     title: i18n("Settings")
     background: null
     header: Kit.PageHeader {}
+
+    readonly property QtObject art: app.art
+
+    function pick(slot: string): void {
+        picker.slot = slot;
+        picker.active = true;
+        picker.item.open();
+    }
+
+    Loader {
+        id: picker
+        property string slot: ""
+        active: false
+        visible: false
+        sourceComponent: PictureDialog {
+            onAccepted: page.art.choose(picker.slot, selectedFile)
+        }
+    }
+
+    component Picture: PictureChoice {
+        gallery: page.art
+        onPicking: page.pick(slot)
+    }
+
+    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Appearance") }
+    Kit.FormCard {
+        FormCard.FormComboBoxDelegate {
+            objectName: "colours"
+            text: i18n("Colours")
+            description: i18n("UnitDeck's own follow your light or dark desktop too.")
+            displayMode: FormCard.FormComboBoxDelegate.ComboBox
+            textRole: "text"
+            valueRole: "value"
+            model: [
+                { value: "unitdeck", text: "UnitDeck" },
+                { value: "plasma", text: "Plasma" }
+            ]
+            currentIndex: page.settings.colours === "plasma" ? 1 : 0
+            onActivated: page.settings.setColours(currentValue)
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormSwitchDelegate {
+            objectName: "showCover"
+            text: i18n("Show a cover picture on the dashboard")
+            checked: page.art.cover !== "none"
+            onToggled: page.settings.setCover(!checked ? "none" : page.art.owned.includes("cover") ? "own" : "default")
+        }
+    }
+
+    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Pictures") }
+    Kit.Notice {
+        Layout.fillWidth: true
+        Layout.leftMargin: Math.max(Kirigami.Units.gridUnit, (page.width - Kirigami.Units.gridUnit * 40) / 2)
+        Layout.rightMargin: Layout.leftMargin
+        Layout.bottomMargin: Kirigami.Units.largeSpacing
+        type: Kirigami.MessageType.Error
+        visible: text !== ""
+        text: page.art.problem
+    }
+    Kit.FormCard {
+        Picture { slot: "cover"; name: i18n("Cover"); ratio: 3; visible: page.art.cover !== "none" }
+        FormCard.FormDelegateSeparator { visible: page.art.cover !== "none" }
+        Picture { slot: "yours"; name: i18n("Your services") }
+        FormCard.FormDelegateSeparator {}
+        Picture { slot: "package"; name: i18n("Services from packages") }
+        FormCard.FormDelegateSeparator {}
+        Picture { slot: "generated"; name: i18n("Generated services") }
+        FormCard.FormDelegateSeparator {}
+        Picture { slot: "transient"; name: i18n("Transient services") }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            objectName: "resetAll"
+            text: i18n("Use UnitDeck's pictures everywhere")
+            icon.name: "edit-reset"
+            enabled: page.art.busy === "" && (page.art.owned.length > 0 || page.art.cover !== "default")
+            onClicked: page.art.resetAll()
+        }
+    }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        Layout.leftMargin: Math.max(Kirigami.Units.gridUnit, (page.width - Kirigami.Units.gridUnit * 40) / 2) + Kirigami.Units.gridUnit
+        Layout.rightMargin: Layout.leftMargin
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+        color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
+        text: i18n("PNG, JPEG or WebP, up to 32 MB. UnitDeck keeps its own copy, so you can move or delete the original.")
+    }
 
     FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Watching") }
     Kit.FormCard {
