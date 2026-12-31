@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 from PySide6.QtCore import QObject, QSize, Qt, QUrl
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import (
     QQmlApplicationEngine,
     QQmlComponent,
@@ -30,8 +30,12 @@ from tests.fakes import FakeSystemd, FakeUnit
 
 @pytest.fixture(scope="session")
 def kirigami(qapp: Any) -> None:
-    """Skip, rather than fail, where Kirigami or kirigami-addons are not installed."""
+    """Skip, rather than fail, where Kirigami or kirigami-addons are not installed.
+
+    Without an icon theme and a desktop, as in a build chroot, KIconThemes picks
+    "breeze-internal" and warns that it is not found: hence the theme."""
     style.choose()
+    QIcon.setThemeName("breeze")
     engine = QQmlEngine()
     style.dress(engine)
     component = QQmlComponent(engine)
