@@ -566,3 +566,26 @@ def test_no_animation_has_a_length_of_its_own() -> None:
     """Kirigami's durations are zero when the user turns animations off; a number would not be."""
     for path in QML_MAIN.parent.rglob("*.qml"):
         assert not re.search(r"duration:\s*[1-9]", path.read_text()), path
+
+
+@pytest.mark.parametrize("width", [1300, 760, 420])
+def test_the_cards_of_the_dashboard_fill_its_width(window: Any, qtbot: Any, width: int) -> None:
+    services = window.controller.services_ctl
+    services.togglePin("system/sshd.service")
+    window.resize(QSize(width, 800))
+    qtbot.wait(400)
+    cover = by_name(window, "cover")
+    cards = [i for i in items(window) if i.metaObject().className().startswith("ServiceCard")
+             and i.isVisible()]
+    assert len(cards) >= 5
+    hands: dict[str, list[tuple[int, float]]] = {}
+    for card in cards:
+        place = card.mapToItem(cover, 0, 0)
+        title = card.parentItem().parentItem().property("title")
+        hands.setdefault(title, []).append((round(place.y()), place.x() + card.width()))
+    first_rows: dict[int, float] = {}
+    for places in hands.values():
+        top = min(y for y, _ in places)
+        end = max(x for y, x in places if y == top)
+        first_rows[top] = max(end, first_rows.get(top, 0))
+    assert all(cover.width() - 16 <= end <= cover.width() + 1 for end in first_rows.values())

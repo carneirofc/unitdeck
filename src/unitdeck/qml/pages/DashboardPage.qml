@@ -87,11 +87,13 @@ Kirigami.ScrollablePage {
 
     component Cards: Hand {
         id: cards
+        room: spread.width
         cardWidth: spread.cardWidth
         columns: spread.columns
         delegate: ServiceCard {
-            width: spread.cardWidth
-            height: Math.round(width * 1.4)
+            width: cards.leafWidth
+            height: cards.leafHeight
+            landscape: cards.landscape
             pictures: page.pictures
             gallery: page.app.art
             frames: page.app.look.frames
@@ -154,6 +156,9 @@ Kirigami.ScrollablePage {
             readonly property int longest: Math.max(needing.count + pins.count, yours.count)
             readonly property int columns: Math.max(Math.ceil(fitting / 1.5), Math.min(fitting, longest))
             readonly property real cardWidth: Math.floor((width - gap * (columns - 1)) / columns)
+            readonly property int urgent: needing.count > 0 && pins.count > 0 ? needing.count + pins.count : 0
+            readonly property bool halved: urgent === 2 && columns > 2 && width >= Kirigami.Units.gridUnit * 34
+            readonly property bool shared: halved || urgent === columns
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.gridUnit
             spacing: gap
@@ -161,6 +166,8 @@ Kirigami.ScrollablePage {
             Cards {
                 id: needing
                 title: i18n("Needs attention")
+                alone: !spread.shared
+                halved: spread.halved
                 model: page.services.attention
                 bottomPadding: Kirigami.Units.gridUnit
             }
@@ -168,6 +175,8 @@ Kirigami.ScrollablePage {
                 id: pins
                 objectName: "pinnedCards"
                 title: i18n("Pinned")
+                alone: !spread.shared
+                halved: spread.halved
                 model: page.services.pinned
                 bottomPadding: Kirigami.Units.gridUnit
             }

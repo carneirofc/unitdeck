@@ -28,7 +28,7 @@ RowLayout {
 
     Rectangle {
         id: miniature
-        readonly property real edge: Math.round(width * 0.03)
+        readonly property real edge: Math.round(width * 0.058)
         implicitWidth: Kirigami.Units.gridUnit * 6.5
         implicitHeight: Math.round(implicitWidth * 1.4)
         radius: Kit.Look.cardRadius

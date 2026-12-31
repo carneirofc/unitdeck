@@ -27,6 +27,7 @@ T.AbstractButton {
     property bool tabStops: true
     property bool highlighted: false
     property bool chosen: false
+    property bool landscape: false
     property var pictures: ({})
     property QtObject gallery: null
     property url frames
@@ -37,8 +38,10 @@ T.AbstractButton {
     property bool open: near
     onNearChanged: near ? settle() : Qt.callLater(settle)
     readonly property color stock: Kit.Look.mix(Kirigami.Theme.backgroundColor, Kit.Look.wash, 0.07)
-    readonly property real edge: Math.round(width * 0.028)
-    readonly property real inset: Math.round(width * 0.068)
+    readonly property real leaf: landscape ? Math.round(height / 1.4) : width
+    readonly property real edge: Math.round(leaf * 0.028)
+    readonly property real border: Math.round(leaf * 0.058)
+    readonly property real inset: Math.round(leaf * 0.078)
     readonly property bool ringed: visualFocus || highlighted || chosen
 
     signal activated()
@@ -97,10 +100,10 @@ T.AbstractButton {
 
     contentItem: Item {
         ArtPicture {
-            x: card.edge
-            y: card.edge
-            width: card.width - card.edge * 2
-            height: card.height - card.edge - plate.resting
+            x: card.border
+            y: card.border
+            width: card.leaf - card.border * 2
+            height: card.height - card.border - (card.landscape ? card.border : plate.resting + card.edge)
             clip: height * ratio < width
             pictures: card.pictures
             gallery: card.gallery
@@ -115,10 +118,10 @@ T.AbstractButton {
             readonly property real line: Kirigami.Units.gridUnit
             readonly property real resting: Math.round(title.implicitHeight / title.lineCount + band.height + card.inset + line * 0.7)
             readonly property real rise: more.active ? more.height : 0
-            x: card.edge
+            x: card.landscape ? card.leaf : card.edge
             y: parent.height - card.edge - height
-            width: card.width - card.edge * 2
-            height: Math.round(title.implicitHeight + rise + band.height + card.inset + line * 0.7) - card.edge
+            width: card.width - card.edge - x
+            height: card.landscape ? card.height - card.edge * 2 : Math.round(title.implicitHeight + rise + band.height + card.inset + line * 0.7) - card.edge
             color: card.stock
             clip: growing.running
             Behavior on height {
@@ -129,8 +132,8 @@ T.AbstractButton {
             QQC2.Label {
                 id: title
                 x: card.inset
-                y: plate.line * 0.3
-                width: parent.width - x * 2
+                y: plate.line * (card.landscape ? 0.6 : 0.3)
+                width: parent.width - x * 2 - (card.landscape && corner.active ? corner.width : 0)
                 text: card.title.replace(/\.service$/, "")
                 textFormat: Text.PlainText
                 font.weight: Font.DemiBold
@@ -140,7 +143,7 @@ T.AbstractButton {
             }
             Loader {
                 id: more
-                active: card.open
+                active: card.open || card.landscape
                 x: title.x
                 y: title.y + title.height
                 width: title.width
@@ -149,15 +152,16 @@ T.AbstractButton {
         }
         StateBand {
             id: band
-            x: card.inset
+            x: plate.x - card.edge + card.inset
             y: parent.height - card.inset - height
-            width: parent.width - x * 2
+            width: parent.width - card.inset - x
             tone: card.tone
             text: card.statusText
             note: card.scopeText
         }
         CardFrame {
-            anchors.fill: parent
+            width: card.leaf
+            height: parent.height
             suit: card.suit
             frames: card.frames
         }
@@ -174,6 +178,7 @@ T.AbstractButton {
             }
         }
         Loader {
+            id: corner
             active: card.pinned || card.busy
             visible: active
             x: parent.width - card.inset - width

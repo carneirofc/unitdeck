@@ -163,10 +163,11 @@ class Colours(QObject):
             return
         own = self._settings.current.colours == "unitdeck"
         deck = decks.pick(self._decks, self._settings.current.deck)
+        tone = "dark" if desktop_is_dark() else "light"
         try:
-            scheme = self._scheme(deck) if own else None
-            self._draw(tinted(deck.id, shades.metal(deck.colours(deck.cover).accent)) if own
-                       else tinted("plasma", GREY), own)
+            scheme = self._scheme(deck, tone) if own else None
+            self._draw(tinted(f"{deck.id}-{tone}", shades.metal(deck.colours(tone).accent))
+                       if own else tinted("plasma", GREY), own)
         except OSError as error:
             log.warning("the deck's colours cannot be kept, so Plasma's are shown: %s", error)
             scheme = None
@@ -176,8 +177,8 @@ class Colours(QObject):
         app.setProperty(PROPERTY, wanted)
         QApplication.setPalette(palette_of(read_scheme(scheme)) if scheme else QPalette())
 
-    def _scheme(self, deck: decks.Deck) -> Path:
-        tone, other = ("dark", "light") if desktop_is_dark() else ("light", "dark")
+    def _scheme(self, deck: decks.Deck, tone: str) -> Path:
+        other = "light" if tone == "dark" else "dark"
         text = shades.scheme(f"UnitDeck {deck.id} {tone}", deck.colours(tone), deck.colours(other))
         return put(paths.cache_dir() / "look" / f"{deck.id}-{tone}.colors", text)
 

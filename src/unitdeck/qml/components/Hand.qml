@@ -1,21 +1,25 @@
 import QtQuick
-import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import Blob.Kit as Kit
 
 Column {
     id: hand
 
     required property string title
+    required property real room
     required property real cardWidth
     required property int columns
+    property bool alone: true
+    property bool halved: false
     property alias model: dealt.model
     property alias delegate: dealt.delegate
-    readonly property int across: Math.max(1, Math.min(dealt.count, columns))
+    readonly property alias count: dealt.count
+    readonly property bool landscape: halved || (alone && count < columns)
+    readonly property int across: halved ? 2 : Math.max(1, Math.min(count, Math.floor(room / (Kirigami.Units.gridUnit * 13))))
+    readonly property real leafWidth: !landscape ? cardWidth : Math.floor((room - cards.spacing * (across - 1)) / across)
+    readonly property real leafHeight: landscape ? Kirigami.Units.gridUnit * 9.5 : Math.round(cardWidth * 1.4)
 
-    visible: dealt.count > 0
-    width: Math.ceil(cards.spacing * (across - 1) + cardWidth * across)
-    property alias count: dealt.count
+    visible: count > 0
+    width: halved ? leafWidth : alone ? room : cards.spacing * (count - 1) + cardWidth * count
     spacing: Kirigami.Units.largeSpacing * 1.5
 
     SectionTitle {
