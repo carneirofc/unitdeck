@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unitdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 09:32-0300\n"
+"POT-Creation-Date: 2026-12-31 15:07-0300\n"
 "PO-Revision-Date: 2026-10-14 06:43-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,80 +18,80 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/unitdeck/qml/Main.qml:100
+#: src/unitdeck/qml/Main.qml:112
 msgid "Stop %1?"
 msgstr "Parar %1?"
 
-#: src/unitdeck/qml/Main.qml:101
+#: src/unitdeck/qml/Main.qml:113
 msgid "Programs that rely on this system service may stop working until it runs again."
 msgstr "Programas que dependem deste serviço do sistema podem parar de funcionar até ele voltar a rodar."
 
-#: src/unitdeck/qml/Main.qml:102
+#: src/unitdeck/qml/Main.qml:114
 msgid "Stop Service"
 msgstr "Parar Serviço"
 
-#: src/unitdeck/qml/Main.qml:105
+#: src/unitdeck/qml/Main.qml:117
 msgid "Restart %1?"
 msgstr "Reiniciar %1?"
 
-#: src/unitdeck/qml/Main.qml:106
+#: src/unitdeck/qml/Main.qml:118
 msgid "It stops for a moment: programs using it may lose their connection."
 msgstr "Ele para por um momento: programas que o usam podem perder a conexão."
 
-#: src/unitdeck/qml/Main.qml:107
+#: src/unitdeck/qml/Main.qml:119
 msgid "Restart Service"
 msgstr "Reiniciar Serviço"
 
-#: src/unitdeck/qml/Main.qml:110
+#: src/unitdeck/qml/Main.qml:122
 msgid "Mask %1?"
 msgstr "Mascarar %1?"
 
-#: src/unitdeck/qml/Main.qml:111
+#: src/unitdeck/qml/Main.qml:123
 msgid "A masked service cannot be started, not even by other services, until it is unmasked."
 msgstr "Um serviço mascarado não pode ser iniciado, nem por outros serviços, até ser desmascarado."
 
-#: src/unitdeck/qml/Main.qml:112
+#: src/unitdeck/qml/Main.qml:124
 msgid "Mask Service"
 msgstr "Mascarar Serviço"
 
-#: src/unitdeck/qml/Main.qml:124
+#: src/unitdeck/qml/Main.qml:136
 msgid "Back"
 msgstr "Voltar"
 
-#: src/unitdeck/qml/Main.qml:124
+#: src/unitdeck/qml/Main.qml:136
 msgid "Close"
 msgstr "Fechar"
 
-#: src/unitdeck/qml/Main.qml:124
+#: src/unitdeck/qml/Main.qml:136
 msgid "Menu"
 msgstr "Menu"
 
-#: src/unitdeck/qml/Main.qml:124
+#: src/unitdeck/qml/Main.qml:136
 msgid "Remove"
 msgstr "Remover"
 
-#: src/unitdeck/qml/Main.qml:154 src/unitdeck/qml/pages/DashboardPage.qml:18
+#: src/unitdeck/qml/Main.qml:167 src/unitdeck/qml/pages/DashboardPage.qml:18
 msgid "Dashboard"
 msgstr "Painel"
 
-#: src/unitdeck/qml/Main.qml:156 src/unitdeck/qml/pages/LibraryPage.qml:35
-#: src/unitdeck/qml/pages/SettingsPage.qml:38
+#: src/unitdeck/qml/Main.qml:169 src/unitdeck/qml/pages/LibraryPage.qml:35
+#: src/unitdeck/qml/pages/SettingsPage.qml:159
 msgid "Library"
 msgstr "Biblioteca"
 
-#: src/unitdeck/qml/Main.qml:160 src/unitdeck/qml/pages/SettingsPage.qml:15
+#: src/unitdeck/qml/Main.qml:173 src/unitdeck/qml/pages/SettingsPage.qml:20
 msgid "Settings"
 msgstr "Configurações"
 
-#: src/unitdeck/qml/Main.qml:162
+#: src/unitdeck/qml/Main.qml:175
 msgid "About UnitDeck"
 msgstr "Sobre o UnitDeck"
 
-#: src/unitdeck/qml/Main.qml:164
+#: src/unitdeck/qml/Main.qml:177
 msgid "Quit"
 msgstr "Sair"
 
-#: src/unitdeck/qml/Main.qml:190
+#: src/unitdeck/qml/Main.qml:203
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -100,7 +100,7 @@ msgid "Loading"
 msgstr "Carregando"
 
 #: src/unitdeck/qml/components/CopyMenu.qml:16
-#: src/unitdeck/qml/pages/UnitPage.qml:276
+#: src/unitdeck/qml/pages/UnitPage.qml:284
 msgid "Copy"
 msgstr "Copiar"
 
@@ -108,41 +108,119 @@ msgstr "Copiar"
 msgid "Select All"
 msgstr "Selecionar tudo"
 
-#: src/unitdeck/qml/components/ServiceCard.qml:54
-#: src/unitdeck/qml/components/ServiceRow.qml:50
-msgid "%1, %2"
-msgstr "%1, %2"
-
-#: src/unitdeck/qml/components/ServiceCard.qml:108
-#: src/unitdeck/qml/components/ServiceRow.qml:75
-#: src/unitdeck/qml/pages/DashboardPage.qml:159
-msgid "Pinned"
-msgstr "Fixados"
-
-#: src/unitdeck/qml/components/StatTile.qml:25 src/unitdeck/qt/services.py:195
+#: src/unitdeck/qml/components/Count.qml:25 src/unitdeck/qt/services.py:200
 msgid "%1: %2"
 msgstr "%1: %2"
 
-#: src/unitdeck/qml/components/UnitControls.qml:26
+#: src/unitdeck/qml/components/PictureChoice.qml:49
+msgid "Checking the picture…"
+msgstr "Verificando a imagem…"
+
+#: src/unitdeck/qml/components/PictureChoice.qml:50
+#: src/unitdeck/qml/pages/SettingsPage.qml:85
+msgid "From the deck"
+msgstr "Do baralho"
+
+#: src/unitdeck/qml/components/PictureChoice.qml:50
+msgid "Your picture"
+msgstr "Sua imagem"
+
+#: src/unitdeck/qml/components/PictureChoice.qml:60
+msgid "Use the deck's picture for %1"
+msgstr "Usar a imagem do baralho para: %1"
+
+#: src/unitdeck/qml/components/PictureChoice.qml:71
+msgid "Choose…"
+msgstr "Escolher…"
+
+#: src/unitdeck/qml/components/PictureChoice.qml:72
+msgid "Choose a picture for %1"
+msgstr "Escolher uma imagem para: %1"
+
+#: src/unitdeck/qml/components/PictureDialog.qml:4
+msgid "Choose a Picture"
+msgstr "Escolher uma Imagem"
+
+#: src/unitdeck/qml/components/PictureDialog.qml:5
+msgid "Pictures (%1)"
+msgstr "Imagens (%1)"
+
+#: src/unitdeck/qml/components/ServiceButton.qml:72
+msgid "%1, %2, %3, %4"
+msgstr "%1, %2, %3, %4"
+
+#: src/unitdeck/qml/components/ServiceCard.qml:126
+#: src/unitdeck/qml/components/ServiceTile.qml:118
+#: src/unitdeck/qml/pages/DashboardPage.qml:203
+msgid "Pinned"
+msgstr "Fixados"
+
+#: src/unitdeck/qml/components/ServiceCard.qml:132
+#: src/unitdeck/qml/components/ServiceTile.qml:123
+#: src/unitdeck/qml/components/UnitControls.qml:27
 msgid "Working…"
 msgstr "Trabalhando…"
 
-#: src/unitdeck/qml/components/UnitControls.qml:32
+#: src/unitdeck/qml/components/SuitIntro.qml:19
+msgid "Its unit file was written on this machine, by you or an administrator."
+msgstr "O arquivo de unidade foi escrito nesta máquina, por você ou por um administrador."
+
+#: src/unitdeck/qml/components/SuitIntro.qml:19
+msgid "One of yours"
+msgstr "Um dos seus"
+
+#: src/unitdeck/qml/components/SuitIntro.qml:20
+msgid "From a package"
+msgstr "De um pacote"
+
+#: src/unitdeck/qml/components/SuitIntro.qml:20
+msgid "Its unit file came with installed software. Edits belong in a drop-in file."
+msgstr "O arquivo de unidade veio com um programa instalado. Alterações devem ficar em um arquivo drop-in."
+
+#: src/unitdeck/qml/components/SuitIntro.qml:21
+#: src/unitdeck/qml/pages/LibraryPage.qml:31 src/unitdeck/qt/services.py:74
+#: src/unitdeck/qt/services.py:81
+msgid "Generated"
+msgstr "Gerado"
+
+#: src/unitdeck/qml/components/SuitIntro.qml:21
+msgid "systemd made its unit file from other settings, such as autostart entries."
+msgstr "O systemd criou o arquivo de unidade a partir de outras configurações, como as entradas de início automático."
+
+#: src/unitdeck/qml/components/SuitIntro.qml:22
+msgid "A running program created it. It has no lasting unit file and goes when it stops."
+msgstr "Foi criado por um programa em execução. Não tem arquivo de unidade permanente e some quando para."
+
+#: src/unitdeck/qml/components/SuitIntro.qml:22
+#: src/unitdeck/qml/pages/LibraryPage.qml:32 src/unitdeck/qt/services.py:74
+#: src/unitdeck/qt/services.py:81
+msgid "Transient"
+msgstr "Transitório"
+
+#: src/unitdeck/qml/components/SuitIntro.qml:23 src/unitdeck/qt/services.py:82
+msgid "Missing"
+msgstr "Ausente"
+
+#: src/unitdeck/qml/components/SuitIntro.qml:23
+msgid "Other units refer to it, but it has no unit file."
+msgstr "Outras unidades se referem a ele, mas não há arquivo de unidade."
+
+#: src/unitdeck/qml/components/UnitControls.qml:33
 #: src/unitdeck/qml/components/UnitMenu.qml:29
 #: src/unitdeck/qml/pages/UnitPage.qml:60
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/unitdeck/qml/components/UnitControls.qml:32
+#: src/unitdeck/qml/components/UnitControls.qml:33
 #: src/unitdeck/qml/components/UnitMenu.qml:34
 #: src/unitdeck/qml/pages/UnitPage.qml:60
 msgid "Stop"
 msgstr "Parar"
 
-#: src/unitdeck/qml/components/UnitControls.qml:45
+#: src/unitdeck/qml/components/UnitControls.qml:46
 #: src/unitdeck/qml/components/UnitMenu.qml:39
 #: src/unitdeck/qml/pages/UnitPage.qml:67
-#: src/unitdeck/qml/pages/UnitPage.qml:178
+#: src/unitdeck/qml/pages/UnitPage.qml:174
 msgid "Restart"
 msgstr "Reiniciar"
 
@@ -175,7 +253,7 @@ msgstr "Desafixar do Painel"
 
 #: src/unitdeck/qml/components/UnitMenu.qml:62
 #: src/unitdeck/qml/pages/UnitPage.qml:121
-#: src/unitdeck/qml/pages/UnitPage.qml:182
+#: src/unitdeck/qml/pages/UnitPage.qml:178
 msgid "Clear Failure"
 msgstr "Limpar Falha"
 
@@ -189,90 +267,104 @@ msgstr "Mascarar…"
 msgid "Unmask"
 msgstr "Desmascarar"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:22
-#: src/unitdeck/qml/pages/LibraryPage.qml:72
-#: src/unitdeck/qml/pages/LibraryPage.qml:267
+#: src/unitdeck/qml/components/ViewAction.qml:6
+msgid "Show Compact"
+msgstr "Mostrar Compacto"
+
+#: src/unitdeck/qml/components/ViewAction.qml:6
+msgid "Show Large Cards"
+msgstr "Mostrar Cartões Grandes"
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:23
+#: src/unitdeck/qml/pages/LibraryPage.qml:63
+#: src/unitdeck/qml/pages/LibraryPage.qml:248
 msgid "Refresh"
 msgstr "Atualizar"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:28
-#: src/unitdeck/qml/pages/LibraryPage.qml:85
+#: src/unitdeck/qml/pages/DashboardPage.qml:29
+#: src/unitdeck/qml/pages/LibraryPage.qml:76
 #: src/unitdeck/qml/pages/UnitPage.qml:115
 msgid "Reload Unit Files"
 msgstr "Recarregar Arquivos de Unidade"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:39
-msgid "%1 service on this machine"
-msgid_plural "%1 services on this machine"
-msgstr[0] "%1 serviço nesta máquina"
-msgstr[1] "%1 serviços nesta máquina"
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:54
-#: src/unitdeck/qml/pages/LibraryPage.qml:162
-msgid "Retry"
-msgstr "Tentar Novamente"
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:109
-#: src/unitdeck/qml/pages/LibraryPage.qml:254
+#: src/unitdeck/qml/pages/DashboardPage.qml:43
+#: src/unitdeck/qml/pages/LibraryPage.qml:235
 msgid "Asking systemd…"
 msgstr "Consultando o systemd…"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:117
+#: src/unitdeck/qml/pages/DashboardPage.qml:45
+msgid "%1 service failed"
+msgid_plural "%1 services failed"
+msgstr[0] "%1 serviço falhou"
+msgstr[1] "%1 serviços falharam"
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:46
+msgid "Nothing failed"
+msgstr "Nada falhou"
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:65
+#: src/unitdeck/qml/pages/LibraryPage.qml:153
+msgid "Retry"
+msgstr "Tentar Novamente"
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:147
 #: src/unitdeck/qml/pages/LibraryPage.qml:21
 msgid "Active"
 msgstr "Ativos"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:118
+#: src/unitdeck/qml/pages/DashboardPage.qml:148
 msgid "Running, or done starting"
 msgstr "Rodando, ou já concluídos"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:126
-#: src/unitdeck/qml/pages/LibraryPage.qml:22 src/unitdeck/qt/services.py:65
+#: src/unitdeck/qml/pages/DashboardPage.qml:155
+#: src/unitdeck/qml/pages/LibraryPage.qml:22 src/unitdeck/qt/services.py:66
 msgid "Failed"
 msgstr "Com falha"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:133
-#: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:79
+#: src/unitdeck/qml/pages/DashboardPage.qml:162
+#: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:80
 msgid "Yours"
 msgstr "Seus"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:134
+#: src/unitdeck/qml/pages/DashboardPage.qml:163
 msgid "Unit files written on this machine"
 msgstr "Arquivos de unidade escritos nesta máquina"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:141
-msgid "All services"
-msgstr "Todos os serviços"
+#: src/unitdeck/qml/pages/DashboardPage.qml:170
+msgctxt "every service"
+msgid "All"
+msgstr "Todos"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:142
+#: src/unitdeck/qml/pages/DashboardPage.qml:171
 msgid "%1 system · %2 user"
 msgstr "%1 do sistema · %2 do usuário"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:150
+#: src/unitdeck/qml/pages/DashboardPage.qml:194
 msgid "Needs attention"
 msgstr "Precisam de atenção"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:170
+#: src/unitdeck/qml/pages/DashboardPage.qml:211
+#: src/unitdeck/qml/pages/SettingsPage.qml:113
+msgid "Your services"
+msgstr "Seus serviços"
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:220
 msgid "Nothing pinned yet"
 msgstr "Nada fixado ainda"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:171
+#: src/unitdeck/qml/pages/DashboardPage.qml:221
 msgid "Pin the services you look after to keep them here: right-click one, or use Pin on its page."
 msgstr "Fixe os serviços que você acompanha para mantê-los aqui: clique com o botão direito em um, ou use Fixar na página dele."
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:173
+#: src/unitdeck/qml/pages/DashboardPage.qml:223
 msgid "Open Library"
 msgstr "Abrir Biblioteca"
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:180
-msgid "Your services"
-msgstr "Seus serviços"
 
 #: src/unitdeck/qml/pages/LibraryPage.qml:20
 msgid "Any state"
 msgstr "Qualquer estado"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:23 src/unitdeck/qt/services.py:67
+#: src/unitdeck/qml/pages/LibraryPage.qml:23 src/unitdeck/qt/services.py:68
 msgid "Inactive"
 msgstr "Inativo"
 
@@ -292,96 +384,131 @@ msgstr "Qualquer origem"
 msgid "From packages"
 msgstr "De pacotes"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:31 src/unitdeck/qt/services.py:73
-#: src/unitdeck/qt/services.py:80
-msgid "Generated"
-msgstr "Gerado"
-
-#: src/unitdeck/qml/pages/LibraryPage.qml:32 src/unitdeck/qt/services.py:73
-#: src/unitdeck/qt/services.py:80
-msgid "Transient"
-msgstr "Transitório"
-
-#: src/unitdeck/qml/pages/LibraryPage.qml:63
-msgid "Show as Cards"
-msgstr "Mostrar como Cartões"
-
-#: src/unitdeck/qml/pages/LibraryPage.qml:63
-msgid "Show as List"
-msgstr "Mostrar como Lista"
-
-#: src/unitdeck/qml/pages/LibraryPage.qml:79
-#: src/unitdeck/qml/pages/LibraryPage.qml:267
+#: src/unitdeck/qml/pages/LibraryPage.qml:70
+#: src/unitdeck/qml/pages/LibraryPage.qml:248
 msgid "Clear Filters"
 msgstr "Limpar Filtros"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:92
+#: src/unitdeck/qml/pages/LibraryPage.qml:83
 msgid "%1 service"
 msgid_plural "%1 services"
 msgstr[0] "%1 serviço"
 msgstr[1] "%1 serviços"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:111
+#: src/unitdeck/qml/pages/LibraryPage.qml:102
 msgid "Search services…"
 msgstr "Buscar serviços…"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:122
+#: src/unitdeck/qml/pages/LibraryPage.qml:113
 msgid "All Levels"
 msgstr "Todos os Níveis"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:123 src/unitdeck/qt/services.py:98
+#: src/unitdeck/qml/pages/LibraryPage.qml:114 src/unitdeck/qt/services.py:103
 msgid "System"
 msgstr "Sistema"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:124 src/unitdeck/qt/services.py:98
+#: src/unitdeck/qml/pages/LibraryPage.qml:115 src/unitdeck/qt/services.py:103
 msgid "User"
 msgstr "Usuário"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:262
+#: src/unitdeck/qml/pages/LibraryPage.qml:243
 msgid "No service matches"
 msgstr "Nenhum serviço corresponde"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:262
+#: src/unitdeck/qml/pages/LibraryPage.qml:243
 msgid "No services found"
 msgstr "Nenhum serviço encontrado"
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:264
+#: src/unitdeck/qml/pages/LibraryPage.qml:245
 msgid "Try another search, or clear the filters."
 msgstr "Tente outra busca, ou limpe os filtros."
 
-#: src/unitdeck/qml/pages/LibraryPage.qml:265
+#: src/unitdeck/qml/pages/LibraryPage.qml:246
 msgid "systemd did not list any service. Is it running?"
 msgstr "O systemd não listou nenhum serviço. Ele está rodando?"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:19
+#: src/unitdeck/qml/pages/SettingsPage.qml:47
+msgid "Appearance"
+msgstr "Aparência"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:53
+#: src/unitdeck/qml/pages/SettingsPage.qml:62
+msgid "Deck"
+msgstr "Baralho"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:79
+msgid "Colours"
+msgstr "Cores"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:80
+msgid "The deck's own follow your light or dark desktop too."
+msgstr "As do baralho também acompanham sua área de trabalho clara ou escura."
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:86
+msgid "From Plasma"
+msgstr "Do Plasma"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:94
+msgid "Show a cover picture on the dashboard"
+msgstr "Mostrar uma imagem de capa no painel"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:100
+msgid "Pictures"
+msgstr "Imagens"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:111
+msgid "Cover"
+msgstr "Capa"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:115
+msgid "Services from packages"
+msgstr "Serviços de pacotes"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:117
+msgid "Generated services"
+msgstr "Serviços gerados"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:119
+msgid "Transient services"
+msgstr "Serviços transitórios"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:123
+msgid "Use the deck's pictures everywhere"
+msgstr "Usar as imagens do baralho em tudo"
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:137
+msgid "PNG, JPEG or WebP, up to 32 MB. UnitDeck keeps its own copy, so you can move or delete the original."
+msgstr "PNG, JPEG ou WebP, até 32 MB. O UnitDeck guarda uma cópia própria: você pode mover ou excluir o original."
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:140
 msgid "Watching"
 msgstr "Acompanhamento"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:22
+#: src/unitdeck/qml/pages/SettingsPage.qml:143
 msgid "Check for changes every (seconds)"
 msgstr "Verificar mudanças a cada (segundos)"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:31
+#: src/unitdeck/qml/pages/SettingsPage.qml:152
 msgid "Log lines to show"
 msgstr "Linhas de log a mostrar"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:41
+#: src/unitdeck/qml/pages/SettingsPage.qml:162
 msgid "Show transient and missing services"
 msgstr "Mostrar serviços transitórios e ausentes"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:42
+#: src/unitdeck/qml/pages/SettingsPage.qml:163
 msgid "Services the desktop creates for running apps, and services other units refer to that have no unit file."
 msgstr "Serviços que a área de trabalho cria para aplicativos em execução, e serviços citados por outras unidades que não têm arquivo de unidade."
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:48
+#: src/unitdeck/qml/pages/SettingsPage.qml:169
 msgid "Unit files"
 msgstr "Arquivos de unidade"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:51
+#: src/unitdeck/qml/pages/SettingsPage.qml:172
 msgid "Reload unit files"
 msgstr "Recarregar arquivos de unidade"
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:52
+#: src/unitdeck/qml/pages/SettingsPage.qml:173
 msgid "After editing a unit file: systemctl daemon-reload, system and user level."
 msgstr "Depois de editar um arquivo de unidade: systemctl daemon-reload, nos níveis de sistema e de usuário."
 
@@ -409,49 +536,89 @@ msgstr "Mostrar no Gerenciador de Arquivos"
 msgid "Copy Name"
 msgstr "Copiar Nome"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:175
+#: src/unitdeck/qml/pages/UnitPage.qml:171
 msgid "This service failed. Its log usually says why."
 msgstr "Este serviço falhou. O log dele geralmente diz por quê."
 
-#: src/unitdeck/qml/pages/UnitPage.qml:191
+#: src/unitdeck/qml/pages/UnitPage.qml:187
 msgid "Overview"
 msgstr "Visão Geral"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:192
+#: src/unitdeck/qml/pages/UnitPage.qml:188
 msgid "Log"
 msgstr "Log"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:193
+#: src/unitdeck/qml/pages/UnitPage.qml:189
 msgid "Unit File"
 msgstr "Arquivo de Unidade"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:204
+#: src/unitdeck/qml/pages/UnitPage.qml:200
 msgid "No service selected"
 msgstr "Nenhum serviço selecionado"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:266
+#: src/unitdeck/qml/pages/UnitPage.qml:274
 msgid "Following the log"
 msgstr "Acompanhando o log"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:266
+#: src/unitdeck/qml/pages/UnitPage.qml:274
 msgid "Not following"
 msgstr "Sem acompanhar"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:271
+#: src/unitdeck/qml/pages/UnitPage.qml:279
 msgid "Follow"
 msgstr "Acompanhar"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:271
+#: src/unitdeck/qml/pages/UnitPage.qml:279
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:342
+#: src/unitdeck/qml/pages/UnitPage.qml:350
 msgid "Nothing logged"
 msgstr "Nada registrado"
 
-#: src/unitdeck/qml/pages/UnitPage.qml:343
+#: src/unitdeck/qml/pages/UnitPage.qml:351
 msgid "This service has not written to the journal recently."
 msgstr "Este serviço não escreveu no journal recentemente."
+
+#: src/unitdeck/qt/art.py:81
+msgid "The file cannot be read: %1"
+msgstr "Não foi possível ler o arquivo: %1"
+
+#: src/unitdeck/qt/art.py:84
+msgid "That is not a file."
+msgstr "Isso não é um arquivo."
+
+#: src/unitdeck/qt/art.py:88
+msgid "The file is larger than %1 MB."
+msgstr "O arquivo tem mais de %1 MB."
+
+#: src/unitdeck/qt/art.py:96
+msgid "That is not a PNG, JPEG or WebP picture."
+msgstr "Isso não é uma imagem PNG, JPEG ou WebP."
+
+#: src/unitdeck/qt/art.py:104 src/unitdeck/qt/art.py:112
+msgid "The picture is broken."
+msgstr "A imagem está corrompida."
+
+#: src/unitdeck/qt/art.py:107
+msgid "The picture has more than %1 megapixels."
+msgstr "A imagem tem mais de %1 megapixels."
+
+#: src/unitdeck/qt/art.py:109
+msgid "The picture is smaller than %1 pixels."
+msgstr "A imagem tem menos de %1 pixels."
+
+#: src/unitdeck/qt/art.py:146
+msgid "The copy cannot be written."
+msgstr "Não foi possível gravar a cópia."
+
+#: src/unitdeck/qt/art.py:159
+msgid "The copy cannot be written: %1"
+msgstr "Não foi possível gravar a cópia: %1"
+
+#: src/unitdeck/qt/art.py:205
+msgid "Only a file on this computer can be used."
+msgstr "Só é possível usar um arquivo deste computador."
 
 #: src/unitdeck/qt/commands.py:50
 msgid "%1 is not installed"
@@ -473,11 +640,11 @@ msgstr "%1 falhou com código de saída %2"
 msgid "Could not start %1: %2"
 msgstr "Não foi possível iniciar %1: %2"
 
-#: src/unitdeck/qt/controller.py:118
+#: src/unitdeck/qt/controller.py:126
 msgid "See, identify and control your systemd services"
 msgstr "Veja, identifique e controle seus serviços do systemd"
 
-#: src/unitdeck/qt/controller.py:123
+#: src/unitdeck/qt/controller.py:131
 msgid "Author"
 msgstr "Autor"
 
@@ -609,189 +776,197 @@ msgstr "%1 copiado"
 msgid "Copied the log"
 msgstr "Log copiado"
 
-#: src/unitdeck/qt/services.py:64
+#: src/unitdeck/qt/services.py:65
 msgid "Done"
 msgstr "Concluído"
 
-#: src/unitdeck/qt/services.py:64
+#: src/unitdeck/qt/services.py:65
 msgid "Running"
 msgstr "Rodando"
 
-#: src/unitdeck/qt/services.py:65
+#: src/unitdeck/qt/services.py:66
 msgid "Starting"
 msgstr "Iniciando"
 
-#: src/unitdeck/qt/services.py:66
+#: src/unitdeck/qt/services.py:67
 msgid "Reloading"
 msgstr "Recarregando"
 
-#: src/unitdeck/qt/services.py:66
+#: src/unitdeck/qt/services.py:67
 msgid "Stopping"
 msgstr "Parando"
 
-#: src/unitdeck/qt/services.py:67
+#: src/unitdeck/qt/services.py:68
 msgid "Restarting"
 msgstr "Reiniciando"
 
-#: src/unitdeck/qt/services.py:70
+#: src/unitdeck/qt/services.py:71
 msgid "Enabled"
 msgstr "Ativado"
 
-#: src/unitdeck/qt/services.py:70
+#: src/unitdeck/qt/services.py:71
 msgid "Enabled (runtime)"
 msgstr "Ativado (em execução)"
 
-#: src/unitdeck/qt/services.py:71
+#: src/unitdeck/qt/services.py:72
 msgid "Disabled"
 msgstr "Desativado"
 
-#: src/unitdeck/qt/services.py:71
+#: src/unitdeck/qt/services.py:72
 msgid "Static"
 msgstr "Estático"
 
-#: src/unitdeck/qt/services.py:72
+#: src/unitdeck/qt/services.py:73
 msgid "Masked"
 msgstr "Mascarado"
 
-#: src/unitdeck/qt/services.py:72
+#: src/unitdeck/qt/services.py:73
 msgid "Masked (runtime)"
 msgstr "Mascarado (em execução)"
 
-#: src/unitdeck/qt/services.py:74
+#: src/unitdeck/qt/services.py:75
 msgid "Alias"
 msgstr "Apelido"
 
-#: src/unitdeck/qt/services.py:74
+#: src/unitdeck/qt/services.py:75
 msgid "Indirect"
 msgstr "Indireto"
 
-#: src/unitdeck/qt/services.py:75
+#: src/unitdeck/qt/services.py:76
 msgid "Linked"
 msgstr "Vinculado"
 
-#: src/unitdeck/qt/services.py:75
+#: src/unitdeck/qt/services.py:76
 msgid "Linked (runtime)"
 msgstr "Vinculado (em execução)"
 
-#: src/unitdeck/qt/services.py:76
+#: src/unitdeck/qt/services.py:77
 msgid "Invalid"
 msgstr "Inválido"
 
-#: src/unitdeck/qt/services.py:76
+#: src/unitdeck/qt/services.py:77
 msgid "No unit file"
 msgstr "Sem arquivo de unidade"
 
-#: src/unitdeck/qt/services.py:79
+#: src/unitdeck/qt/services.py:80
 msgid "Package"
 msgstr "Pacote"
 
-#: src/unitdeck/qt/services.py:81
-msgid "Missing"
-msgstr "Ausente"
-
-#: src/unitdeck/qt/services.py:109
+#: src/unitdeck/qt/services.py:114
 msgid "since %1"
 msgstr "desde %1"
 
-#: src/unitdeck/qt/services.py:173
+#: src/unitdeck/qt/services.py:178
 msgid "Started %1"
 msgstr "%1 iniciado"
 
-#: src/unitdeck/qt/services.py:173
+#: src/unitdeck/qt/services.py:178
 msgid "Stopped %1"
 msgstr "%1 parado"
 
-#: src/unitdeck/qt/services.py:174
+#: src/unitdeck/qt/services.py:179
 msgid "Reloaded %1"
 msgstr "%1 recarregado"
 
-#: src/unitdeck/qt/services.py:174
+#: src/unitdeck/qt/services.py:179
 msgid "Restarted %1"
 msgstr "%1 reiniciado"
 
-#: src/unitdeck/qt/services.py:175
+#: src/unitdeck/qt/services.py:180
 msgid "Enabled %1: it starts on its own from now on"
 msgstr "%1 ativado: ele inicia sozinho a partir de agora"
 
-#: src/unitdeck/qt/services.py:176
+#: src/unitdeck/qt/services.py:181
 msgid "Disabled %1: it no longer starts on its own"
 msgstr "%1 desativado: ele não inicia mais sozinho"
 
-#: src/unitdeck/qt/services.py:177
+#: src/unitdeck/qt/services.py:182
 msgid "Masked %1: it cannot be started until unmasked"
 msgstr "%1 mascarado: não pode ser iniciado até ser desmascarado"
 
-#: src/unitdeck/qt/services.py:178
+#: src/unitdeck/qt/services.py:183
 msgid "Unmasked %1"
 msgstr "%1 desmascarado"
 
-#: src/unitdeck/qt/services.py:179
+#: src/unitdeck/qt/services.py:184
 msgid "Cleared the failure of %1"
 msgstr "Falha de %1 limpa"
 
-#: src/unitdeck/qt/services.py:185
+#: src/unitdeck/qt/services.py:190
 msgid "Could not start %1"
 msgstr "Não foi possível iniciar %1"
 
-#: src/unitdeck/qt/services.py:186
+#: src/unitdeck/qt/services.py:191
 msgid "Could not stop %1"
 msgstr "Não foi possível parar %1"
 
-#: src/unitdeck/qt/services.py:187
+#: src/unitdeck/qt/services.py:192
 msgid "Could not restart %1"
 msgstr "Não foi possível reiniciar %1"
 
-#: src/unitdeck/qt/services.py:188
+#: src/unitdeck/qt/services.py:193
 msgid "Could not reload %1"
 msgstr "Não foi possível recarregar %1"
 
-#: src/unitdeck/qt/services.py:189
+#: src/unitdeck/qt/services.py:194
 msgid "Could not enable %1"
 msgstr "Não foi possível ativar %1"
 
-#: src/unitdeck/qt/services.py:190
+#: src/unitdeck/qt/services.py:195
 msgid "Could not disable %1"
 msgstr "Não foi possível desativar %1"
 
-#: src/unitdeck/qt/services.py:191
+#: src/unitdeck/qt/services.py:196
 msgid "Could not mask %1"
 msgstr "Não foi possível mascarar %1"
 
-#: src/unitdeck/qt/services.py:192
+#: src/unitdeck/qt/services.py:197
 msgid "Could not unmask %1"
 msgstr "Não foi possível desmascarar %1"
 
-#: src/unitdeck/qt/services.py:193
+#: src/unitdeck/qt/services.py:198
 msgid "Could not clear the failure of %1"
 msgstr "Não foi possível limpar a falha de %1"
 
-#: src/unitdeck/qt/services.py:434
+#: src/unitdeck/qt/services.py:439
 msgid "%1 failed (%2)"
 msgstr "%1 falhou (%2)"
 
-#: src/unitdeck/qt/services.py:436
+#: src/unitdeck/qt/services.py:441
 msgid "Service failed"
 msgstr "Serviço falhou"
 
-#: src/unitdeck/qt/services.py:579
+#: src/unitdeck/qt/services.py:584
 msgid "Reloaded the unit files"
 msgstr "Arquivos de unidade recarregados"
 
-#: src/unitdeck/qt/services.py:652
+#: src/unitdeck/qt/services.py:657
 msgid "System services: %1"
 msgstr "Serviços do sistema: %1"
 
-#: src/unitdeck/qt/services.py:653
+#: src/unitdeck/qt/services.py:658
 msgid "User services: %1"
 msgstr "Serviços do usuário: %1"
 
-#: src/unitdeck/qt/settings.py:28
+#: src/unitdeck/qt/settings.py:36
 msgid "The refresh interval must be within 1–300 seconds."
 msgstr "O intervalo de atualização deve estar entre 1 e 300 segundos."
 
-#: src/unitdeck/qt/settings.py:30
+#: src/unitdeck/qt/settings.py:38
 msgid "The log length must be within 50–5000 lines."
 msgstr "O tamanho do log deve estar entre 50 e 5000 linhas."
 
-#~ msgid "UnitDeck"
-#~ msgstr "UnitDeck"
+#: src/unitdeck/qt/settings.py:41
+msgid "That is not one of the choices."
+msgstr "Essa não é uma das opções."
+
+#~ msgid "%1 service on this machine"
+#~ msgid_plural "%1 services on this machine"
+#~ msgstr[0] "%1 serviço nesta máquina"
+#~ msgstr[1] "%1 serviços nesta máquina"
+
+#~ msgid "All services"
+#~ msgstr "Todos os serviços"
+
+#~ msgid "Show as List"
+#~ msgstr "Mostrar como Lista"

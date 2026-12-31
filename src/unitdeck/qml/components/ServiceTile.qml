@@ -98,6 +98,15 @@ ServiceButton {
             y: parent.height - tile.edge - height
             sourceComponent: details
         }
+        Loader {
+            anchors.fill: parent
+            active: tile.open && tile.hidden !== ""
+            sourceComponent: Item {
+                QQC2.ToolTip.text: tile.hidden
+                QQC2.ToolTip.visible: tile.near
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
     }
 
     Component {
@@ -125,10 +134,6 @@ ServiceButton {
             onHeldChanged: tile.held = held
             Component.onCompleted: tile.controls = this
             Component.onDestruction: if (tile) { tile.held = false; tile.controls = null; }
-
-            QQC2.ToolTip.text: tile.hidden
-            QQC2.ToolTip.visible: tile.near && tile.hidden !== ""
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
     }
 }

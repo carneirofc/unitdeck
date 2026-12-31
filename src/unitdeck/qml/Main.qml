@@ -6,7 +6,7 @@ import Blob.Kit as Kit
 
 // The window shell: navigation, toasts, confirmations. Pages own their content.
 // No colour, pixel size or duration literal anywhere: Kirigami.Theme and Kirigami.Units
-// carry the user's colour scheme, fonts, icon theme, scale and animation speed.
+// carry the colours in use (the deck's or Plasma's), fonts, icon theme, scale and animation speed.
 Kirigami.ApplicationWindow {
     id: root
 
