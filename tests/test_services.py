@@ -47,10 +47,15 @@ def controller(qapp: Any, fake: Flaky) -> Iterator[AppController]:
 
 
 def start(controller: AppController, qtbot: Any) -> Any:
+    """Started and quiet: the pins come from the database after the units, or before."""
     services = controller.services_ctl
     controller.start(None)
     services._poll.stop()  # tests poll by hand
     qtbot.waitUntil(lambda: services.loaded and not services.loading)
+    pins_read: list[None] = []
+    controller.store.then(
+        lambda _store: controller._worker.serial(lambda: None).then(pins_read.append))
+    qtbot.waitUntil(lambda: bool(pins_read))
     return services
 
 
