@@ -52,7 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   picture, sign and frame; its state is a band with a sign, a word and a colour, and a failed
   service's card lies upside down. The description and the buttons of a card show when the pointer
   or the keyboard is on it. The dashboard opens with the cover, its title and counts on it.
-- A new logo: a brass card from a deck.
+- A new icon: a small painted deck, and one card of it at the smallest sizes, as PNGs from 16 to
+  512 pixels. `scripts/icon.sh` makes them from the masters in `art/icon`. `scripts/install.sh`
+  removes the drawn SVG of an earlier install, which would win over them.
 - New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
   pointer, rounded cards that light up under it, softly rounded controls, a sidebar whose
   highlight stretches between entries, and organic icon shapes. Fonts, scale and animation speed

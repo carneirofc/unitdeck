@@ -1,4 +1,4 @@
-<p align="center"><img src="src/unitdeck/data/icons/io.github.carneirofc.unitdeck.svg" width="128" alt="UnitDeck logo"></p>
+<p align="center"><img src="src/unitdeck/data/icons/hicolor/256x256/apps/io.github.carneirofc.unitdeck.png" width="128" alt="UnitDeck logo"></p>
 
 # UnitDeck
 
@@ -69,6 +69,13 @@ may have more pictures (`suit-yours-2.webp`, …): each service keeps the same o
 described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
 why.
 
+### The app icon
+
+The icon was made with Krea 2 (a Lustify finetune) and belongs to the project's author. For your
+information, not as legal advice: [Krea's licence](https://www.krea.ai/krea-2-licensing) limits
+free commercial use of outputs to under 1 million US dollars of yearly revenue. This is about the
+icon only (`art/icon/` and the sizes made from it); the decks' pictures were not made that way.
+
 ## How permissions work
 
 The app runs as you and calls `systemctl`/`journalctl`, like you would in a terminal. User
@@ -89,6 +96,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     scripts/dev.sh python scripts/check_comments.py   # no new code comments (pytest runs it too)
     scripts/dev.sh python benchmarks/run.py   # timings; --real: startup on this machine
     scripts/dev.sh python scripts/screenshots.py   # retake docs/screenshots from invented services
+    scripts/icon.sh                    # the icon's sizes from art/icon (needs ImageMagick)
     scripts/i18n.sh update             # refresh po/ after changing strings
     scripts/package.sh -si             # build the pacman package from HEAD and install it
     scripts/install.sh                 # or: a per-user install without a package
@@ -105,6 +113,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     src/unitdeck/qt/art.py            the deck in use and the user's own pictures
     src/unitdeck/qt/colours.py        the deck's colours or Plasma's, for the whole application
     src/unitdeck/data/art/            a folder per deck; frames/ and signs/ beside it
+    art/icon/                         the app icon's masters; scripts/icon.sh makes the sizes
     src/unitdeck/qml/                 Main.qml, pages/, components/
     src/unitdeck/qml/Blob/            the look: Qt Quick Controls style, shared parts (Kit), shaders
     docs/screenshots/                 the pictures above; scripts/screenshots.py takes them

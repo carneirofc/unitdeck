@@ -21,7 +21,7 @@ from unitdeck import APP_ID, APP_NAME
 log = logging.getLogger(__name__)
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-BUNDLED_ICON = DATA / "icons" / f"{APP_ID}.svg"
+BUNDLED_ICONS = DATA / "icons" / "hicolor"
 INTERFACE = f"{APP_ID}.App"
 
 # --- single instance (KDBusService has no Python binding: plain QtDBus) -----------------
@@ -60,15 +60,19 @@ class AppAdaptor(QObject):
 
 
 def app_icon() -> QIcon:
-    """The installed theme icon (the user's icon theme may restyle it), else the bundled SVG."""
-    return QIcon.fromTheme(APP_ID, QIcon(str(BUNDLED_ICON)))
+    """The installed theme icon (the user's icon theme may restyle it), else the bundled PNGs."""
+    bundled = QIcon()
+    for path in BUNDLED_ICONS.glob(f"*/apps/{APP_ID}.png"):
+        bundled.addFile(str(path))
+    return QIcon.fromTheme(APP_ID, bundled)
 
 
 def app_icon_source() -> str:
-    """For Kirigami.Icon / titleIcon: a theme name when installed, else a file URL."""
+    """For Kirigami.Icon / titleIcon: a theme name when installed, else the URL of a
+    file large enough for the About page on a 2x display."""
     if QIcon.hasThemeIcon(APP_ID):
         return APP_ID
-    return QUrl.fromLocalFile(str(BUNDLED_ICON)).toString()
+    return QUrl.fromLocalFile(str(BUNDLED_ICONS / "256x256" / "apps" / f"{APP_ID}.png")).toString()
 
 
 def add_xdg_icon_paths() -> None:
@@ -144,7 +148,10 @@ class Notifier(QObject):
         note = KNotification(event, parent=self)  # event id: an [Event/<id>] in the notifyrc
         note.setTitle(title)
         note.setText(text)
-        note.setIconName(APP_ID if QIcon.hasThemeIcon(APP_ID) else "dialog-information")
+        if QIcon.hasThemeIcon(APP_ID):
+            note.setIconName(APP_ID)
+        else:
+            note.setPixmap(app_icon().pixmap(128, 128))
         note.setWindow(self._window)  # Plasma: clicking it raises this window
         if failed:
             note.setUrgency(KNotification.Urgency.HighUrgency)
