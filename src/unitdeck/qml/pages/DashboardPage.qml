@@ -18,6 +18,7 @@ Kirigami.ScrollablePage {
     title: i18n("Dashboard")
 
     actions: [
+        ViewAction { window: page.window },
         Kirigami.Action {
             text: i18n("Refresh"); icon.name: "view-refresh"
             shortcut: StandardKey.Refresh
@@ -74,7 +75,7 @@ Kirigami.ScrollablePage {
 
     property Item cameFrom: null
     readonly property Item focused: Window.activeFocusItem
-    onFocusedChanged: if (focused instanceof ServiceCard) cameFrom = focused
+    onFocusedChanged: if (focused instanceof ServiceButton) cameFrom = focused
 
     Keys.onEscapePressed: window.closeUnit()
 
@@ -90,17 +91,36 @@ Kirigami.ScrollablePage {
         room: spread.width
         cardWidth: spread.cardWidth
         columns: spread.columns
-        delegate: ServiceCard {
-            width: cards.leafWidth
-            height: cards.leafHeight
-            landscape: cards.landscape
-            pictures: page.pictures
-            gallery: page.app.art
-            frames: page.app.look.frames
-            chosen: page.window.openKey === key
-            onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
-            onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
-            onActionRequested: verb => page.window.request(key, verb)
+        compact: spread.compact
+        delegate: compact ? small : large
+
+        Component {
+            id: large
+            ServiceCard {
+                width: cards.leafWidth
+                height: cards.leafHeight
+                landscape: cards.landscape
+                pictures: page.pictures
+                gallery: page.app.art
+                frames: page.app.look.frames
+                chosen: page.window.openKey === key
+                onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
+                onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
+                onActionRequested: verb => page.window.request(key, verb)
+            }
+        }
+        Component {
+            id: small
+            ServiceTile {
+                width: cards.leafWidth
+                height: cards.leafHeight
+                pictures: page.pictures
+                gallery: page.app.art
+                chosen: page.window.openKey === key
+                onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
+                onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
+                onActionRequested: verb => page.window.request(key, verb)
+            }
         }
     }
 
@@ -118,9 +138,11 @@ Kirigami.ScrollablePage {
             pictures: page.pictures
             inks: page.app.art.coverInks
             calm: page.app.art.cover === "default"
+            compact: page.window.compact
             gallery: page.app.art
 
             Count {
+                small: page.window.compact
                 value: page.services.runningCount
                 label: i18n("Active")
                 detail: i18n("Running, or done starting")
@@ -128,12 +150,14 @@ Kirigami.ScrollablePage {
                 onClicked: page.showLibrary("running", "all")
             }
             Count {
+                small: page.window.compact
                 value: page.services.failedCount
                 label: i18n("Failed")
                 tone: page.services.failedCount > 0 ? "bad" : "neutral"
                 onClicked: page.showLibrary("failed", "all")
             }
             Count {
+                small: page.window.compact
                 value: page.services.customCount
                 label: i18n("Yours")
                 detail: i18n("Unit files written on this machine")
@@ -141,6 +165,7 @@ Kirigami.ScrollablePage {
                 onClicked: page.showLibrary("all", "custom")
             }
             Count {
+                small: page.window.compact
                 value: page.services.totalCount
                 label: i18nc("every service", "All")
                 detail: i18n("%1 system · %2 user", page.services.systemCount, page.services.userCount)
@@ -150,17 +175,18 @@ Kirigami.ScrollablePage {
 
         Flow {
             id: spread
-            readonly property real gap: Math.round(Kirigami.Units.largeSpacing * 1.5)
-            readonly property real smallest: Kirigami.Units.gridUnit * 10
-            readonly property int fitting: Math.max(2, Math.floor((width + gap) / (smallest + gap)))
+            readonly property bool compact: page.window.compact
+            readonly property real gap: Math.round(Kirigami.Units.largeSpacing * (compact ? 1 : 1.5))
+            readonly property real smallest: Kirigami.Units.gridUnit * (compact ? 14 : 10)
+            readonly property int fitting: Math.max(compact ? 1 : 2, Math.floor((width + gap) / (smallest + gap)))
             readonly property int longest: Math.max(needing.count + pins.count, yours.count)
-            readonly property int columns: Math.max(Math.ceil(fitting / 1.5), Math.min(fitting, longest))
+            readonly property int columns: compact ? fitting : Math.max(Math.ceil(fitting / 1.5), Math.min(fitting, longest))
             readonly property real cardWidth: Math.floor((width - gap * (columns - 1)) / columns)
             readonly property int urgent: needing.count > 0 && pins.count > 0 ? needing.count + pins.count : 0
-            readonly property bool halved: urgent === 2 && columns > 2 && width >= Kirigami.Units.gridUnit * 34
-            readonly property bool shared: halved || urgent === columns
+            readonly property bool halved: !compact && urgent === 2 && columns > 2 && width >= Kirigami.Units.gridUnit * 34
+            readonly property bool shared: halved || urgent === columns || (compact && urgent > 0 && urgent < columns)
             Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.topMargin: Kirigami.Units.gridUnit * (compact ? 0.5 : 1)
             spacing: gap
 
             Cards {

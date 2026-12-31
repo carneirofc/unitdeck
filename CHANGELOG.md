@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 - Dashboard: active, failed, yours and total counts; services needing attention; pinned
   services; your own services.
-- Library of every system and user service as cards or a list, with search and filters by
+- Library of every system and user service as large or compact cards, with search and filters by
   level, state and origin.
 - Origin labels telling services written on this machine apart from packaged, generated
   and transient ones; the owning pacman package on a unit's page.
@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and the title bar. Two decks come with it, Ink and Brass and Watercolour, both with stand-in
   pictures; another one takes a folder and no code. Pictures need `qt6-imageformats`, Qt's own
   reader for WebP.
+- Compact cards, for the dashboard and the library alike: a small picture with the origin's sign,
+  the name and the state, about three times as many services on a screen; description and buttons
+  show on hover or focus. One button switches both pages, and the choice is remembered. They
+  replace the library's one-column list.
 - An origin can have several pictures: a service always shows the same one, chosen from its name.
 - Settings, Appearance: the deck, with a preview of each; the deck's colours or Plasma's; the
   cover; and a picture for each origin, with a reset for each and for all. The user's own PNG, JPEG

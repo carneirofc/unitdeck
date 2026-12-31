@@ -19,8 +19,11 @@ Rectangle {
     property var inks: ({})
     readonly property bool bare: (pictures.cover ?? []).length === 0
     readonly property real edge: Math.round(Kirigami.Units.smallSpacing * 1.25)
-    readonly property real pad: Kirigami.Units.gridUnit * 1.4
+    readonly property real pad: Kirigami.Units.gridUnit * (compact ? 0.9 : 1.4)
     property bool calm: false
+    property bool compact: false
+    readonly property bool beside: compact
+        && heading.implicitWidth + row.implicitWidth + tools.width + pad * 4 < width
     readonly property real veil: calm && reach < 0.5 ? 0.66 : 0.88
     readonly property real reach: Math.min(1, (words.x + words.width) / Math.max(1, width))
 
@@ -34,7 +37,7 @@ Rectangle {
     Kirigami.Theme.neutralTextColor: inks.warn ?? parent.Kirigami.Theme.neutralTextColor
     Kirigami.Theme.negativeTextColor: inks.bad ?? parent.Kirigami.Theme.negativeTextColor
 
-    implicitHeight: Math.max(bare ? 0 : Kirigami.Units.gridUnit * 14, words.implicitHeight + pad * 2)
+    implicitHeight: Math.max(bare || compact ? 0 : Kirigami.Units.gridUnit * 14, words.implicitHeight + pad * 2)
     radius: Kit.Look.cardRadius
     color: bare ? "transparent" : Kirigami.Theme.backgroundColor
 
@@ -69,14 +72,16 @@ Rectangle {
         border.color: Kirigami.Theme.activeTextColor
     }
 
-    ColumnLayout {
+    GridLayout {
         id: words
         x: cover.pad
         y: Math.round((cover.height - height) / 2)
         width: Math.min(implicitWidth, cover.width - cover.pad * 2)
-        spacing: Kirigami.Units.smallSpacing
+        rowSpacing: Kirigami.Units.smallSpacing
+        columnSpacing: cover.pad
 
         RowLayout {
+            id: heading
             spacing: Kirigami.Units.smallSpacing
             QQC2.ToolButton {
                 visible: cover.drawer?.modal ?? false
@@ -94,12 +99,13 @@ Rectangle {
                 textFormat: Text.PlainText
                 level: 1
                 font.family: Kit.Look.displayFont
-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.4
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * (cover.compact ? 1.8 : 2.4)
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
         }
         RowLayout {
+            Layout.row: 1
             visible: cover.subtitle !== ""
             spacing: Kirigami.Units.smallSpacing
             StateSign { tone: cover.tone }
@@ -112,7 +118,10 @@ Rectangle {
         }
         RowLayout {
             id: row
-            Layout.topMargin: Kirigami.Units.gridUnit
+            Layout.row: cover.beside ? 0 : 2
+            Layout.column: cover.beside ? 1 : 0
+            Layout.rowSpan: cover.beside ? 2 : 1
+            Layout.topMargin: cover.beside ? 0 : Kirigami.Units.gridUnit * (cover.compact ? 0.25 : 1)
             Layout.leftMargin: -Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.largeSpacing
         }

@@ -12,6 +12,7 @@ T.AbstractButton {
     property string detail: ""
     property string tone: ""
     property string suit: ""
+    property bool small: false
 
     implicitWidth: Math.max(number.implicitWidth, caption.implicitWidth) + leftPadding + rightPadding
     implicitHeight: number.implicitHeight + caption.implicitHeight + topPadding + bottomPadding
@@ -35,7 +36,7 @@ T.AbstractButton {
             id: number
             text: count.value
             font.family: Kit.Look.displayFont
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * (count.small ? 1.7 : 2.6)
             font.weight: Font.DemiBold
             color: count.tone === "bad" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
         }

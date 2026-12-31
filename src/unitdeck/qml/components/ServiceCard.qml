@@ -2,87 +2,19 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import Blob.Kit as Kit
 
-T.AbstractButton {
+ServiceButton {
     id: card
 
-    required property string key
-    required property string title
-    required property string description
-    required property string scopeText
-    required property string statusText
-    required property string tone
-    required property string suit
-    required property int face
-    required property string originText
-    required property bool pinned
-    required property bool busy
-    required property bool canStart
-    required property bool canStop
-    required property bool canRestart
-
-    property bool tabStops: true
-    property bool highlighted: false
-    property bool chosen: false
     property bool landscape: false
-    property var pictures: ({})
-    property QtObject gallery: null
     property url frames
 
-    readonly property var controls: more.item?.controls ?? null
-    property bool held: false
-    readonly property bool near: enabled && (hovered || activeFocus || highlighted || held)
-    property bool open: near
-    onNearChanged: near ? settle() : Qt.callLater(settle)
-    readonly property color stock: Kit.Look.mix(Kirigami.Theme.backgroundColor, Kit.Look.wash, 0.07)
     readonly property real leaf: landscape ? Math.round(height / 1.4) : width
     readonly property real edge: Math.round(leaf * 0.028)
     readonly property real border: Math.round(leaf * 0.058)
     readonly property real inset: Math.round(leaf * 0.078)
-    readonly property bool ringed: visualFocus || highlighted || chosen
-
-    signal activated()
-    signal menuRequested()
-    signal actionRequested(string verb)
-
-    function settle(): void {
-        open = near;
-    }
-
-    function dropPress(): void {
-        if (card.pressed || (controls?.pressed ?? false)) {
-            enabled = false;
-            enabled = true;
-        }
-    }
-
-    Kirigami.Theme.colorSet: Kirigami.Theme.View
-    Kirigami.Theme.inherit: false
-    hoverEnabled: true
-    focusPolicy: tabStops ? Qt.StrongFocus : Qt.NoFocus
-    Keys.onReturnPressed: click()
-    Keys.onEnterPressed: click()
-    Keys.onMenuPressed: event => {
-        event.accepted = tabStops;
-        if (tabStops)
-            menuRequested();
-    }
-    onClicked: activated()
-    Accessible.name: card.title
-    Accessible.description: i18n("%1, %2, %3, %4", statusText, scopeText, originText, description)
-
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
-    TapHandler {
-        acceptedButtons: Qt.RightButton
-        onTapped: card.menuRequested()
-    }
-    TapHandler {
-        acceptedDevices: PointerDevice.TouchScreen
-        onLongPressed: card.menuRequested()
-    }
 
     transform: Translate {
         y: card.near ? -Kirigami.Units.smallSpacing : 0
@@ -93,9 +25,7 @@ T.AbstractButton {
         radius: Kit.Look.cardRadius
         color: card.stock
         border.width: card.ringed ? Kit.Look.ringWidth * 1.5 : 1
-        border.color: card.ringed ? Kirigami.Theme.highlightColor
-            : card.tone === "bad" ? Kirigami.Theme.negativeTextColor
-            : Kit.Look.mix(card.stock, Kirigami.Theme.textColor, 0.16)
+        border.color: card.rim
     }
 
     contentItem: Item {
@@ -134,7 +64,7 @@ T.AbstractButton {
                 x: card.inset
                 y: plate.line * (card.landscape ? 0.6 : 0.3)
                 width: parent.width - x * 2 - (card.landscape && corner.active ? corner.width : 0)
-                text: card.title.replace(/\.service$/, "")
+                text: card.name
                 textFormat: Text.PlainText
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
@@ -208,7 +138,6 @@ T.AbstractButton {
     Component {
         id: details
         Column {
-            readonly property alias controls: buttons
             spacing: Kirigami.Units.smallSpacing
             bottomPadding: Kirigami.Units.smallSpacing
             QQC2.Label {
@@ -231,7 +160,8 @@ T.AbstractButton {
                 tabStops: card.tabStops
                 onRequested: verb => card.actionRequested(verb)
                 onHeldChanged: card.held = held
-                Component.onDestruction: card.held = false
+                Component.onCompleted: card.controls = this
+                Component.onDestruction: if (card) { card.held = false; card.controls = null; }
             }
         }
     }

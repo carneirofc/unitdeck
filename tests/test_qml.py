@@ -149,17 +149,16 @@ def test_the_library_filters_by_level_state_origin_and_search(window: Any, qtbot
     qtbot.waitUntil(lambda: services.library_rows.count == 1)
 
 
-@pytest.mark.parametrize("view_name", ["grid", "list"])
+@pytest.mark.parametrize("compact", [False, True])
 def test_the_library_shows_the_right_services_through_every_change(
-        window: Any, qtbot: Any, fake: FakeSystemd, view_name: str) -> None:
+        window: Any, qtbot: Any, fake: FakeSystemd, compact: bool) -> None:
     services = window.controller.services_ctl
     window.resize(QSize(1400, 900))
     fake.units["system"] = many(200)
     services.refresh()
     window.showPage("library")
-    if view_name == "list":
-        evaluate(window, "pageStack.currentItem.gridMode = false, true")
-    view = by_name(window, view_name)
+    window.setProperty("compact", compact)
+    view = by_name(window, "grid")
     qtbot.waitUntil(lambda: services.library_rows.count == 202)
 
     def right() -> bool:
@@ -451,10 +450,89 @@ def test_every_page_loads(window: Any, qtbot: Any) -> None:
         qtbot.waitUntil(lambda n=name: window.property("currentPage") == n)
 
 
-def test_the_list_view_loads_too(window: Any, qtbot: Any) -> None:
+def tiles(window: Any) -> list[QQuickItem]:
+    return [i for i in items(window) if i.metaObject().className().startswith("ServiceTile")
+            and i.isVisible() and i.width() > 0]
+
+
+def test_one_switch_makes_both_pages_compact_and_is_remembered(window: Any, qtbot: Any) -> None:
+    controller = window.controller
+    assert window.property("compact") is False
+    assert cards(window) and not tiles(window)
+    evaluate(window, "pageStack.currentItem.actions[0].trigger(), true")
+    qtbot.waitUntil(lambda: len(tiles(window)) == 4 and not cards(window))
+    assert controller.loadState("libraryView", "grid") == "list"
     window.showPage("library")
-    evaluate(window, "pageStack.currentItem.gridMode = false, true")
-    qtbot.waitUntil(lambda: by_name(window, "list").property("count") == 5)
+    qtbot.waitUntil(lambda: len(tiles(window)) == 5)
+    evaluate(window, "pageStack.currentItem.actions[1].trigger(), true")
+    qtbot.waitUntil(lambda: len(cards(window)) == 5 and not tiles(window))
+    assert controller.loadState("libraryView", "grid") == "grid"
+
+
+@pytest.fixture
+def compact_before(xdg: Path) -> None:
+    """The library was left as a list, by this version or one before it."""
+    from unitdeck.qt import settings
+    settings.state_store().setValue("ui/libraryView", "list")
+
+
+def test_the_compact_form_is_there_from_the_start(
+        compact_before: None, window: Any, qtbot: Any) -> None:
+    assert window.property("compact") is True
+    qtbot.waitUntil(lambda: len(tiles(window)) == 4)
+
+
+def test_a_compact_card_tells_the_state_in_words_and_with_a_sign(
+        window: Any, qtbot: Any) -> None:
+    window.setProperty("compact", True)
+    window.controller.services_ctl.togglePin("system/sshd.service")
+    qtbot.waitUntil(lambda: len(tiles(window)) == 5)
+    seen = {}
+    for tile in tiles(window):
+        parts = [i for i in items(tile) if i.isVisible()]
+        band = next(i for i in parts if i.metaObject().className().startswith("StateBand"))
+        sign = next(i for i in parts if i.metaObject().className().startswith("StateSign"))
+        assert band.property("text") == tile.property("statusText") != ""
+        assert sign.property("tone") == tile.property("tone")
+        seen[tile.property("key")] = [i.property("text") for i in parts]
+    assert "sshd" in seen["system/sshd.service"]
+
+
+def test_a_compact_card_shows_its_buttons_to_the_keyboard_too(window: Any, qtbot: Any) -> None:
+    window.setProperty("compact", True)
+    qtbot.wait(300)
+    texts: list[str] = []
+    for _ in range(30):
+        QTest.keyClick(window, Qt.Key.Key_Tab)
+        qtbot.wait(5)
+        focused = window.activeFocusItem()
+        texts.append(focused.property("title") or focused.property("text") or "")
+    tile = texts.index("backup.service")
+    assert "Start" in texts[tile + 1:tile + 4]
+    assert "webapp.service" in texts
+
+
+@pytest.mark.parametrize("width", [1300, 760, 400])
+def test_compact_shows_many_more_services_and_keeps_inside_the_page(
+        window: Any, qtbot: Any, fake: FakeSystemd, width: int) -> None:
+    fake.units["system"] = many(200)
+    window.controller.services_ctl.refresh()
+    window.resize(QSize(width, 860))
+    window.showPage("library")
+    grid = by_name(window, "grid")
+    qtbot.waitUntil(lambda: grid.property("count") == 202)
+    qtbot.wait(300)
+    large = len(shown(grid))
+    window.setProperty("compact", True)
+    qtbot.waitUntil(lambda: len(tiles(window)) > large)
+    qtbot.wait(100)
+    assert len(shown(grid)) >= large * 1.8
+    for tile in tiles(window):
+        assert tile.x() + tile.width() <= grid.width()
+        for part in items(tile):
+            if part.isVisible() and part.property("text"):
+                end = part.mapToItem(tile, part.width(), 0).x()
+                assert end <= tile.width() + 1
 
 
 def test_the_about_page_opens(window: Any, qtbot: Any, qt_warnings: list[str]) -> None:

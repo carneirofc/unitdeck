@@ -7,7 +7,7 @@ import org.kde.kirigami as Kirigami
 import Blob.Kit as Kit
 import "../components"
 
-// Every service of both levels, as cards or a list, filtered by level, state and origin.
+// Every service of both levels, as large or compact cards, filtered by level, state and origin.
 Kirigami.Page {
     id: page
 
@@ -16,7 +16,6 @@ Kirigami.Page {
     readonly property QtObject services: app.services
     readonly property QtObject rows: services.library
     readonly property var pictures: app.art.pictures
-    property bool gridMode: app.loadState("libraryView", "grid") === "grid"
     readonly property var stateOptions: [
         { value: "all", text: i18n("Any state") },
         { value: "running", text: i18n("Active") },
@@ -47,8 +46,7 @@ Kirigami.Page {
     }
 
     function takeFocus(): void {
-        const view = (viewLoader.item as QQC2.ScrollView)?.contentItem;
-        view?.forceActiveFocus(Qt.TabFocusReason);
+        grid.forceActiveFocus(Qt.TabFocusReason);
     }
 
     Keys.onEscapePressed: window.closeUnit()
@@ -60,15 +58,7 @@ Kirigami.Page {
             enabled: page.visible
             onTriggered: search.forceActiveFocus()
         },
-        Kirigami.Action {
-            text: page.gridMode ? i18n("Show as List") : i18n("Show as Cards")
-            icon.name: page.gridMode ? "view-list-details" : "view-list-icons"
-            displayHint: Kirigami.DisplayHint.IconOnly
-            onTriggered: {
-                page.gridMode = !page.gridMode;
-                page.app.saveState("libraryView", page.gridMode ? "grid" : "list");
-            }
-        },
+        ViewAction { window: page.window },
         Kirigami.Action {
             text: i18n("Refresh"); icon.name: "view-refresh"
             shortcut: StandardKey.Refresh
@@ -166,88 +156,74 @@ Kirigami.Page {
         }
     }
 
-    Loader {
-        id: viewLoader
+    QQC2.ScrollView {
         anchors.fill: parent
-        sourceComponent: page.gridMode ? gridComponent : listComponent
-        // A gentle cross-fade when switching cards/list.
-        onLoaded: { item.opacity = 0; fade.restart(); }
-        OpacityAnimator { id: fade; target: viewLoader.item as Item; from: 0; to: 1
-                          duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
-    }
-
-    Component {
-        id: gridComponent
-        QQC2.ScrollView {
-            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-            GridView {
-                id: grid
-                objectName: "grid"
-                // Columns fill the width exactly: as many cards of at least cardWidth as fit.
-                readonly property real cardWidth: Kirigami.Units.gridUnit * 10.5
-                readonly property int columns: Math.max(2, Math.floor((width - leftMargin) / cardWidth))
-                model: page.rows
-                leftMargin: Kit.Look.side
-                topMargin: Kirigami.Units.smallSpacing * 2
-                bottomMargin: Kirigami.Units.largeSpacing
-                cellWidth: Math.floor((width - leftMargin) / columns)
-                readonly property real gap: Kirigami.Units.largeSpacing * 1.5
-                cellHeight: Math.round((cellWidth - gap) * 1.4 + gap)
-                reuseItems: true
-                cacheBuffer: Math.round(height)
-                keyNavigationEnabled: true
-                activeFocusOnTab: true
-                currentIndex: -1
-                onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
-                populate: Transition { NumberAnimation { properties: "opacity"; from: 0; to: 1
-                                       duration: Kirigami.Units.longDuration } }
-                delegate: ServiceCard {
-                    required property int index
-                    width: grid.cellWidth - grid.gap
-                    height: grid.cellHeight - grid.gap
-                    pictures: page.pictures
-                    gallery: page.app.art
-                    frames: page.app.look.frames
-                    tabStops: false
-                    highlighted: GridView.isCurrentItem && GridView.view.activeFocus
-                    chosen: page.window.openKey === key
-                    GridView.onPooled: { dropPress(); visible = false; }
-                    GridView.onReused: visible = true
-                    onActivated: page.window.openUnit(key)
-                    onMenuRequested: menu.popupFor(key, null)
-                    onActionRequested: verb => page.window.request(key, verb)
-                }
-                Keys.onReturnPressed: page.activate(currentIndex)
-                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex), currentItem)
-            }
+        QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
+        GridView {
+            id: grid
+            objectName: "grid"
+            readonly property bool compact: page.window.compact
+            readonly property real smallest: Kirigami.Units.gridUnit * (compact ? 14 : 10.5)
+            readonly property int columns: Math.max(compact ? 1 : 2, Math.floor((width - leftMargin) / smallest))
+            readonly property real gap: Kirigami.Units.largeSpacing * (compact ? 1 : 1.5)
+            model: page.rows
+            leftMargin: Kit.Look.side
+            topMargin: Kirigami.Units.smallSpacing * 2
+            bottomMargin: Kirigami.Units.largeSpacing
+            cellWidth: Math.floor((width - leftMargin) / columns)
+            cellHeight: compact ? Kirigami.Units.gridUnit * 3 + gap : Math.round((cellWidth - gap) * 1.4 + gap)
+            reuseItems: true
+            cacheBuffer: Math.round(height)
+            keyNavigationEnabled: true
+            activeFocusOnTab: true
+            currentIndex: -1
+            onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
+            onCompactChanged: { positionViewAtIndex(Math.max(0, currentIndex), GridView.Contain); fade.restart(); }
+            populate: Transition { NumberAnimation { properties: "opacity"; from: 0; to: 1
+                                   duration: Kirigami.Units.longDuration } }
+            delegate: compact ? small : large
+            Keys.onReturnPressed: page.activate(currentIndex)
+            Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex), currentItem)
+            OpacityAnimator { id: fade; target: grid; from: 0; to: 1
+                              duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
         }
     }
 
     Component {
-        id: listComponent
-        QQC2.ScrollView {
-            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-            ListView {
-                objectName: "list"
-                model: page.rows
-                reuseItems: true
-                keyNavigationEnabled: true
-                activeFocusOnTab: true
-                currentIndex: -1
-                onActiveFocusChanged: if (activeFocus && currentIndex < 0) currentIndex = 0
-                leftMargin: Kit.Look.side - Kirigami.Units.largeSpacing
-                rightMargin: Kirigami.Units.smallSpacing
-                delegate: ServiceRow {
-                    width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
-                    ListView.onPooled: { dropPress(); visible = false; }
-                    ListView.onReused: visible = true
-                    onActivated: page.window.openUnit(key)
-                    onMenuRequested: menu.popupFor(key, null)
-                    onActionRequested: verb => page.window.request(key, verb)
-                }
-                Keys.onReturnPressed: page.activate(currentIndex)
-                Keys.onMenuPressed: menu.popupFor(page.rows.keyAt(currentIndex), currentItem)
-            }
+        id: large
+        ServiceCard {
+            required property int index
+            width: grid.cellWidth - grid.gap
+            height: grid.cellHeight - grid.gap
+            pictures: page.pictures
+            gallery: page.app.art
+            frames: page.app.look.frames
+            tabStops: false
+            highlighted: GridView.isCurrentItem && grid.activeFocus
+            chosen: page.window.openKey === key
+            GridView.onPooled: { dropPress(); visible = false; }
+            GridView.onReused: visible = true
+            onActivated: page.window.openUnit(key)
+            onMenuRequested: menu.popupFor(key, null)
+            onActionRequested: verb => page.window.request(key, verb)
+        }
+    }
+    Component {
+        id: small
+        ServiceTile {
+            required property int index
+            width: grid.cellWidth - grid.gap
+            height: grid.cellHeight - grid.gap
+            pictures: page.pictures
+            gallery: page.app.art
+            tabStops: false
+            highlighted: GridView.isCurrentItem && grid.activeFocus
+            chosen: page.window.openKey === key
+            GridView.onPooled: { dropPress(); visible = false; }
+            GridView.onReused: visible = true
+            onActivated: page.window.openUnit(key)
+            onMenuRequested: menu.popupFor(key, null)
+            onActionRequested: verb => page.window.request(key, verb)
         }
     }
 

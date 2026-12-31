@@ -12,6 +12,8 @@ Kirigami.ApplicationWindow {
 
     required property QtObject app
     property string currentPage: ""
+    property bool compact: app.loadState("libraryView", "grid") === "list"
+    onCompactChanged: app.saveState("libraryView", compact ? "list" : "grid")
 
     readonly property var pageUrls: ({
         "dashboard": "pages/DashboardPage.qml",

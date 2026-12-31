@@ -283,7 +283,7 @@ def take_dark(camera: Camera) -> None:
     camera.run('showPage("library")')
     camera.shoot("library")
     camera.resize(1500, 860)
-    camera.run("pageStack.get(0).gridMode = false")
+    camera.run("compact = true")
     camera.run(f'openUnit("{OPENED}")')
     camera.shoot("service")
     camera.press("Log")
