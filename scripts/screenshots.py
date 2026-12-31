@@ -282,8 +282,11 @@ def take_dark(camera: Camera) -> None:
     camera.shoot("dashboard")
     camera.run('showPage("library")')
     camera.shoot("library")
-    camera.resize(1500, 860)
     camera.run("compact = true")
+    camera.point(420, 480)
+    camera.shoot("compact")
+    camera.point(760, 800)
+    camera.resize(1500, 860)
     camera.run(f'openUnit("{OPENED}")')
     camera.shoot("service")
     camera.press("Log")
@@ -296,6 +299,7 @@ def take_dark(camera: Camera) -> None:
     camera.resize(1280, 860)
     camera.run('showPage("settings")')
     camera.shoot("settings")
+    camera.run("compact = false")
     camera.resize(440, 860)
     camera.run('showPage("dashboard")')
     camera.shoot("narrow")
@@ -303,8 +307,12 @@ def take_dark(camera: Camera) -> None:
 
 def take_light(camera: Camera) -> None:
     camera.resize(1280, 860)
+    camera.run('app.settings.setDeck("watercolour")')
     camera.point(420, 530)
     camera.shoot("light")
+    camera.run('app.settings.setColours("plasma")')
+    camera.run("compact = true")
+    camera.shoot("plasma")
 
 
 def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:

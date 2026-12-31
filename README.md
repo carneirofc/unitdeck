@@ -8,12 +8,15 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/carneirofc/unitdeck/blob/main/LICENSE)
 
 A KDE-native desktop app to **see, identify and control systemd services**, both
-system-level (`systemctl`) and user-level (`systemctl --user`).
+system-level (`systemctl`) and user-level (`systemctl --user`). Your services are a deck of
+cards: four suits say where a unit comes from, and the state is on every card in words.
 
-- **Dashboard**: counts (active, failed, yours, all) that open the library filtered,
-  services that need attention, the services you pinned, and *your* services.
-- **Library**: every service of both levels as cards or a list; search, and filter by
-  level (system/user), state (active, failed, inactive, autostart on/off) and origin.
+- **Dashboard**: counts (active, failed, yours, all) on a cover picture that open the library
+  filtered, services that need attention, the services you pinned, and *your* services.
+- **Library**: every service of both levels; search, and filter by level (system/user), state
+  (active, failed, inactive, autostart on/off) and origin.
+- **Large or compact**: one button switches both pages between cards with room for their art and
+  small ones, about three times as many on a screen. The choice is remembered.
 - **Identify**: each unit is labelled by where its unit file lives. **Yours** means it was
   written on this machine (`/etc/systemd`, `~/.config/systemd/user`, `/usr/local`, …).
   **Package** means a package shipped it (the owning pacman package is named on the unit's
@@ -30,19 +33,41 @@ system-level (`systemctl`) and user-level (`systemctl --user`).
   what did. Where that is not possible it checks every few seconds (3 by default). It notifies
   you when a pinned service, or one of yours, fails.
 
-![The dashboard: counts, a failed service, pinned services and your own](docs/screenshots/dashboard.webp)
+![The dashboard: a cover with counts, a failed service, pinned services and your own as cards](docs/screenshots/dashboard.webp)
 
 | | |
 |---|---|
-| ![The library as cards, with search and filters](docs/screenshots/library.webp) <br> **Library**: search and filter every service | ![The library as a list with one service open beside it](docs/screenshots/service.webp) <br> **A service**: what it is and where it comes from |
-| ![A service's journal, warnings and errors coloured](docs/screenshots/log.webp) <br> **Log**: the journal, followed live | ![A service's unit file](docs/screenshots/unit-file.webp) <br> **Unit file**: what systemd reads |
-| ![Asking before a system service is stopped](docs/screenshots/confirm.webp) <br> **Asks first** before stopping a system service | ![The settings page](docs/screenshots/settings.webp) <br> **Settings** |
-| ![The dashboard in a light colour scheme](docs/screenshots/light.webp) <br> **Your colours**: the same dashboard in Breeze Light | <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too |
+| ![The library as cards, with search and filters](docs/screenshots/library.webp) <br> **Library**: search and filter every service | ![The library as compact cards](docs/screenshots/compact.webp) <br> **Compact**: three times as many at a glance |
+| ![A service open beside the library](docs/screenshots/service.webp) <br> **A service**: what it is and where it comes from | ![A service's journal, warnings and errors coloured](docs/screenshots/log.webp) <br> **Log**: the journal, followed live |
+| ![A service's unit file](docs/screenshots/unit-file.webp) <br> **Unit file**: what systemd reads | ![Asking before a system service is stopped](docs/screenshots/confirm.webp) <br> **Asks first** before stopping a system service |
+| ![The dashboard with the Watercolour deck on a light desktop](docs/screenshots/light.webp) <br> **Another deck**: Watercolour, on a light desktop | ![The compact dashboard in Breeze Light's colours](docs/screenshots/plasma.webp) <br> **Plasma's colours**: the same deck in Breeze Light |
+| ![The settings page: deck, colours and pictures](docs/screenshots/settings.webp) <br> **Settings**: deck, colours, your own pictures | <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too |
 
 Every service in these pictures is invented.
 
-It follows your Plasma theme, colours, icons, fonts and animation speed, and speaks
-Brazilian Portuguese (`LANGUAGE=pt_BR`).
+It follows your Plasma icons, fonts and animation speed and your light or dark desktop, and
+speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
+
+## The look, and making it yours
+
+*Settings → Appearance* has all of it:
+
+- **Deck**: the pictures, and the colours that go with them on a light and on a dark desktop.
+  *Ink and Brass* and *Watercolour* come with UnitDeck. The pictures in both are stand-ins until
+  the final art is painted.
+- **Colours**: the deck's, or those of your Plasma colour scheme. Both work with every deck.
+- **Cover** and **Pictures**: a PNG, JPEG or WebP of your own for the cover and for each suit, up
+  to 32 MB. UnitDeck keeps a scaled copy in `~/.local/share/unitdeck/art`, so the original can
+  go. Your pictures stay when you change the deck; each can be reset, or all at once.
+
+**Adding a deck** takes a folder in `src/unitdeck/data/art/` and no code: `cover.webp`
+(2400x800; the left half calm, as the title stands there, and nothing important outside the
+middle 500 pixels of height), `suit-yours.webp`, `suit-package.webp`, `suit-generated.webp`,
+`suit-transient.webp` and `card-back.webp` (750x1050 each, the subject in the middle 60 %, no text
+and no frame), and a `deck.json` with the name and four colours for each kind of desktop. A suit
+may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format is
+described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
+why.
 
 ## How permissions work
 
@@ -71,15 +96,21 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
 ## Where things are
 
     src/unitdeck/core/systemd.py      systemctl/journalctl: query, parse, classify, act (no Qt)
+    src/unitdeck/core/decks.py        the decks: what a deck.json holds, and its checks
+    src/unitdeck/core/shades.py       every colour of the window from a deck's four
     src/unitdeck/core/store.py        pinned services (sqlite, ~/.local/share/unitdeck)
     src/unitdeck/qt/services.py       snapshot + polling, dashboard/library rows, actions
     src/unitdeck/qt/signals.py        systemd's change signals over D-Bus (listening only)
     src/unitdeck/qt/details.py        one unit: facts, live journal, unit file
+    src/unitdeck/qt/art.py            the deck in use and the user's own pictures
+    src/unitdeck/qt/colours.py        the deck's colours or Plasma's, for the whole application
+    src/unitdeck/data/art/            a folder per deck; frames/ and signs/ beside it
     src/unitdeck/qml/                 Main.qml, pages/, components/
     src/unitdeck/qml/Blob/            the look: Qt Quick Controls style, shared parts (Kit), shaders
     docs/screenshots/                 the pictures above; scripts/screenshots.py takes them
     tests/fakes.py                    the pretend systemd the tests run against
+    packaging/arch/                   the package; docs/aur.md says how to publish it
     benchmarks/run.py                 how long what a user feels takes, on 100-2000 pretend units
 
-Settings live in `~/.config/unitdeckrc`; window size and library filters in
+Settings live in `~/.config/unitdeckrc`; window size, large or compact cards and library filters in
 `~/.local/state/unitdeck/`.

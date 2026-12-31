@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Screenshots in the README, taken by `scripts/screenshots.py` from invented services in a
   scrubbed environment.
 - The README starts with badges.
+- `docs/aur.md`, how to publish the package on the AUR, and a 0BSD licence for the recipe.
 
 ### Changed
 - The app is called UnitDeck everywhere: it was Services Manager, and its command and files were
@@ -54,8 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A new logo: a brass card from a deck.
 - New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
   pointer, rounded cards that light up under it, softly rounded controls, a sidebar whose
-  highlight stretches between entries, and organic icon shapes. Colours, fonts, scale and
-  animation speed still come from the Plasma settings; `QT_QUICK_CONTROLS_STYLE` still wins.
+  highlight stretches between entries, and organic icon shapes. Fonts, scale and animation speed
+  come from the Plasma settings, the colours too when chosen; `QT_QUICK_CONTROLS_STYLE` still wins.
 - Much lighter on the window: the lists only touch the services that changed (and keep their
   scroll position when one does), searching follows each key, opening a service no longer
   freezes the window while its log loads, and its page shows before the owning package is
