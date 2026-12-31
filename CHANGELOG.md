@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Development: `scripts/dev.sh pytest` runs each window test in a process of its own.
 
 ### Fixed
+- The About page shows the logo when the app runs from source too.
 - Searching in card view no longer leaves cards of other services on screen.
 - An open service gets the width it asks for, so its log and paths wrap far less.
 - A log line with markup in it is shown as it is, not as rich text.

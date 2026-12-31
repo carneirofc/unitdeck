@@ -122,7 +122,7 @@ class AppController(QObject):
             "displayName": DISPLAY_NAME,
             "componentName": APP_NAME,
             "productName": APP_NAME,
-            "programLogo": APP_ID,
+            "programLogo": desktop.app_icon_source(),
             "shortDescription": tr("See, identify and control your systemd services"),
             "homepage": "https://github.com/carneirofc/unitdeck",
             "bugAddress": "https://github.com/carneirofc/unitdeck/issues",

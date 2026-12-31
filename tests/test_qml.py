@@ -535,6 +535,12 @@ def test_compact_shows_many_more_services_and_keeps_inside_the_page(
                 assert end <= tile.width() + 1
 
 
+def test_the_about_page_shows_the_logo_without_an_installation(window: Any) -> None:
+    logo = window.controller.aboutData["programLogo"]
+    assert logo == window.controller.iconSource
+    assert QIcon.hasThemeIcon(logo) or Path(QUrl(logo).toLocalFile()).is_file()
+
+
 def test_the_about_page_opens(window: Any, qtbot: Any, qt_warnings: list[str]) -> None:
     """ki18n 6.33 warns once per process, when kirigami-addons' AboutPage makes the first
     KI18nContext. Only this test forgives it: elsewhere the message would be about our code."""
