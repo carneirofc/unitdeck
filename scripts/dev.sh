@@ -6,7 +6,7 @@
 #
 #   scripts/dev.sh                    unitdeck
 #   scripts/dev.sh -v --db /tmp/t.db  unitdeck with these options
-#   scripts/dev.sh pytest -q          the whole suite, the window tests in a process of their own
+#   scripts/dev.sh pytest -q          the whole suite, through scripts/test.sh
 #   scripts/dev.sh pre-commit run -a  any command: ruff, mypy, pytest FILE, uv run ... (never syncs)
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 help_option "$@"
@@ -22,11 +22,6 @@ if (( $# == 0 )) || [[ $1 == -* ]]; then
 fi
 only_options() { local each; for each; do [[ $each == -* ]] || return 1; done; }
 if [[ $1 == pytest ]] && only_options "${@:2}"; then
-  # A window closed right after a page change can crash Qt when the CPU is busy; that must not
-  # take the other tests with it.
-  result=0
-  "$@" --ignore=tests/test_qml.py tests || result=$?
-  "$@" tests/test_qml.py || result=$?
-  exit "$result"
+  exec "$ROOT/scripts/test.sh" "${@:2}"
 fi
 exec "$@"

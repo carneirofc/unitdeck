@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   The refresh interval now applies to an open service's page, and to the lists only where
   systemd cannot be listened to; a check every minute covers lost signals.
 - Development: the test suite fails when a Python file gains a code comment.
-- Development: `scripts/dev.sh pytest` runs the window tests in a process of their own.
+- Development: `scripts/dev.sh pytest` runs each window test in a process of its own.
 
 ### Fixed
 - Searching in card view no longer leaves cards of other services on screen.
