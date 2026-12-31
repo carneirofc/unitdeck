@@ -23,7 +23,7 @@ Rectangle {
     implicitHeight: implicitWidth
     radius: round ? height / 2 : Look.chipRadius
     opacity: control.enabled ? 1 : 0.4
-    color: Qt.alpha(Kirigami.Theme.highlightColor, on ? 1 : control.hovered ? 0.24 : 0.12)
+    color: on ? Kirigami.Theme.highlightColor : Qt.alpha(Look.wash, control.hovered ? 0.24 : 0.12)
     border.width: on && !control.visualFocus ? 0 : Look.ringWidth
     border.color: control.visualFocus ? Kirigami.Theme.textColor : Qt.alpha(Kirigami.Theme.highlightColor, 0.55)
 

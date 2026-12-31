@@ -16,7 +16,7 @@ Item {
         anchors.fill: parent
         visible: image.status !== Image.Ready
         radius: picture.radius
-        color: Look.mix(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.12)
+        color: Look.mix(Kirigami.Theme.backgroundColor, Look.wash, 0.12)
 
         BlobIcon {
             anchors.centerIn: parent

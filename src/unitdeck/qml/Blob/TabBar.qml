@@ -35,7 +35,7 @@ T.TabBar {
 
     background: Rectangle {
         radius: Look.controlRadius
-        color: Qt.alpha(Kirigami.Theme.highlightColor, 0.1)
+        color: Qt.alpha(Look.wash, 0.1)
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {

@@ -79,7 +79,7 @@ T.SpinBox {
         implicitHeight: implicitWidth
         y: (control.height - height) / 2
         radius: Look.nested(Look.controlRadius, held ? Look.ringWidth * 2 : Look.ringWidth)
-        color: Qt.alpha(Kirigami.Theme.highlightColor,
+        color: Qt.alpha(Look.wash,
                         !possible ? 0 : held ? 0.45 : lit ? 0.3 : 0.14)
         Behavior on radius {
             NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutBack }

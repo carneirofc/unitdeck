@@ -23,8 +23,8 @@ Rectangle {
             return !control.enabled ? Qt.alpha(accent, 0.25)
                  : Look.mix(accent, Kirigami.Theme.backgroundColor, control.down ? 0.2 : control.hovered ? 0.1 : 0);
         if (quiet)
-            return Qt.alpha(accent, !control.enabled ? 0 : control.down ? 0.32 : control.hovered ? 0.18 : 0);
-        return Qt.alpha(accent, control.enabled ? presence : 0.08);
+            return Qt.alpha(Look.wash, !control.enabled ? 0 : control.down ? 0.32 : control.hovered ? 0.18 : 0);
+        return Qt.alpha(Look.wash, control.enabled ? presence : 0.08);
     }
 
     Behavior on radius {

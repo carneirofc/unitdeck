@@ -13,6 +13,7 @@ RowLayout {
     property bool busy: false
     property bool tabStops: true
     readonly property bool pressed: startStop.pressed || restart.pressed
+    readonly property bool held: pressed || startStop.activeFocus || restart.activeFocus
 
     signal requested(string verb)
 

@@ -11,6 +11,7 @@ ColumnLayout {
     property string explanation: ""
     property T.Action helpfulAction: null
     property alias icon: art.icon
+    property url picture
 
     signal linkActivated(string link)
 
@@ -21,6 +22,29 @@ ColumnLayout {
 
     readonly property Kirigami.Action art: Kirigami.Action { id: art }
 
+    Rectangle {
+        Layout.alignment: Qt.AlignHCenter
+        Layout.bottomMargin: Kirigami.Units.largeSpacing
+        visible: drawn.status === Image.Ready
+        implicitWidth: Kirigami.Units.gridUnit * 7
+        implicitHeight: Math.round(implicitWidth * 1.4)
+        radius: Look.cardRadius
+        color: Look.mix(Kirigami.Theme.backgroundColor, Look.wash, 0.07)
+        border.width: 1
+        border.color: Look.mix(color, Kirigami.Theme.textColor, 0.16)
+        rotation: -4
+        antialiasing: true
+        Image {
+            id: drawn
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.smallSpacing
+            source: placeholder.picture
+            sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+            asynchronous: true
+            fillMode: Image.PreserveAspectCrop
+            antialiasing: true
+        }
+    }
     BlobIcon {
         Layout.alignment: Qt.AlignHCenter
         Layout.bottomMargin: Kirigami.Units.smallSpacing

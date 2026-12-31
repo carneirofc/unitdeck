@@ -11,7 +11,7 @@ T.AbstractButton {
     property bool tinted: false
     property bool tilts: false
 
-    readonly property color ground: Look.mix(Kirigami.Theme.backgroundColor, tint, tinted ? 0.18 : 0.09)
+    readonly property color ground: Look.mix(Kirigami.Theme.backgroundColor, tinted ? tint : Look.wash, tinted ? 0.18 : 0.09)
     readonly property bool lit: interactive && (hovered || visualFocus)
 
     Kirigami.Theme.colorSet: Kirigami.Theme.View

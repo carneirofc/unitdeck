@@ -90,6 +90,13 @@ def written_here(scope: str, name: str, description: str, *, sub: str) -> DemoUn
                     pid=2140 if running else 0, memory=48_300_000 if running else 0)
 
 
+def runtime(name: str, description: str, *, transient: bool) -> DemoUnit:
+    folder = "transient" if transient else "generator.late"
+    return DemoUnit(f"{name}.service", description, "active", "running",
+                    "transient" if transient else "generated",
+                    f"/run/user/1000/systemd/{folder}/{name}.service", pid=3300, memory=21_000_000)
+
+
 def invented_units() -> dict[str, list[FakeUnit]]:
     system = [
         ("avahi-daemon", "Avahi mDNS/DNS-SD Stack", True),
@@ -128,6 +135,9 @@ def invented_units() -> dict[str, list[FakeUnit]]:
             written_here("user", "recipes-web", "Recipe collection web app", sub="dead"),
             *(packaged("user", name, text, i, running=on)
               for i, (name, text, on) in enumerate(user, start=20)),
+            runtime("app-calendar-reminders@autostart", "Calendar reminders", transient=False),
+            runtime("app-weather-tray@autostart", "Weather in the tray", transient=False),
+            runtime("app-sketchbook@7f31", "Sketchbook", transient=True),
         ],
     }
 

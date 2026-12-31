@@ -39,7 +39,7 @@ T.TabButton {
 
     background: Rectangle {
         radius: Look.controlRadius
-        color: Qt.alpha(Kirigami.Theme.highlightColor, control.hovered && !control.checked ? 0.16 : 0)
+        color: Qt.alpha(Look.wash, control.hovered && !control.checked ? 0.16 : 0)
         border.width: control.visualFocus ? Look.ringWidth : 0
         border.color: control.checked ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor
     }

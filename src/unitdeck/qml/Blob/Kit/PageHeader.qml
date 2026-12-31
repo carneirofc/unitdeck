@@ -57,7 +57,8 @@ ColumnLayout {
                 text: header.page?.title ?? ""
                 textFormat: Text.PlainText
                 level: 1
-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.6
+                font.family: Look.displayFont
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.7
                 font.weight: Font.Bold
                 elide: Text.ElideRight
                 maximumLineCount: 1

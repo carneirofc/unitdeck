@@ -24,7 +24,7 @@ T.Control {
 
     background: Rectangle {
         radius: Look.controlRadius
-        color: Look.mix(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.1)
+        color: Look.mix(Kirigami.Theme.backgroundColor, Look.wash, 0.1)
 
         Rectangle {
             property real near: segments.current ? segments.current.x : 0
@@ -70,7 +70,7 @@ T.Control {
                 }
                 background: Rectangle {
                     radius: Look.nested(Look.controlRadius, Look.ringWidth)
-                    color: Qt.alpha(Kirigami.Theme.highlightColor, slot.hovered && !slot.checked ? 0.16 : 0)
+                    color: Qt.alpha(Look.wash, slot.hovered && !slot.checked ? 0.16 : 0)
                     border.width: slot.visualFocus ? Look.ringWidth : 0
                     border.color: slot.checked ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor
                 }

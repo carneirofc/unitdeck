@@ -64,7 +64,7 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: item.down ? Look.controlRadius * 0.6 : Look.controlRadius
-        color: Qt.alpha(Kirigami.Theme.highlightColor, item.checked ? 0 : item.down ? 0.26 : item.hovered ? 0.14 : 0)
+        color: Qt.alpha(Look.wash, item.checked ? 0 : item.down ? 0.26 : item.hovered ? 0.14 : 0)
         border.width: item.visualFocus ? Look.ringWidth : 0
         border.color: item.checked ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor
         Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }

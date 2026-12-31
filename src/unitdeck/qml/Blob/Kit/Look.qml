@@ -14,6 +14,9 @@ QtObject {
     readonly property real side: Math.round(Kirigami.Units.gridUnit * 1.25)
     readonly property real controlHeight: Math.round(Kirigami.Units.gridUnit * 1.9)
 
+    property color wash: Kirigami.Theme.highlightColor
+    property string displayFont: Kirigami.Theme.defaultFont.family
+
     property var words: ({ back: qsTr("Back"), close: qsTr("Close"), menu: qsTr("Menu"), remove: qsTr("Remove") })
 
     function nested(outer: real, inset: real): real {

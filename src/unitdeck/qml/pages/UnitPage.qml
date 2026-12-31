@@ -143,11 +143,7 @@ Kirigami.Page {
                 spacing: Kirigami.Units.smallSpacing
                 RowLayout {
                     spacing: Kirigami.Units.smallSpacing
-                    Kit.Badge { text: page.row.statusText ?? ""; tone: page.row.tone ?? "neutral"; dot: true }
-                    Kit.Badge {
-                        text: page.row.originText ?? ""
-                        tone: page.row.origin === "custom" ? "accent" : "neutral"
-                    }
+                    StateBand { text: page.row.statusText ?? ""; tone: page.row.tone ?? "neutral"; wide: false }
                     Kit.Badge { text: page.row.scopeText ?? "" }
                     Kit.Badge { text: page.row.fileStateText ?? "" }
                     QQC2.Label {
@@ -217,7 +213,18 @@ Kirigami.Page {
             contentWidth: availableWidth
             ColumnLayout {
                 width: overview.availableWidth
-                spacing: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.gridUnit
+                SuitIntro {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kit.Look.side
+                    Layout.rightMargin: Kit.Look.side
+                    Layout.topMargin: Kirigami.Units.largeSpacing
+                    suit: page.row.suit ?? ""
+                    tone: page.row.tone ?? "neutral"
+                    pictures: page.app.art.pictures
+                    gallery: page.app.art
+                    plain: page.app.settings.colours === "plasma"
+                }
                 Kit.FormCard {
                     Item { implicitHeight: Kirigami.Units.largeSpacing }
                     Repeater {

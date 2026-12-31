@@ -15,6 +15,8 @@ Kirigami.Page {
     readonly property QtObject app: window.app
     readonly property QtObject services: app.services
     readonly property QtObject rows: services.library
+    readonly property var pictures: app.art.pictures
+    readonly property bool plain: app.settings.colours === "plasma"
     property bool gridMode: app.loadState("libraryView", "grid") === "grid"
     readonly property var stateOptions: [
         { value: "all", text: i18n("Any state") },
@@ -183,14 +185,15 @@ Kirigami.Page {
                 id: grid
                 objectName: "grid"
                 // Columns fill the width exactly: as many cards of at least cardWidth as fit.
-                readonly property real cardWidth: Kirigami.Units.gridUnit * 18
-                readonly property int columns: Math.max(1, Math.floor((width - leftMargin) / cardWidth))
+                readonly property real cardWidth: Kirigami.Units.gridUnit * 10.5
+                readonly property int columns: Math.max(2, Math.floor((width - leftMargin) / cardWidth))
                 model: page.rows
                 leftMargin: Kit.Look.side
-                topMargin: Kirigami.Units.smallSpacing
+                topMargin: Kirigami.Units.smallSpacing * 2
                 bottomMargin: Kirigami.Units.largeSpacing
                 cellWidth: Math.floor((width - leftMargin) / columns)
-                cellHeight: Kirigami.Units.gridUnit * 9
+                readonly property real gap: Kirigami.Units.largeSpacing * 1.5
+                cellHeight: Math.round((cellWidth - gap) * 1.4 + gap)
                 reuseItems: true
                 cacheBuffer: Math.round(height)
                 keyNavigationEnabled: true
@@ -201,11 +204,14 @@ Kirigami.Page {
                                        duration: Kirigami.Units.longDuration } }
                 delegate: ServiceCard {
                     required property int index
-                    width: GridView.view.cellWidth - Kirigami.Units.largeSpacing * 1.5
-                    height: GridView.view.cellHeight - Kirigami.Units.largeSpacing * 1.5
+                    width: grid.cellWidth - grid.gap
+                    height: grid.cellHeight - grid.gap
+                    pictures: page.pictures
+                    gallery: page.app.art
+                    plain: page.plain
                     tabStops: false
                     highlighted: GridView.isCurrentItem && GridView.view.activeFocus
-                    tinted: page.window.openKey === key
+                    chosen: page.window.openKey === key
                     GridView.onPooled: { dropPress(); visible = false; }
                     GridView.onReused: visible = true
                     onActivated: page.window.openUnit(key)
@@ -258,7 +264,7 @@ Kirigami.Page {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: page.services.loaded && page.rows.count === 0
-        icon.name: page.services.filtered ? "edit-find" : "preferences-system-services"
+        picture: page.pictures.back
         text: page.services.filtered ? i18n("No service matches") : i18n("No services found")
         explanation: page.services.filtered
             ? i18n("Try another search, or clear the filters.")

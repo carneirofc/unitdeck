@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   settings, window state and pins over, once, and never replaces a file UnitDeck already has.
   A per-user install under the old name is not updated: remove it first, with
   `scripts/install.sh --uninstall` from the old checkout.
+- The services are cards of one deck. Where a service comes from is its suit, with its own
+  picture, sign and frame; its state is a band with a sign, a word and a colour, and a failed
+  service's card lies upside down. The description and the buttons of a card show when the pointer
+  or the keyboard is on it. The dashboard opens with the cover, its title and counts on it.
+- A new logo: a brass card from a deck.
 - New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
   pointer, rounded cards that light up under it, softly rounded controls, a sidebar whose
   highlight stretches between entries, and organic icon shapes. Colours, fonts, scale and

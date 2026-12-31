@@ -19,7 +19,7 @@ Item {
     Rectangle {
         anchors.fill: column
         radius: Look.cardRadius
-        color: Look.mix(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.09)
+        color: Look.mix(Kirigami.Theme.backgroundColor, Look.wash, 0.09)
     }
 
     ColumnLayout {

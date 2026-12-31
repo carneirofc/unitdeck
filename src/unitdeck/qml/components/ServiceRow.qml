@@ -17,7 +17,7 @@ QQC2.ItemDelegate {
     required property string title
     required property string description
     required property string scopeText
-    required property string iconName
+    required property string suit
     required property string statusText
     required property string tone
     required property string origin
@@ -29,6 +29,9 @@ QQC2.ItemDelegate {
     required property bool canStop
     required property bool canRestart
 
+    property bool held: false
+    readonly property bool near: hovered || highlighted || busy || held
+
     signal activated()
     signal menuRequested()
     signal actionRequested(string verb)
@@ -36,7 +39,7 @@ QQC2.ItemDelegate {
     // Views reuse delegates for other services: a press still under way must not end up acting
     // on the next one. Only then, as switching "enabled" restyles everything inside.
     function dropPress(): void {
-        if (row.pressed || controls.pressed) {
+        if (row.pressed || (more.item?.pressed ?? false)) {
             enabled = false;
             enabled = true;
         }
@@ -56,16 +59,18 @@ QQC2.ItemDelegate {
 
     contentItem: RowLayout {
         spacing: Kirigami.Units.largeSpacing
-        Kit.BlobIcon {
-            source: row.iconName
-            seedText: row.tone
-            tone: badge.toneColor
-            iconSize: Kirigami.Units.iconSizes.small
+        SuitSign {
+            Layout.preferredWidth: Kirigami.Units.iconSizes.small
+            Layout.preferredHeight: Kirigami.Units.iconSizes.small
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            suit: row.suit
+            Accessible.name: row.originText
         }
         KD.TitleSubtitle {
             Layout.fillWidth: true
             title: row.title
             subtitle: row.description
+            subtitleColor: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
         }
         Loader {
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
@@ -80,20 +85,33 @@ QQC2.ItemDelegate {
             font: Kirigami.Theme.smallFont
             color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
         }
-        Kit.Badge {
-            visible: text !== "" && row.width > Kirigami.Units.gridUnit * 28
-            text: row.originText
-            tone: row.origin === "custom" ? "accent" : "neutral"
+        QQC2.Label {
+            visible: row.width > Kirigami.Units.gridUnit * 28
+            text: row.scopeText
+            textFormat: Text.PlainText
+            font: Kirigami.Theme.smallFont
+            color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
         }
-        Kit.Badge { id: badge; text: row.statusText; tone: row.tone; dot: true }
-        UnitControls {
-            id: controls
-            canStart: row.canStart
-            canStop: row.canStop
-            canRestart: row.canRestart
-            busy: row.busy
-            tabStops: false
-            onRequested: verb => row.actionRequested(verb)
+        StateBand {
+            tone: row.tone
+            text: row.statusText
+            wide: false
+        }
+        Loader {
+            id: more
+            Layout.preferredWidth: Kit.Look.controlHeight * 2
+            Layout.preferredHeight: Kit.Look.controlHeight
+            active: row.near
+            sourceComponent: UnitControls {
+                canStart: row.canStart
+                canStop: row.canStop
+                canRestart: row.canRestart
+                busy: row.busy
+                tabStops: false
+                onRequested: verb => row.actionRequested(verb)
+                onHeldChanged: row.held = held
+                Component.onDestruction: row.held = false
+            }
         }
     }
 }

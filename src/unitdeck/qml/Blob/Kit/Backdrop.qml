@@ -11,6 +11,8 @@ Rectangle {
     property color accent: Kirigami.Theme.highlightColor
     property real strength: 0.09
     property bool followsPointer: true
+    property url weave
+    readonly property bool woven: weave.toString() !== ""
 
     readonly property bool shaded: GraphicsInfo.api !== GraphicsInfo.Software && GraphicsInfo.api !== GraphicsInfo.Unknown
     readonly property real span: Math.max(width, height)
@@ -50,7 +52,7 @@ Rectangle {
         id: pointer
         property point last
         parent: backdrop.Window.window?.contentItem ?? backdrop
-        enabled: backdrop.followsPointer && backdrop.shaded && Kirigami.Units.longDuration > 0
+        enabled: !backdrop.woven && backdrop.followsPointer && backdrop.shaded && Kirigami.Units.longDuration > 0
         onPointChanged: {
             const at = point.position;
             chaser.stirred += Math.hypot(at.x - last.x, at.y - last.y) / Kirigami.Units.gridUnit * 0.012;
@@ -73,7 +75,17 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: backdrop.shaded ? liquid : drops
+        sourceComponent: backdrop.woven ? cloth : backdrop.shaded ? liquid : drops
+    }
+
+    Component {
+        id: cloth
+        Image {
+            source: backdrop.weave
+            fillMode: Image.Tile
+            opacity: 0.16
+            asynchronous: true
+        }
     }
 
     Component {
@@ -132,6 +144,6 @@ Rectangle {
         width: backdrop.island?.width ?? 0
         height: backdrop.island?.height ?? 0
         radius: Look.islandRadius
-        color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.76)
+        color: Qt.alpha(Kirigami.Theme.backgroundColor, backdrop.woven ? 1 : 0.76)
     }
 }

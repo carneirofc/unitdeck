@@ -13,8 +13,8 @@ Rectangle {
     radius: Look.rowRadius
     color: {
         if (chosen || control.down)
-            return Qt.alpha(Kirigami.Theme.highlightColor, soft ? 0.18 : 1);
-        return Qt.alpha(Kirigami.Theme.highlightColor, control.hovered || control.visualFocus ? 0.12 : 0);
+            return soft ? Qt.alpha(Look.wash, 0.18) : Kirigami.Theme.highlightColor;
+        return Qt.alpha(Look.wash, control.hovered || control.visualFocus ? 0.12 : 0);
     }
     border.width: ringed ? Look.ringWidth : 0
     border.color: Kirigami.Theme.highlightColor

@@ -24,6 +24,6 @@ Desktop.MenuItem {
         implicitWidth: Kirigami.Units.gridUnit * 10
         radius: Look.rowRadius
         color: control.down ? Kirigami.Theme.highlightColor
-             : Qt.alpha(Kirigami.Theme.highlightColor, control.highlighted ? 0.24 : 0)
+             : Qt.alpha(Look.wash, control.highlighted ? 0.24 : 0)
     }
 }

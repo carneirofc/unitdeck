@@ -21,7 +21,7 @@ Desktop.Switch {
         y: control.topPadding + Math.round((control.availableHeight - height) / 2)
         radius: height / 2
         opacity: control.enabled ? 1 : 0.4
-        color: Qt.alpha(Kirigami.Theme.highlightColor, control.checked ? 1 : control.hovered ? 0.24 : 0.14)
+        color: control.checked ? Kirigami.Theme.highlightColor : Qt.alpha(Look.wash, control.hovered ? 0.24 : 0.14)
         border.width: control.visualFocus ? Look.ringWidth : 0
         border.color: Kirigami.Theme.textColor
         Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }

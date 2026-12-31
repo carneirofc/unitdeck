@@ -204,13 +204,17 @@ def test_a_press_never_acts_on_a_service_that_took_the_pressed_ones_place(
     qtbot.waitUntil(lambda: len(shown(grid)) == 2)
     qtbot.wait(500)  # the page's entrance
     card = next(i for i in items(grid) if i.property("key") == "user/webapp.service")
+    assert not [i for i in items(card) if i.property("text") == "Start"]
+    QTest.mouseMove(window, card.mapToScene(card.boundingRect().center()).toPoint())
+    qtbot.waitUntil(lambda: any(i.property("text") == "Start" for i in items(card)))
+    qtbot.wait(400)
     button = next(i for i in items(card) if i.property("text") == "Start")
     place = button.mapToScene(button.boundingRect().center()).toPoint()
     QTest.mousePress(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
     assert button.property("pressed") is True
     services.setScopeFilter("system")
     qtbot.waitUntil(lambda: len(shown(grid)) == 3)
-    assert button.property("pressed") is False
+    assert not any(i.property("pressed") for i in items(grid))
     QTest.mouseRelease(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
     qtbot.wait(50)
     assert not any(verb in argv for argv in fake.ran for verb in ("start", "stop", "restart"))

@@ -27,7 +27,17 @@ Kirigami.ApplicationWindow {
 
     background: Kit.Backdrop {
         island: root.pageStack
+        weave: root.ownColours ? Qt.resolvedUrl("../data/weave.svg") : ""
         scene: Object.keys(root.pageUrls).indexOf(root.currentPage)
+    }
+
+    readonly property bool ownColours: app.settings.colours === "unitdeck"
+    readonly property bool dark: Kit.Look.luminance(Kirigami.Theme.backgroundColor) < 0.2
+
+    Binding {
+        target: Kit.Look
+        property: "wash"
+        value: root.ownColours && root.dark ? Kirigami.Theme.linkColor : Kirigami.Theme.highlightColor
     }
 
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
@@ -122,6 +132,7 @@ Kirigami.ApplicationWindow {
 
     Component.onCompleted: {
         Kit.Look.words = { back: i18n("Back"), close: i18n("Close"), menu: i18n("Menu"), remove: i18n("Remove") };
+        Kit.Look.displayFont = app.displayFont;
         showPage(app.loadState("page", "dashboard"));
     }
 

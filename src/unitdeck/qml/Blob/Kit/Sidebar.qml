@@ -69,7 +69,7 @@ Kirigami.OverlayDrawer {
             anchors.margins: Kirigami.Units.smallSpacing
             visible: sidebar.modal
             radius: Look.islandRadius
-            color: Look.mix(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.06)
+            color: Look.mix(Kirigami.Theme.backgroundColor, Look.wash, 0.06)
             shadow {
                 size: Kirigami.Units.gridUnit * 2
                 color: Qt.rgba(0, 0, 0, 0.4)
@@ -130,20 +130,20 @@ Kirigami.OverlayDrawer {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 3)
+                Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 4)
                 Layout.leftMargin: sidebar.compact ? 0 : Kirigami.Units.smallSpacing
                 spacing: Kirigami.Units.largeSpacing
-                BlobIcon {
+                Kirigami.Icon {
                     Layout.alignment: sidebar.compact ? Qt.AlignCenter : Qt.AlignVCenter
+                    Layout.preferredWidth: sidebar.compact ? Kirigami.Units.iconSizes.medium : Kirigami.Units.gridUnit * 2.4
+                    Layout.preferredHeight: Layout.preferredWidth
                     source: sidebar.iconName
-                    plain: false
-                    seedText: sidebar.title
-                    iconSize: Kirigami.Units.iconSizes.smallMedium
                 }
                 Kirigami.Heading {
                     Layout.fillWidth: true
                     visible: !sidebar.compact
-                    level: 3
+                    level: 2
+                    font.family: Look.displayFont
                     font.weight: Font.Bold
                     text: sidebar.title
                     textFormat: Text.PlainText

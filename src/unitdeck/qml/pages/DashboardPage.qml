@@ -6,8 +6,8 @@ import org.kde.kirigami as Kirigami
 import Blob.Kit as Kit
 import "../components"
 
-// At a glance: counts that open the library filtered, what failed, what is pinned, and the
-// services that are the user's own (unit files written on this machine, not by a package).
+// At a glance: the cover with counts that open the library filtered, what failed, what is pinned,
+// and the services that are the user's own (unit files written on this machine, not by a package).
 Kirigami.ScrollablePage {
     id: page
 
@@ -33,10 +33,21 @@ Kirigami.ScrollablePage {
 
     leftPadding: Kit.Look.side
     rightPadding: Kit.Look.side - Kirigami.Units.largeSpacing
+    topPadding: Kit.Look.gap
+    bottomPadding: Kirigami.Units.gridUnit
 
-    header: Kit.PageHeader {
-        subtitle: page.services.ready
-            ? i18np("%1 service on this machine", "%1 services on this machine", page.services.totalCount) : ""
+    readonly property var pictures: app.art.pictures
+    readonly property bool plain: app.settings.colours === "plasma"
+    readonly property string news: {
+        if (!services.ready)
+            return i18n("Asking systemd…");
+        if (services.failedCount > 0)
+            return i18np("%1 service failed", "%1 services failed", services.failedCount);
+        return i18n("Nothing failed");
+    }
+
+    header: ColumnLayout {
+        spacing: 0
         BusyLine {
             Layout.fillWidth: true
             Layout.leftMargin: Kit.Look.side
@@ -75,113 +86,101 @@ Kirigami.ScrollablePage {
         window.showPage("library");
     }
 
-    component Section: Kirigami.Heading {
-        Layout.fillWidth: true
-        Layout.topMargin: Kirigami.Units.gridUnit
-        level: 3
-        font.weight: Font.DemiBold
-    }
-
-    component Cards: Kit.CardGrid {
+    component Cards: Hand {
         id: cards
-        required property QtObject model
-        minimumCardWidth: Kirigami.Units.gridUnit * 17
-        Repeater {
-            model: cards.model
-            delegate: ServiceCard {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                tinted: page.window.openKey === key
-                onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
-                onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
-                onActionRequested: verb => page.window.request(key, verb)
-            }
+        cardWidth: spread.cardWidth
+        columns: spread.columns
+        delegate: ServiceCard {
+            width: spread.cardWidth
+            height: Math.round(width * 1.4)
+            pictures: page.pictures
+            gallery: page.app.art
+            plain: page.plain
+            chosen: page.window.openKey === key
+            onActivated: visualFocus ? page.window.openUnitByKeyboard(key) : page.window.openUnit(key)
+            onMenuRequested: menu.popupFor(key, visualFocus ? this : null)
+            onActionRequested: verb => page.window.request(key, verb)
         }
     }
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
-        Kirigami.LoadingPlaceholder {
-            Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: Kirigami.Units.gridUnit * 4
-            visible: !page.services.ready
-            text: i18n("Asking systemd…")
-        }
+        Cover {
+            objectName: "cover"
+            Layout.fillWidth: true
+            title: page.title
+            subtitle: page.news
+            tone: !page.services.ready ? "warn" : page.services.failedCount > 0 ? "bad" : "good"
+            actions: page.actions
+            drawer: page.window.globalDrawer
+            pictures: page.pictures
+            gallery: page.app.art
 
-        Kit.CardGrid {
-            visible: page.services.ready
-            minimumCardWidth: Kirigami.Units.gridUnit * 13
-            StatTile {
+            Count {
                 value: page.services.runningCount
                 label: i18n("Active")
                 detail: i18n("Running, or done starting")
-                iconName: "media-playback-start"
                 tone: "good"
                 onClicked: page.showLibrary("running", "all")
             }
-            StatTile {
-                objectName: "failedTile"
+            Count {
                 value: page.services.failedCount
                 label: i18n("Failed")
-                iconName: "dialog-error-symbolic"
                 tone: page.services.failedCount > 0 ? "bad" : "neutral"
                 onClicked: page.showLibrary("failed", "all")
             }
-            StatTile {
+            Count {
                 value: page.services.customCount
                 label: i18n("Yours")
                 detail: i18n("Unit files written on this machine")
-                iconName: "user-identity"
-                tone: "accent"
+                suit: "yours"
                 onClicked: page.showLibrary("all", "custom")
             }
-            StatTile {
+            Count {
                 value: page.services.totalCount
-                label: i18n("All services")
+                label: i18nc("every service", "All")
                 detail: i18n("%1 system · %2 user", page.services.systemCount, page.services.userCount)
-                iconName: "view-list-icons"
                 onClicked: page.showLibrary("all", "all")
             }
         }
 
-        Section {
-            visible: page.services.attention.count > 0
-            text: i18n("Needs attention")
-        }
-        Cards {
-            visible: page.services.attention.count > 0
-            model: page.services.attention
-        }
+        Flow {
+            id: spread
+            readonly property real gap: Math.round(Kirigami.Units.largeSpacing * 1.5)
+            readonly property int columns: Math.max(2, Math.floor((width + gap) / (Kirigami.Units.gridUnit * 10 + gap)))
+            readonly property real cardWidth: Math.floor((width - gap * (columns - 1)) / columns)
+            Layout.fillWidth: true
+            Layout.topMargin: Kirigami.Units.gridUnit
+            spacing: gap
 
-        Section {
-            visible: page.services.loaded
-            text: i18n("Pinned")
-        }
-        Cards {
-            objectName: "pinnedCards"
-            visible: page.services.pinned.count > 0
-            model: page.services.pinned
+            Cards {
+                title: i18n("Needs attention")
+                model: page.services.attention
+                bottomPadding: Kirigami.Units.gridUnit
+            }
+            Cards {
+                objectName: "pinnedCards"
+                title: i18n("Pinned")
+                model: page.services.pinned
+                bottomPadding: Kirigami.Units.gridUnit
+            }
+            Cards {
+                title: i18n("Your services")
+                model: page.services.custom
+                bottomPadding: Kirigami.Units.gridUnit
+            }
         }
         Kit.Placeholder {
             Layout.fillWidth: true
             visible: page.services.loaded && page.services.pinned.count === 0
-            icon.name: "pin"
+            picture: page.pictures.back
             text: i18n("Nothing pinned yet")
             explanation: i18n("Pin the services you look after to keep them here: right-click one, or use Pin on its page.")
             helpfulAction: Kirigami.Action {
                 text: i18n("Open Library"); icon.name: "view-list-icons"
                 onTriggered: page.showLibrary("all", "all")
             }
-        }
-
-        Section {
-            visible: page.services.custom.count > 0
-            text: i18n("Your services")
-        }
-        Cards {
-            visible: page.services.custom.count > 0
-            model: page.services.custom
         }
     }
 

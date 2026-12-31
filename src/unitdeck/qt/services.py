@@ -82,6 +82,10 @@ ORIGIN_TEXTS = {
 }
 
 
+SUITS = {Origin.CUSTOM: "yours", Origin.VENDOR: "package", Origin.GENERATED: "generated",
+         Origin.TRANSIENT: "transient", Origin.MISSING: "missing"}
+
+
 def status_text(status: str) -> str:
     return STATUS_TEXTS.get(status, lambda: status)()
 
@@ -118,7 +122,7 @@ def row_of(unit: Unit, *, pinned: bool, busy: bool) -> ServiceRow:
         status=status, statusText=status_text(status), tone=TONES.get(status, "neutral"),
         fileState=unit.file_state, fileStateText=file_state_text(unit.file_state),
         origin=unit.origin.value, originText=origin_text(unit.origin),
-        iconName="user-identity" if unit.scope is Scope.USER else "computer-symbolic",
+        suit=SUITS[unit.origin],
         since=since_text(unit.since) if unit.status != "inactive" else "",
         pinned=pinned, busy=busy,
         canStart=unit.can(Verb.START), canStop=unit.can(Verb.STOP),

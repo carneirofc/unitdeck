@@ -46,7 +46,7 @@ class ServiceRow:
     fileStateText: str
     origin: str  # custom | vendor | generated | transient | missing
     originText: str
-    iconName: str
+    suit: str
     since: str  # "since 21:03", or ""
     pinned: bool = False
     busy: bool = False  # an action on it is running
