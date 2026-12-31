@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from servicesmanager.core.systemd import Completed, Systemd
-from servicesmanager.qt.controller import AppController
-from servicesmanager.qt.worker import Worker
 from tests.fakes import FakeSystemd
+from unitdeck.core.systemd import Completed, Systemd
+from unitdeck.qt.controller import AppController
+from unitdeck.qt.worker import Worker
 
 
 class Flaky(FakeSystemd):

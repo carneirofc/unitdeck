@@ -3,7 +3,7 @@
 Every call goes through a freedesktop/KDE service, so the user's choices apply: their file
 manager (FileManager1: Dolphin, Nautilus, ...), their default apps (QDesktopServices →
 xdg-open/portal/KIO), their notification settings (KNotifications → System Settings →
-Notifications → Services Manager).
+Notifications → UnitDeck).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from PySide6.QtCore import ClassInfo, QObject, QUrl, Slot
 from PySide6.QtDBus import QDBusConnection, QDBusInterface, QDBusMessage
 from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon, QWindow
 
-from servicesmanager import APP_ID, APP_NAME
+from unitdeck import APP_ID, APP_NAME
 
 log = logging.getLogger(__name__)
 

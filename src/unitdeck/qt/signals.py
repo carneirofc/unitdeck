@@ -18,7 +18,7 @@ from PySide6.QtDBus import (
     QDBusServiceWatcher,
 )
 
-from servicesmanager.core.systemd import UNIT_TYPE, Scope
+from unitdeck.core.systemd import UNIT_TYPE, Scope
 
 log = logging.getLogger(__name__)
 

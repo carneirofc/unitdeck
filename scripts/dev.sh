@@ -4,9 +4,9 @@
 # Builds the environment first (scripts/setup.sh) when it is missing or older than uv.lock. With no command,
 # the desktop UI.
 #
-#   scripts/dev.sh                    servicesmanager
-#   scripts/dev.sh -v --db /tmp/t.db  servicesmanager with these options
-#   scripts/dev.sh pytest -q          any command: servicesmanager, pytest, ruff, mypy,
+#   scripts/dev.sh                    unitdeck
+#   scripts/dev.sh -v --db /tmp/t.db  unitdeck with these options
+#   scripts/dev.sh pytest -q          any command: unitdeck, pytest, ruff, mypy,
 #   scripts/dev.sh pre-commit run -a  pre-commit, uv run ... (never syncs)
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 help_option "$@"
@@ -18,6 +18,6 @@ export UV_PROJECT_ENVIRONMENT=$VENV
 export UV_NO_SYNC=1  # `uv run` (and the pre-commit hooks) would add PyPI's PySide6 back
 cd "$ROOT"
 if (( $# == 0 )) || [[ $1 == -* ]]; then
-  set -- servicesmanager "$@"
+  set -- unitdeck "$@"
 fi
 exec "$@"

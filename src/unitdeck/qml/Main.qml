@@ -19,7 +19,7 @@ Kirigami.ApplicationWindow {
         "settings": "pages/SettingsPage.qml"
     })
 
-    title: i18n("Services Manager")
+    title: "UnitDeck"
     width: app.windowWidth > 0 ? app.windowWidth : Kirigami.Units.gridUnit * 64
     height: app.windowHeight > 0 ? app.windowHeight : Kirigami.Units.gridUnit * 40
     minimumWidth: Kirigami.Units.gridUnit * 22
@@ -146,7 +146,7 @@ Kirigami.ApplicationWindow {
 
     // Wide: a sidebar. Medium: icons only. Narrow: a menu over the content.
     globalDrawer: Kit.Sidebar {
-        title: i18n("Services Manager")
+        title: "UnitDeck"
         iconName: root.app.iconSource
         modal: root.width < Kirigami.Units.gridUnit * 32
         rail: root.width < Kirigami.Units.gridUnit * 45
@@ -159,7 +159,7 @@ Kirigami.ApplicationWindow {
         footerActions: [
             PageAction { name: "settings"; text: i18n("Settings"); icon.name: "configure"
                          shortcut: StandardKey.Preferences },
-            Kirigami.Action { text: i18n("About Services Manager"); icon.name: "help-about"
+            Kirigami.Action { text: i18n("About UnitDeck"); icon.name: "help-about"
                               onTriggered: root.showAbout() },
             Kirigami.Action { text: i18n("Quit"); icon.name: "application-exit"
                               shortcut: StandardKey.Quit; onTriggered: root.close() }

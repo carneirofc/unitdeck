@@ -19,8 +19,8 @@ from typing import Any, Protocol
 
 from PySide6.QtCore import QDate, QDateTime, QLocale, QObject, QTimer, Signal, Slot
 
-from servicesmanager.core.store import Store
-from servicesmanager.core.systemd import (
+from unitdeck.core.store import Store
+from unitdeck.core.systemd import (
     Origin,
     Scope,
     Snapshot,
@@ -33,11 +33,11 @@ from servicesmanager.core.systemd import (
     split_key,
     unit_key,
 )
-from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.models import RecordsModel, ServiceRow
-from servicesmanager.qt.props import qt_property
-from servicesmanager.qt.settings import SettingsController
-from servicesmanager.qt.worker import CANCELLED, Pending, Worker
+from unitdeck.qt.i18n import tr
+from unitdeck.qt.models import RecordsModel, ServiceRow
+from unitdeck.qt.props import qt_property
+from unitdeck.qt.settings import SettingsController
+from unitdeck.qt.worker import CANCELLED, Pending, Worker
 
 log = logging.getLogger(__name__)
 

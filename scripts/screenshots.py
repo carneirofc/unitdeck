@@ -28,8 +28,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from servicesmanager.core.systemd import Completed  # noqa: E402
 from tests.fakes import HOME, FakeSystemd, FakeUnit  # noqa: E402
+from unitdeck.core.systemd import Completed  # noqa: E402
 
 SCHEMES = Path("/usr/share/color-schemes")
 DISPLAY_VARIABLES = ("WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR")
@@ -302,13 +302,13 @@ def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtWidgets import QApplication
 
-    from servicesmanager.app import QML_MAIN
-    from servicesmanager.core.systemd import Systemd
-    from servicesmanager.qt import i18n, style
-    from servicesmanager.qt.controller import AppController
-    from servicesmanager.qt.worker import Worker
+    from unitdeck.app import QML_MAIN
+    from unitdeck.core.systemd import Systemd
+    from unitdeck.qt import i18n, style
+    from unitdeck.qt.controller import AppController
+    from unitdeck.qt.worker import Worker
 
-    QApplication(["servicesmanager"])
+    QApplication(["unitdeck"])
     style.choose()
     worker = Worker()
     worker.start()

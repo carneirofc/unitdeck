@@ -6,7 +6,7 @@ org.kde.ki18n`` from Python yields a null singleton), so this context object pro
 same functions:
 
 - the app's own strings: ``i18n("Open %1", name)`` in QML, ``tr("...")`` in Python, both
-  looked up in the ``servicesmanager`` domain (po/*.po, compiled to
+  looked up in the ``unitdeck`` domain (po/*.po, compiled to
   <localedir>/<lang>/LC_MESSAGES/);
 - KDE components' strings: kirigami-addons calls ``i18nd("kirigami-addons6", ...)``, found
   in the system's /usr/share/locale, so FormCard pages and the About page get translated
@@ -28,7 +28,7 @@ from typing import Any
 from PySide6.QtCore import QCoreApplication as App
 from PySide6.QtCore import QLibraryInfo, QLocale, QObject, QTranslator, Slot
 
-DOMAIN = "servicesmanager"
+DOMAIN = "unitdeck"
 MAX_ARGS = 6
 _PLACEHOLDER = re.compile(r"%(\d+)")
 # Compiled catalogs of a source checkout (scripts/i18n.sh compile); packages use /usr/share/locale.

@@ -18,8 +18,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, QStandardPaths, QTimer, Signal, Slot
 
-from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.props import qt_property
+from unitdeck.qt.i18n import tr
+from unitdeck.qt.props import qt_property
 
 GRACE_MS = 3000
 

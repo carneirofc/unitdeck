@@ -20,8 +20,8 @@ import signal
 import sys
 from pathlib import Path
 
-from servicesmanager import APP_ID, APP_NAME, DISPLAY_NAME, __version__
-from servicesmanager.core import paths
+from unitdeck import APP_ID, APP_NAME, DISPLAY_NAME, __version__
+from unitdeck.core import migrate, paths
 
 QML_MAIN = Path(__file__).resolve().parent / "qml" / "Main.qml"
 
@@ -80,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     args, qt_args = parser.parse_known_args(argv)  # leave -platform, -style, ... to Qt
 
     _logging(args.verbose)
+    migrate.bring_old_data()
     signal.signal(signal.SIGINT, signal.SIG_DFL)  # Ctrl+C in a terminal quits
 
     from PySide6.QtCore import QUrl
@@ -87,9 +88,9 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtWidgets import QApplication
 
-    from servicesmanager.qt import desktop, i18n, style
-    from servicesmanager.qt.controller import AppController
-    from servicesmanager.qt.worker import Worker
+    from unitdeck.qt import desktop, i18n, style
+    from unitdeck.qt.controller import AppController
+    from unitdeck.qt.worker import Worker
 
     desktop.expose_notifyrc()
     _route_qt_messages()

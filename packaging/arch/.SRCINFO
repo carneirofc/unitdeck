@@ -1,4 +1,4 @@
-pkgbase = servicesmanager-git
+pkgbase = unitdeck-git
 	pkgdesc = See, identify and control systemd services, system and user level
 	pkgver = 0.1.0.r0.g0000000
 	pkgrel = 1
@@ -31,9 +31,9 @@ pkgbase = servicesmanager-git
 	depends = knotifications
 	optdepends = plasma-integration: Plasma colours, fonts, icons and file dialogs, also outside Plasma
 	optdepends = polkit-kde-agent: the password dialog for system-level start, stop, enable and disable
-	provides = servicesmanager
-	conflicts = servicesmanager
-	source = servicesmanager::git+https://github.com/carneirofc/unitdeck.git
+	provides = unitdeck
+	conflicts = unitdeck
+	source = unitdeck::git+https://github.com/carneirofc/unitdeck.git
 	sha256sums = SKIP
 
-pkgname = servicesmanager-git
+pkgname = unitdeck-git

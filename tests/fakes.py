@@ -6,7 +6,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from servicesmanager.core.systemd import Completed
+from unitdeck.core.systemd import Completed
 
 HOME = "/home/someone"
 

@@ -1,6 +1,6 @@
-<p align="center"><img src="src/servicesmanager/data/icons/io.github.carneirofc.servicesmanager.svg" width="128" alt="UnitDeck logo"></p>
+<p align="center"><img src="src/unitdeck/data/icons/io.github.carneirofc.unitdeck.svg" width="128" alt="UnitDeck logo"></p>
 
-# Services Manager
+# UnitDeck
 
 ![python: 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Qt 6](https://img.shields.io/badge/Qt%206-41CD52?logo=qt&logoColor=white)
@@ -70,16 +70,16 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
 
 ## Where things are
 
-    src/servicesmanager/core/systemd.py   systemctl/journalctl: query, parse, classify, act (no Qt)
-    src/servicesmanager/core/store.py     pinned services (sqlite, ~/.local/share/servicesmanager)
-    src/servicesmanager/qt/services.py    snapshot + polling, dashboard/library rows, actions
-    src/servicesmanager/qt/signals.py     systemd's change signals over D-Bus (listening only)
-    src/servicesmanager/qt/details.py     one unit: facts, live journal, unit file
-    src/servicesmanager/qml/              Main.qml, pages/, components/
-    src/servicesmanager/qml/Blob/         the look: Qt Quick Controls style, shared parts (Kit), shaders
-    docs/screenshots/                     the pictures above; scripts/screenshots.py takes them
-    tests/fakes.py                        the pretend systemd the tests run against
-    benchmarks/run.py                     how long what a user feels takes, on 100-2000 pretend units
+    src/unitdeck/core/systemd.py      systemctl/journalctl: query, parse, classify, act (no Qt)
+    src/unitdeck/core/store.py        pinned services (sqlite, ~/.local/share/unitdeck)
+    src/unitdeck/qt/services.py       snapshot + polling, dashboard/library rows, actions
+    src/unitdeck/qt/signals.py        systemd's change signals over D-Bus (listening only)
+    src/unitdeck/qt/details.py        one unit: facts, live journal, unit file
+    src/unitdeck/qml/                 Main.qml, pages/, components/
+    src/unitdeck/qml/Blob/            the look: Qt Quick Controls style, shared parts (Kit), shaders
+    docs/screenshots/                 the pictures above; scripts/screenshots.py takes them
+    tests/fakes.py                    the pretend systemd the tests run against
+    benchmarks/run.py                 how long what a user feels takes, on 100-2000 pretend units
 
-Settings live in `~/.config/servicesmanagerrc`; window size and library filters in
-`~/.local/state/servicesmanager/`.
+Settings live in `~/.config/unitdeckrc`; window size and library filters in
+`~/.local/state/unitdeck/`.

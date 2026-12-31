@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The README starts with badges.
 
 ### Changed
+- The app is called UnitDeck everywhere: it was Services Manager, and its command and files were
+  named `servicesmanager`. The command is now `unitdeck`, the id `io.github.carneirofc.unitdeck`
+  and the package `unitdeck-git`; no release carried the old name. The first start moves the old
+  settings, window state and pins over, once, and never replaces a file UnitDeck already has.
+  A per-user install under the old name is not updated: remove it first, with
+  `scripts/install.sh --uninstall` from the old checkout.
 - New look, called Blob: a liquid backdrop in the colour scheme's accent that follows the
   pointer, rounded cards that light up under it, softly rounded controls, a sidebar whose
   highlight stretches between entries, and organic icon shapes. Colours, fonts, scale and

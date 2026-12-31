@@ -20,12 +20,12 @@ from PySide6.QtQml import (
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
-from servicesmanager.app import QML_MAIN
-from servicesmanager.core.systemd import Systemd
-from servicesmanager.qt import i18n, style
-from servicesmanager.qt.controller import AppController
-from servicesmanager.qt.worker import Worker
 from tests.fakes import FakeSystemd, FakeUnit
+from unitdeck.app import QML_MAIN
+from unitdeck.core.systemd import Systemd
+from unitdeck.qt import i18n, style
+from unitdeck.qt.controller import AppController
+from unitdeck.qt.worker import Worker
 
 
 @pytest.fixture(scope="session")
@@ -467,7 +467,7 @@ def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     replaced. The context itself stays, as Qt objects still refer to it."""
     import subprocess
 
-    out = tmp_path / "locale" / "pt_BR" / "LC_MESSAGES" / "servicesmanager.mo"
+    out = tmp_path / "locale" / "pt_BR" / "LC_MESSAGES" / "unitdeck.mo"
     out.parent.mkdir(parents=True)
     po = Path(__file__).resolve().parents[1] / "po" / "pt_BR.po"
     subprocess.run(["msgfmt", "-o", str(out), str(po)], check=True)
@@ -479,6 +479,7 @@ def pt_br(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 def test_the_window_speaks_the_users_language(pt_br: None, window: Any) -> None:
-    assert window.property("title") == "Gerenciador de Serviços"
+    assert window.property("title") == "UnitDeck"
+    assert evaluate(window, "globalDrawer.footerActions[1].text") == "Sobre o UnitDeck"
     assert evaluate(window, "pageStack.currentItem.title") == "Painel"
     assert evaluate(window, "globalDrawer.actions[1].text") == "Biblioteca"

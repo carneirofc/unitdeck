@@ -1,10 +1,10 @@
 # Desktop notification events. The file name is the component name (APP_NAME); each
 # [Event/<id>] is an id passed to KNotification(...). The user configures them in
-# System Settings > Notifications > Applications > Services Manager.
+# System Settings > Notifications > Applications > UnitDeck.
 [Global]
-IconName=io.github.carneirofc.servicesmanager
-Comment=Services Manager
-DesktopEntry=io.github.carneirofc.servicesmanager
+IconName=io.github.carneirofc.unitdeck
+Comment=UnitDeck
+DesktopEntry=io.github.carneirofc.unitdeck
 
 [Event/unitFailed]
 Name=Service failed

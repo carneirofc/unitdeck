@@ -1,8 +1,8 @@
 """User settings: validated in Python, stored with QSettings, edited by FormCard pages.
 
-The file is ~/.config/servicesmanagerrc: the name and format a C++/KConfig build would use.
+The file is ~/.config/unitdeckrc: the name and format a C++/KConfig build would use.
 Window size, the last page and the library's filters are *state*, kept apart in
-~/.local/state/servicesmanager/state.ini: wiping state never loses a choice the user made.
+~/.local/state/unitdeck/state.ini: wiping state never loses a choice the user made.
 """
 
 from __future__ import annotations
@@ -12,9 +12,9 @@ from typing import Any
 
 from PySide6.QtCore import QObject, QSettings, Signal, Slot
 
-from servicesmanager.core import paths
-from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.props import qt_property
+from unitdeck.core import paths
+from unitdeck.qt.i18n import tr
+from unitdeck.qt.props import qt_property
 
 
 @dataclass(frozen=True)

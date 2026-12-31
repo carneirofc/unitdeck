@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from servicesmanager.qt.i18n import Catalogs, LocalizedContext, substitute
+from unitdeck.qt.i18n import Catalogs, LocalizedContext, substitute
 
 KDE_CATALOG = Path("/usr/share/locale/pt_BR/LC_MESSAGES/kirigami-addons6.mo")
 
@@ -33,7 +33,7 @@ def test_the_app_catalog_is_used_when_compiled(tmp_path: Path) -> None:
     import subprocess
 
     po = Path(__file__).resolve().parents[1] / "po" / "pt_BR.po"
-    out = tmp_path / "pt_BR" / "LC_MESSAGES" / "servicesmanager.mo"
+    out = tmp_path / "pt_BR" / "LC_MESSAGES" / "unitdeck.mo"
     out.parent.mkdir(parents=True)
     subprocess.run(["msgfmt", "--check", "-o", str(out), str(po)], check=True)
     ctx = LocalizedContext(Catalogs(["pt_BR"], tmp_path))

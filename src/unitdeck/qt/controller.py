@@ -14,17 +14,17 @@ from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtDBus import QDBusConnection
 from PySide6.QtGui import QWindow
 
-from servicesmanager import APP_ID, APP_NAME, DISPLAY_NAME, __version__
-from servicesmanager.core import paths
-from servicesmanager.core.store import Store
-from servicesmanager.core.systemd import Scope, Systemd
-from servicesmanager.qt import desktop, signals
-from servicesmanager.qt.details import DetailsController
-from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.props import qt_property
-from servicesmanager.qt.services import ServicesController
-from servicesmanager.qt.settings import SettingsController, state_store
-from servicesmanager.qt.worker import Worker
+from unitdeck import APP_ID, APP_NAME, DISPLAY_NAME, __version__
+from unitdeck.core import paths
+from unitdeck.core.store import Store
+from unitdeck.core.systemd import Scope, Systemd
+from unitdeck.qt import desktop, signals
+from unitdeck.qt.details import DetailsController
+from unitdeck.qt.i18n import tr
+from unitdeck.qt.props import qt_property
+from unitdeck.qt.services import ServicesController
+from unitdeck.qt.settings import SettingsController, state_store
+from unitdeck.qt.worker import Worker
 
 
 class AppController(QObject):

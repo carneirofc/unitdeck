@@ -12,10 +12,10 @@ from typing import Any
 import pytest
 from PySide6.QtDBus import QDBusConnection
 
-from servicesmanager.core.systemd import Scope, Systemd
-from servicesmanager.qt.controller import AppController
-from servicesmanager.qt.worker import Worker
 from tests.fakes import FakeSystemd
+from unitdeck.core.systemd import Scope, Systemd
+from unitdeck.qt.controller import AppController
+from unitdeck.qt.worker import Worker
 
 UNITS = "/org/freedesktop/systemd1/unit/"
 

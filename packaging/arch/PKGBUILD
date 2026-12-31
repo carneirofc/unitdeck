@@ -7,9 +7,9 @@
 #   scripts/package.sh -si                     build this checkout and install it
 #   scripts/package.sh --srcinfo               regenerate .SRCINFO after editing this file
 
-pkgname=servicesmanager-git
-_name=servicesmanager
-_id=io.github.carneirofc.servicesmanager
+pkgname=unitdeck-git
+_name=unitdeck
+_id=io.github.carneirofc.unitdeck
 pkgver=0.1.0.r0.g0000000
 pkgrel=1
 pkgdesc='See, identify and control systemd services, system and user level'

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from PySide6.QtTest import QAbstractItemModelTester
 
-from servicesmanager.qt.models import MAX_RANGES, RecordsModel, in_order
+from unitdeck.qt.models import MAX_RANGES, RecordsModel, in_order
 
 
 @dataclass(frozen=True)

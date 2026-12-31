@@ -1,0 +1,794 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the unitdeck package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: unitdeck\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 09:32-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/unitdeck/qml/Main.qml:100
+msgid "Stop %1?"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:101
+msgid "Programs that rely on this system service may stop working until it runs again."
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:102
+msgid "Stop Service"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:105
+msgid "Restart %1?"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:106
+msgid "It stops for a moment: programs using it may lose their connection."
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:107
+msgid "Restart Service"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:110
+msgid "Mask %1?"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:111
+msgid "A masked service cannot be started, not even by other services, until it is unmasked."
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:112
+msgid "Mask Service"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:124
+msgid "Back"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:124
+msgid "Close"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:124
+msgid "Menu"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:124
+msgid "Remove"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:154 src/unitdeck/qml/pages/DashboardPage.qml:18
+msgid "Dashboard"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:156 src/unitdeck/qml/pages/LibraryPage.qml:35
+#: src/unitdeck/qml/pages/SettingsPage.qml:38
+msgid "Library"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:160 src/unitdeck/qml/pages/SettingsPage.qml:15
+msgid "Settings"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:162
+msgid "About UnitDeck"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:164
+msgid "Quit"
+msgstr ""
+
+#: src/unitdeck/qml/Main.qml:190
+msgid "Cancel"
+msgstr ""
+
+#: src/unitdeck/qml/components/BusyLine.qml:11
+msgid "Loading"
+msgstr ""
+
+#: src/unitdeck/qml/components/CopyMenu.qml:16
+#: src/unitdeck/qml/pages/UnitPage.qml:276
+msgid "Copy"
+msgstr ""
+
+#: src/unitdeck/qml/components/CopyMenu.qml:21
+msgid "Select All"
+msgstr ""
+
+#: src/unitdeck/qml/components/ServiceCard.qml:54
+#: src/unitdeck/qml/components/ServiceRow.qml:50
+msgid "%1, %2"
+msgstr ""
+
+#: src/unitdeck/qml/components/ServiceCard.qml:108
+#: src/unitdeck/qml/components/ServiceRow.qml:75
+#: src/unitdeck/qml/pages/DashboardPage.qml:159
+msgid "Pinned"
+msgstr ""
+
+#: src/unitdeck/qml/components/StatTile.qml:25 src/unitdeck/qt/services.py:195
+msgid "%1: %2"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitControls.qml:26
+msgid "Working…"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitControls.qml:32
+#: src/unitdeck/qml/components/UnitMenu.qml:29
+#: src/unitdeck/qml/pages/UnitPage.qml:60
+msgid "Start"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitControls.qml:32
+#: src/unitdeck/qml/components/UnitMenu.qml:34
+#: src/unitdeck/qml/pages/UnitPage.qml:60
+msgid "Stop"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitControls.qml:45
+#: src/unitdeck/qml/components/UnitMenu.qml:39
+#: src/unitdeck/qml/pages/UnitPage.qml:67
+#: src/unitdeck/qml/pages/UnitPage.qml:178
+msgid "Restart"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:23
+msgid "Details"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:44
+#: src/unitdeck/qml/pages/UnitPage.qml:91
+msgid "Reload Configuration"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:50
+#: src/unitdeck/qml/pages/UnitPage.qml:73
+msgid "Disable Autostart"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:50
+#: src/unitdeck/qml/pages/UnitPage.qml:73
+msgid "Enable Autostart"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:56
+msgid "Pin to Dashboard"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:56
+msgid "Unpin from Dashboard"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:62
+#: src/unitdeck/qml/pages/UnitPage.qml:121
+#: src/unitdeck/qml/pages/UnitPage.qml:182
+msgid "Clear Failure"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:67
+#: src/unitdeck/qml/pages/UnitPage.qml:127
+msgid "Mask…"
+msgstr ""
+
+#: src/unitdeck/qml/components/UnitMenu.qml:67
+#: src/unitdeck/qml/pages/UnitPage.qml:127
+msgid "Unmask"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:22
+#: src/unitdeck/qml/pages/LibraryPage.qml:72
+#: src/unitdeck/qml/pages/LibraryPage.qml:267
+msgid "Refresh"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:28
+#: src/unitdeck/qml/pages/LibraryPage.qml:85
+#: src/unitdeck/qml/pages/UnitPage.qml:115
+msgid "Reload Unit Files"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:39
+msgid "%1 service on this machine"
+msgid_plural "%1 services on this machine"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:54
+#: src/unitdeck/qml/pages/LibraryPage.qml:162
+msgid "Retry"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:109
+#: src/unitdeck/qml/pages/LibraryPage.qml:254
+msgid "Asking systemd…"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:117
+#: src/unitdeck/qml/pages/LibraryPage.qml:21
+msgid "Active"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:118
+msgid "Running, or done starting"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:126
+#: src/unitdeck/qml/pages/LibraryPage.qml:22 src/unitdeck/qt/services.py:65
+msgid "Failed"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:133
+#: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:79
+msgid "Yours"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:134
+msgid "Unit files written on this machine"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:141
+msgid "All services"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:142
+msgid "%1 system · %2 user"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:150
+msgid "Needs attention"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:170
+msgid "Nothing pinned yet"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:171
+msgid "Pin the services you look after to keep them here: right-click one, or use Pin on its page."
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:173
+msgid "Open Library"
+msgstr ""
+
+#: src/unitdeck/qml/pages/DashboardPage.qml:180
+msgid "Your services"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:20
+msgid "Any state"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:23 src/unitdeck/qt/services.py:67
+msgid "Inactive"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:24
+msgid "Autostart enabled"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:25
+msgid "Autostart disabled"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:28
+msgid "Any origin"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:30
+msgid "From packages"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:31 src/unitdeck/qt/services.py:73
+#: src/unitdeck/qt/services.py:80
+msgid "Generated"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:32 src/unitdeck/qt/services.py:73
+#: src/unitdeck/qt/services.py:80
+msgid "Transient"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:63
+msgid "Show as Cards"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:63
+msgid "Show as List"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:79
+#: src/unitdeck/qml/pages/LibraryPage.qml:267
+msgid "Clear Filters"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:92
+msgid "%1 service"
+msgid_plural "%1 services"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:111
+msgid "Search services…"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:122
+msgid "All Levels"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:123 src/unitdeck/qt/services.py:98
+msgid "System"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:124 src/unitdeck/qt/services.py:98
+msgid "User"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:262
+msgid "No service matches"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:262
+msgid "No services found"
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:264
+msgid "Try another search, or clear the filters."
+msgstr ""
+
+#: src/unitdeck/qml/pages/LibraryPage.qml:265
+msgid "systemd did not list any service. Is it running?"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:19
+msgid "Watching"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:22
+msgid "Check for changes every (seconds)"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:31
+msgid "Log lines to show"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:41
+msgid "Show transient and missing services"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:42
+msgid "Services the desktop creates for running apps, and services other units refer to that have no unit file."
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:48
+msgid "Unit files"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:51
+msgid "Reload unit files"
+msgstr ""
+
+#: src/unitdeck/qml/pages/SettingsPage.qml:52
+msgid "After editing a unit file: systemctl daemon-reload, system and user level."
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:20
+msgid "Service"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:82
+msgid "Pin"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:82
+msgid "Unpin"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:97
+msgid "Open Unit File"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:103
+msgid "Show in File Manager"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:109
+msgid "Copy Name"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:175
+msgid "This service failed. Its log usually says why."
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:191
+msgid "Overview"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:192
+msgid "Log"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:193
+msgid "Unit File"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:204
+msgid "No service selected"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:266
+msgid "Following the log"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:266
+msgid "Not following"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:271
+msgid "Follow"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:271
+msgid "Pause"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:342
+msgid "Nothing logged"
+msgstr ""
+
+#: src/unitdeck/qml/pages/UnitPage.qml:343
+msgid "This service has not written to the journal recently."
+msgstr ""
+
+#: src/unitdeck/qt/commands.py:50
+msgid "%1 is not installed"
+msgstr ""
+
+#: src/unitdeck/qt/commands.py:79
+msgid "%1 stopped"
+msgstr ""
+
+#: src/unitdeck/qt/commands.py:81
+msgid "%1 finished"
+msgstr ""
+
+#: src/unitdeck/qt/commands.py:83
+msgid "%1 failed with exit code %2"
+msgstr ""
+
+#: src/unitdeck/qt/commands.py:87
+msgid "Could not start %1: %2"
+msgstr ""
+
+#: src/unitdeck/qt/controller.py:118
+msgid "See, identify and control your systemd services"
+msgstr ""
+
+#: src/unitdeck/qt/controller.py:123
+msgid "Author"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:49
+msgid "%1 ms"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:51
+msgid "%1 s"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:54
+msgid "%1 min %2 s"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:56
+msgid "%1 h %2 min"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:69
+msgid "%1 (package %2)"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:72
+msgid "%1 (preset: %2)"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:74
+msgid "Status"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:75
+msgid "Description"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:76
+msgid "Level"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:77
+msgid "Starts on its own"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:78
+msgid "Comes from"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:79
+msgid "Unit file"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:80
+msgid "Drop-ins"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:81
+msgid "Command"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:82
+msgid "Type"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:83
+msgid "Restart policy"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:84
+msgid "Runs as"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:85
+msgid "Working folder"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:86
+msgid "Main process"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:87
+msgid "Tasks"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:88
+msgid "Memory"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:89
+msgid "CPU time"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:90
+msgid "Restarts"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:91
+msgid "Last result"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:92
+msgid "Says"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:93
+msgid "Started by"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:94
+msgid "Wanted by"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:95
+msgid "Documentation"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:233
+msgid "Cannot show the unit file: %1"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:310
+msgid "No application opens %1"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:321
+msgid "Copied %1"
+msgstr ""
+
+#: src/unitdeck/qt/details.py:327
+msgid "Copied the log"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:64
+msgid "Done"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:64
+msgid "Running"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:65
+msgid "Starting"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:66
+msgid "Reloading"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:66
+msgid "Stopping"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:67
+msgid "Restarting"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:70
+msgid "Enabled"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:70
+msgid "Enabled (runtime)"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:71
+msgid "Disabled"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:71
+msgid "Static"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:72
+msgid "Masked"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:72
+msgid "Masked (runtime)"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:74
+msgid "Alias"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:74
+msgid "Indirect"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:75
+msgid "Linked"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:75
+msgid "Linked (runtime)"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:76
+msgid "Invalid"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:76
+msgid "No unit file"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:79
+msgid "Package"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:81
+msgid "Missing"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:109
+msgid "since %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:173
+msgid "Started %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:173
+msgid "Stopped %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:174
+msgid "Reloaded %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:174
+msgid "Restarted %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:175
+msgid "Enabled %1: it starts on its own from now on"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:176
+msgid "Disabled %1: it no longer starts on its own"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:177
+msgid "Masked %1: it cannot be started until unmasked"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:178
+msgid "Unmasked %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:179
+msgid "Cleared the failure of %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:185
+msgid "Could not start %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:186
+msgid "Could not stop %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:187
+msgid "Could not restart %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:188
+msgid "Could not reload %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:189
+msgid "Could not enable %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:190
+msgid "Could not disable %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:191
+msgid "Could not mask %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:192
+msgid "Could not unmask %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:193
+msgid "Could not clear the failure of %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:434
+msgid "%1 failed (%2)"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:436
+msgid "Service failed"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:579
+msgid "Reloaded the unit files"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:652
+msgid "System services: %1"
+msgstr ""
+
+#: src/unitdeck/qt/services.py:653
+msgid "User services: %1"
+msgstr ""
+
+#: src/unitdeck/qt/settings.py:28
+msgid "The refresh interval must be within 1–300 seconds."
+msgstr ""
+
+#: src/unitdeck/qt/settings.py:30
+msgid "The log length must be within 50–5000 lines."
+msgstr ""

@@ -25,7 +25,7 @@ from PySide6.QtCore import (
     Slot,
 )
 
-from servicesmanager.qt.props import qt_property
+from unitdeck.qt.props import qt_property
 
 ROOT = QModelIndex()
 FIRST_ROLE = Qt.ItemDataRole.UserRole + 1

@@ -14,7 +14,7 @@ from typing import Any
 
 from PySide6.QtCore import QDateTime, QLocale, QObject, QTimer, Signal, Slot
 
-from servicesmanager.core.systemd import (
+from unitdeck.core.systemd import (
     Details,
     Origin,
     Systemd,
@@ -22,12 +22,12 @@ from servicesmanager.core.systemd import (
     parse_journal_line,
     split_key,
 )
-from servicesmanager.qt import desktop
-from servicesmanager.qt.commands import CommandRunner
-from servicesmanager.qt.i18n import tr
-from servicesmanager.qt.models import FactRow, LineRow, RecordsModel
-from servicesmanager.qt.props import qt_property
-from servicesmanager.qt.services import (
+from unitdeck.qt import desktop
+from unitdeck.qt.commands import CommandRunner
+from unitdeck.qt.i18n import tr
+from unitdeck.qt.models import FactRow, LineRow, RecordsModel
+from unitdeck.qt.props import qt_property
+from unitdeck.qt.services import (
     Host,
     ServicesController,
     file_state_text,
@@ -37,8 +37,8 @@ from servicesmanager.qt.services import (
     since_text,
     status_text,
 )
-from servicesmanager.qt.settings import SettingsController
-from servicesmanager.qt.worker import CANCELLED, Pending, Worker
+from unitdeck.qt.settings import SettingsController
+from unitdeck.qt.worker import CANCELLED, Pending, Worker
 
 FLUSH_MS = 60  # journal lines arrive in bursts: append them in batches
 
