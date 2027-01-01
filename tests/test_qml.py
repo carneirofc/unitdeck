@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +43,7 @@ from PySide6.QtTest import QTest
 from tests.fakes import FakeSystemd, FakeUnit
 from unitdeck.app import QML_MAIN
 from unitdeck.core import decks
-from unitdeck.core.systemd import Scope, Systemd, Unit
+from unitdeck.core.systemd import Completed, Scope, Systemd, Unit
 from unitdeck.qt import effects, i18n, style
 from unitdeck.qt.controller import AppController
 from unitdeck.qt.services import row_of
@@ -149,6 +149,21 @@ def test_the_dashboard_counts_and_lists_the_users_own_services(window: Any) -> N
     assert [r.name for r in services.attention_rows.rows()] == ["backup.service"]
     assert [r.name for r in services.custom_rows.rows()] == [
         "backup.service", "syncthing.service", "webapp.service"]
+
+
+@pytest.fixture
+def a_silent_systemd(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def refuse(self: FakeSystemd, argv: Sequence[str], timeout: float) -> Completed:
+        return Completed(1, "", "Failed to connect to bus")
+    monkeypatch.setattr(FakeSystemd, "__call__", refuse)
+
+
+def test_a_systemd_that_does_not_answer_is_no_good_news(a_silent_systemd: None,
+                                                        window: Any, qtbot: Any) -> None:
+    page = "pageStack.currentItem."
+    qtbot.waitUntil(lambda: window.controller.services_ctl.errorText != "")
+    assert evaluate(window, page + "news") == "systemd does not answer"
+    assert by_name(window, "cover").property("tone") == "warn"
 
 
 def test_the_library_filters_by_level_state_origin_and_search(window: Any, qtbot: Any) -> None:

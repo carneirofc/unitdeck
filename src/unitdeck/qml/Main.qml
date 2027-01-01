@@ -125,7 +125,6 @@ Kirigami.ApplicationWindow {
             confirm.title = i18n("Stop %1?", row.name);
             confirm.subtitle = i18n("Programs that rely on this system service may stop working until it runs again.");
             confirm.actionText = i18n("Stop Service");
-            confirm.actionIcon = "media-playback-stop";
         } else if (verb === "restart") {
             confirm.title = i18n("Restart %1?", row.name);
             confirm.subtitle = i18n("It stops for a moment: programs using it may lose their connection.");
@@ -226,7 +225,8 @@ Kirigami.ApplicationWindow {
         customFooterActions: [
             Kirigami.Action {
                 text: confirm.actionText
-                icon.name: confirm.actionIcon
+                icon.name: confirm.verb === "stop" ? "" : confirm.actionIcon
+                icon.source: confirm.verb === "stop" ? Qt.resolvedUrl("../data/signs/stop.svg") : ""
                 onTriggered: { root.app.services.act(confirm.key, confirm.verb); confirm.close(); }
             },
             Kirigami.Action {

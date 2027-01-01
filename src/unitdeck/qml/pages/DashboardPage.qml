@@ -44,9 +44,12 @@ Kirigami.ScrollablePage {
 
     readonly property var pictures: app.art.pictures
     property alias cover: cover
+    readonly property bool silent: services.errorText !== "" && services.totalCount === 0
     readonly property string news: {
         if (!services.ready)
             return i18n("Asking systemd…");
+        if (silent)
+            return i18n("systemd does not answer");
         if (services.failedCount > 0)
             return i18np("%1 service failed", "%1 services failed", services.failedCount);
         return i18n("Nothing failed");
@@ -65,6 +68,7 @@ Kirigami.ScrollablePage {
             Layout.leftMargin: Kit.Look.side
             Layout.rightMargin: Kit.Look.side
             type: Kirigami.MessageType.Warning
+            Layout.topMargin: Kit.Look.gap
             visible: text !== ""
             text: page.services.errorText
             actions: Kirigami.Action {
@@ -177,7 +181,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             title: page.title
             subtitle: page.news
-            tone: !page.services.ready ? "warn" : page.services.failedCount > 0 ? "bad" : "good"
+            tone: !page.services.ready || page.silent ? "warn" : page.services.failedCount > 0 ? "bad" : "good"
             actions: page.actions
             drawer: page.window.globalDrawer
             scene: page.app.art.hero
@@ -286,7 +290,8 @@ Kirigami.ScrollablePage {
         }
         Kit.Placeholder {
             Layout.fillWidth: true
-            visible: page.services.loaded && page.services.pinned.count === 0
+            Layout.topMargin: Kirigami.Units.gridUnit
+            visible: page.services.loaded && page.services.pinned.count === 0 && page.services.totalCount > 0
             picture: page.pictures.back[0]
             text: i18n("Nothing pinned yet")
             explanation: i18n("Pin the services you look after to keep them here: right-click one, or use Pin on its page.")

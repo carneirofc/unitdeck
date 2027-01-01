@@ -39,12 +39,16 @@ FormCard.FormCardPage {
         }
     }
 
+    component Header: FormCard.FormHeader {
+        maximumWidth: Kirigami.Units.gridUnit * 40
+        leftPadding: Kirigami.Units.smallSpacing + (cardWidthRestricted ? 0 : Kirigami.Units.gridUnit)
+    }
     component Picture: PictureChoice {
         gallery: page.art
         onPicking: if (slot !== "cover") page.pick(slot)
     }
 
-    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Appearance") }
+    Header { title: i18n("Appearance") }
     Kit.FormCard {
         ColumnLayout {
             Layout.fillWidth: true
@@ -119,7 +123,7 @@ FormCard.FormCardPage {
         }
     }
 
-    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Pictures") }
+    Header { title: i18n("Pictures") }
     Kit.Notice {
         Layout.fillWidth: true
         Layout.leftMargin: Math.max(Kirigami.Units.gridUnit, (page.width - Kirigami.Units.gridUnit * 40) / 2)
@@ -167,7 +171,7 @@ FormCard.FormCardPage {
         text: i18n("PNG, JPEG or WebP, up to 32 MB. UnitDeck keeps its own copy, so you can move or delete the original.")
     }
 
-    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Watching") }
+    Header { title: i18n("Watching") }
     Kit.FormCard {
         FormCard.FormSpinBoxDelegate {
             label: i18n("Check for changes every (seconds)")
@@ -186,7 +190,7 @@ FormCard.FormCardPage {
         }
     }
 
-    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Library") }
+    Header { title: i18n("Library") }
     Kit.FormCard {
         FormCard.FormSwitchDelegate {
             text: i18n("Show transient and missing services")
@@ -196,7 +200,7 @@ FormCard.FormCardPage {
         }
     }
 
-    FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Unit files") }
+    Header { title: i18n("Unit files") }
     Kit.FormCard {
         FormCard.FormButtonDelegate {
             text: i18n("Reload unit files")

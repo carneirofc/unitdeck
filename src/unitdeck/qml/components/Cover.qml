@@ -53,7 +53,7 @@ Rectangle {
     Kirigami.Theme.neutralTextColor: inks.warn ?? parent.Kirigami.Theme.neutralTextColor
     Kirigami.Theme.negativeTextColor: inks.bad ?? parent.Kirigami.Theme.negativeTextColor
 
-    implicitHeight: Math.round(low + perch)
+    implicitHeight: Math.round(pose === "above" ? perch + words.implicitHeight + pad * 1.4 : low)
     radius: Kit.Look.cardRadius
     color: bare ? "transparent" : Kirigami.Theme.backgroundColor
 
@@ -117,7 +117,8 @@ Rectangle {
         opacity: cover.legible
         objectName: "coverWords"
         x: cover.bare ? 0 : cover.pad
-        y: cover.perch + Math.round((cover.height - cover.perch - height) / 2)
+        y: cover.pose === "above" ? cover.height - height - cover.pad
+            : Math.round((cover.height - height) / 2)
         width: Math.min(implicitWidth, cover.width - cover.pad * 2)
         rowSpacing: Kirigami.Units.smallSpacing
         columnSpacing: cover.pad
