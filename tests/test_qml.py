@@ -759,7 +759,7 @@ def test_a_deck_that_is_gone_gives_way_to_the_first_one(
     assert find(window, "deck-sourcebook").property("chosen")
 
 
-@pytest.mark.parametrize("deck", ["sourcebook", "watercolour"])
+@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque"])
 @pytest.mark.parametrize("size", [(1100, 760), (1280, 860), (1600, 900), (1920, 1080)])
 def test_the_whole_figure_shows_at_common_sizes(window: Any, qtbot: Any, deck: str,
                                                 size: tuple[int, int]) -> None:
