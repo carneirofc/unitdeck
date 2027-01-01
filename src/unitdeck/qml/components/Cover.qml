@@ -23,7 +23,7 @@ Rectangle {
     property bool calm: false
     property bool compact: false
     readonly property bool beside: compact
-        && heading.implicitWidth + row.implicitWidth + tools.width + pad * 4 < width
+        && heading.implicitWidth + row.spread + tools.width + pad * 4 < width
     readonly property real veil: calm && reach < 0.5 ? 0.76 : 0.88
     readonly property real reach: Math.min(1, (words.x + words.width) / Math.max(1, width))
 
@@ -201,15 +201,19 @@ Rectangle {
                 elide: Text.ElideRight
             }
         }
-        RowLayout {
+        GridLayout {
             id: row
             objectName: "coverCounts"
+            readonly property real spread: Array.from(visibleChildren).reduce(
+                (sum, item) => sum + item.implicitWidth + columnSpacing, 0)
+            columns: spread - Kirigami.Units.largeSpacing * 2 > cover.width - cover.pad * 2 ? 2 : -1
             Layout.row: cover.beside ? 0 : 2
             Layout.column: cover.beside ? 1 : 0
             Layout.rowSpan: cover.beside ? 2 : 1
             Layout.topMargin: cover.beside ? 0 : Kirigami.Units.gridUnit * (cover.compact ? 0.25 : 1)
             Layout.leftMargin: -Kirigami.Units.largeSpacing
-            spacing: cover.width < Kirigami.Units.gridUnit * 20 ? 0 : Kirigami.Units.largeSpacing
+            rowSpacing: 0
+            columnSpacing: cover.width < Kirigami.Units.gridUnit * 20 ? 0 : Kirigami.Units.largeSpacing
         }
     }
     Rectangle {
