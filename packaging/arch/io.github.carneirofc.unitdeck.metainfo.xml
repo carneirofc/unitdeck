@@ -36,6 +36,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.1.0" date="2026-10-14"/>
+    <release version="0.1.0" date="2027-01-01">
+      <description>
+        <p>The first release:</p>
+        <ul>
+          <li>A dashboard with what failed, what you pinned and your own services</li>
+          <li>A library of every system and user service, with search and filters</li>
+          <li>Start, stop, restart, enable, disable and mask, asking first where it matters</li>
+          <li>Each service's details, live log and unit file</li>
+          <li>Four painted decks to choose from, Plasma's colours, or your own pictures</li>
+        </ul>
+      </description>
+    </release>
   </releases>
 </component>
