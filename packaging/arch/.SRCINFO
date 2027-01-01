@@ -1,6 +1,6 @@
 pkgbase = unitdeck-git
 	pkgdesc = See, identify and control systemd services, system and user level
-	pkgver = 0.1.0.r26.gafaa9d3
+	pkgver = 0.1.0.r36.g37fd0cf
 	pkgrel = 1
 	url = https://github.com/carneirofc/unitdeck
 	arch = any
@@ -32,7 +32,7 @@ pkgbase = unitdeck-git
 	depends = knotifications
 	optdepends = plasma-integration: Plasma colours, fonts, icons and file dialogs, also outside Plasma
 	optdepends = polkit-kde-agent: the password dialog for system-level start, stop, enable and disable
-	provides = unitdeck=0.1.0.r26.gafaa9d3
+	provides = unitdeck=0.1.0.r36.g37fd0cf
 	conflicts = unitdeck
 	source = unitdeck::git+https://github.com/carneirofc/unitdeck.git
 	sha256sums = SKIP
