@@ -512,21 +512,28 @@ def test_a_compact_card_shows_its_buttons_to_the_keyboard_too(window: Any, qtbot
     assert "webapp.service" in texts
 
 
-@pytest.mark.parametrize("width", [1300, 760, 400])
-def test_compact_shows_many_more_services_and_keeps_inside_the_page(
-        window: Any, qtbot: Any, fake: FakeSystemd, width: int) -> None:
+@pytest.mark.parametrize(("units", "gain"), [(72, 2.5), (42, 2.5), (22, 1.8)])
+def test_compact_fits_many_more_services_and_keeps_inside_the_page(
+        window: Any, qtbot: Any, fake: FakeSystemd, units: int, gain: float) -> None:
+    """The window is so many grid units wide, and what fits is counted per height of the list:
+    fonts change the size of a unit, and how much height the filters above leave."""
     fake.units["system"] = many(200)
     window.controller.services_ctl.refresh()
-    window.resize(QSize(width, 860))
+    window.resize(QSize(units * evaluate(window, "Kirigami.Units.gridUnit"), 860))
     window.showPage("library")
     grid = by_name(window, "grid")
     qtbot.waitUntil(lambda: grid.property("count") == 202)
+
+    def per_height() -> float:
+        return grid.property("columns") / grid.property("cellHeight")
+
+    qtbot.waitUntil(lambda: len(shown(grid)) > 1)
     qtbot.wait(300)
-    large = len(shown(grid))
+    large, large_shown = per_height(), len(shown(grid))
     window.setProperty("compact", True)
-    qtbot.waitUntil(lambda: len(tiles(window)) > large)
+    qtbot.waitUntil(lambda: len(shown(grid)) > large_shown)
     qtbot.wait(100)
-    assert len(shown(grid)) >= large * 1.8
+    assert per_height() >= large * gain
     for tile in tiles(window):
         assert tile.x() + tile.width() <= grid.width()
         for part in items(tile):
