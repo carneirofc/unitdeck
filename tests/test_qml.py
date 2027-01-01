@@ -708,6 +708,15 @@ def test_nothing_on_the_cover_ever_covers_the_face(window: Any, qtbot: Any, deck
                 assert face.left() >= cover.width() - cover.property("edge") - 1, (form, width)
             else:
                 assert picture.adjusted(-1, -1, 1, 1).contains(face), (form, width, pose, face)
+            counts = by_name(window, "coverCounts")
+            end = counts.mapToItem(cover, 0, 0).x() + counts.implicitWidth()
+            assert end <= cover.width() - cover.property("edge") * 2, (form, width)
+            heading, tools = by_name(window, "coverHeading"), by_name(window, "coverTools")
+            title = heading.mapRectToItem(cover, QRectF(0, 0, heading.width(), heading.height()))
+            buttons = QRectF(tools.x(), tools.y(), tools.width(), tools.height())
+            assert not title.intersects(buttons), (form, width)
+            if pose == "above":
+                assert face.bottom() <= cover.property("chin") + 1, (form, width, face)
     assert {"beside", "above", "hidden"} <= poses
 
 

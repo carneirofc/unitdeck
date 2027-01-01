@@ -47,7 +47,8 @@ Rectangle {
     readonly property real till: shelf.x - gap - edge
     readonly property bool roomy: (till - from) / faceWidth >= low - edge * 2
     readonly property string pose: !posed ? "plain" : roomy ? "beside" : compact ? "hidden" : "above"
-    readonly property real perch: pose === "above" ? Kirigami.Units.gridUnit * 9 : 0
+    readonly property real perch: pose === "above" ? Kirigami.Units.gridUnit * 10 : 0
+    readonly property real chin: Math.round(perch * 0.8)
     readonly property bool covered: pose !== "beside" && reach > 0.8
     readonly property real clearing: pose === "beside" ? Math.min(reach + 0.22, portrait.x / Math.max(1, width)) : reach + 0.22
     readonly property rect portrait: posed
@@ -70,7 +71,7 @@ Rectangle {
 
         ArtPicture {
             id: art
-            readonly property real space: cover.pose === "above" ? cover.perch : stage.height
+            readonly property real space: cover.pose === "above" ? cover.chin - cover.edge : stage.height
             readonly property real fitting: Math.min(space / cover.faceHeight,
                 (cover.till - (cover.pose === "above" ? 0 : cover.from)) / cover.faceWidth)
             height: Math.ceil(cover.pose === "beside" ? Math.min(stage.full, fitting)
@@ -127,7 +128,7 @@ Rectangle {
         Rectangle {
             y: cover.perch - height
             width: parent.width
-            height: cover.perch * 0.4
+            height: cover.perch - cover.chin
             visible: cover.pose === "above"
             gradient: Gradient {
                 GradientStop { position: 0; color: stage.clear }
@@ -162,6 +163,8 @@ Rectangle {
 
         RowLayout {
             id: heading
+            objectName: "coverHeading"
+            Layout.maximumWidth: cover.compact ? shelf.x - cover.pad : -1
             spacing: Kirigami.Units.smallSpacing
             QQC2.ToolButton {
                 visible: cover.drawer?.modal ?? false
@@ -181,6 +184,8 @@ Rectangle {
                 font.family: Kit.Look.displayFont
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * (cover.compact ? 1.8 : 2.4)
                 font.weight: Font.DemiBold
+                fontSizeMode: Text.HorizontalFit
+                minimumPointSize: Kirigami.Theme.defaultFont.pointSize
                 elide: Text.ElideRight
             }
         }
@@ -198,12 +203,13 @@ Rectangle {
         }
         RowLayout {
             id: row
+            objectName: "coverCounts"
             Layout.row: cover.beside ? 0 : 2
             Layout.column: cover.beside ? 1 : 0
             Layout.rowSpan: cover.beside ? 2 : 1
             Layout.topMargin: cover.beside ? 0 : Kirigami.Units.gridUnit * (cover.compact ? 0.25 : 1)
             Layout.leftMargin: -Kirigami.Units.largeSpacing
-            spacing: Kirigami.Units.largeSpacing
+            spacing: cover.width < Kirigami.Units.gridUnit * 20 ? 0 : Kirigami.Units.largeSpacing
         }
     }
     Rectangle {
