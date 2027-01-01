@@ -3,7 +3,8 @@
   "names": {"pt_BR": "Sombrio"},
   "order": 4,
   "cover": "dark",
-  "face": [0.73, 0.04, 0.9, 0.5],
+  "face": [0.737, 0.05, 0.868, 0.47],
+  "figure": [0.703, 0, 0.895, 0.82],
   "motes": "ash",
   "dark": {"ground": "#0e151b", "surface": "#17202a", "accent": "#ad94e4", "text": "#e3e8ec", "metal": "#8c949c"},
   "light": {"ground": "#d3d9de", "surface": "#edf1f3", "accent": "#4f3b88", "text": "#161d24", "metal": "#59636c"}
