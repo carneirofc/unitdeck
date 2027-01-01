@@ -1,0 +1,9 @@
+{
+  "name": "Baroque",
+  "names": {"pt_BR": "Barroco"},
+  "order": 3,
+  "cover": "dark",
+  "face": [0.66, 0.0, 0.83, 0.56],
+  "dark": {"ground": "#15100b", "surface": "#211a13", "accent": "#cf9f52", "text": "#f1e5cf", "metal": "#a87d3c"},
+  "light": {"ground": "#e2d5bd", "surface": "#f5ecda", "accent": "#6f4d14", "text": "#271d12", "metal": "#85622c"}
+}

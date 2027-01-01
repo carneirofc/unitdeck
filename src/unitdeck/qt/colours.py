@@ -1,10 +1,10 @@
 """The deck's colours, or Plasma's: the user's choice, applied to the whole application.
 
-A deck names four colours for a dark desktop and four for a light one. They become an ordinary
+A deck names five colours for a dark desktop and five for a light one. They become an ordinary
 KDE colour scheme in the cache folder, and KColorScheme reads the file that an application
 property names, which is how KColorSchemeManager works (it has no Python binding). Kirigami,
 FormCard, menus, dialogs, the widget style and the window's title bar all follow from there. The
-cards' frames and the backdrop's weave are drawn in the deck's accent the same way.
+cards' frames and the backdrop's weave are drawn in the deck's metal the same way.
 
 With Plasma's colours nothing is set at all, and the frames are grey. With the deck's Plasma's
 platform theme no longer says when the desktop turns dark or light, so its colours are read, and
@@ -166,7 +166,7 @@ class Colours(QObject):
         tone = "dark" if desktop_is_dark() else "light"
         try:
             scheme = self._scheme(deck, tone) if own else None
-            self._draw(tinted(f"{deck.id}-{tone}", shades.metal(deck.colours(tone).accent))
+            self._draw(tinted(f"{deck.id}-{tone}", shades.metal(deck.colours(tone).metal))
                        if own else tinted("plasma", GREY), own)
         except OSError as error:
             log.warning("the deck's colours cannot be kept, so Plasma's are shown: %s", error)

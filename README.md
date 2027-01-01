@@ -53,8 +53,9 @@ speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
 *Settings → Appearance* has all of it:
 
 - **Deck**: the pictures, and the colours that go with them on a light and on a dark desktop.
-  *Ink and Brass* and *Watercolour* come with UnitDeck. The pictures in both are stand-ins until
-  the final art is painted.
+  Four painted ones come with UnitDeck: *Sourcebook*, a fantasy illustration; *Watercolour*, ink
+  and loose washes on paper; *Baroque*, oil by a single warm light; and *Grimdark*, cold stone and
+  worn steel.
 - **Colours**: the deck's, or those of your Plasma colour scheme. Both work with every deck.
 - **Cover** and **Pictures**: a PNG, JPEG or WebP of your own for the cover and for each suit, up
   to 32 MB. UnitDeck keeps a scaled copy in `~/.local/share/unitdeck/art`, so the original can
@@ -64,17 +65,21 @@ speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
 (2400x800; the left half calm, as the title stands there, and nothing important outside the
 middle 500 pixels of height), `suit-yours.webp`, `suit-package.webp`, `suit-generated.webp`,
 `suit-transient.webp` and `card-back.webp` (750x1050 each, the subject in the middle 60 %, no text
-and no frame), and a `deck.json` with the name and four colours for each kind of desktop. A suit
-may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format is
-described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
-why.
+and no frame), and a `deck.json` with the name, five colours for each kind of desktop and, when the
+cover shows somebody, where the face is: title, counts and buttons then keep off it at every width.
+A suit may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format
+is described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
+why. `scripts/decks.sh` checks finished pictures (names, sizes, weight, no metadata) and copies them
+in.
 
-### The app icon
+### The pictures are AI-generated
 
-The icon was made with Krea 2 (a Lustify finetune) and belongs to the project's author. For your
-information, not as legal advice: [Krea's licence](https://www.krea.ai/krea-2-licensing) limits
-free commercial use of outputs to under 1 million US dollars of yearly revenue. This is about the
-icon only (`art/icon/` and the sizes made from it); the decks' pictures were not made that way.
+The app icon and the pictures of all four decks were generated with an AI model, Krea 2 (a Lustify
+finetune), and belong to the project's author. For your information, not as legal advice:
+[Krea's licence](https://www.krea.ai/krea-2-licensing) limits free commercial use of outputs to
+under 1 million US dollars of yearly revenue. This is about `art/icon/`, the icon's sizes made from
+it, and the WebP files in `src/unitdeck/data/art/`; the frames, the signs and the code are not
+affected.
 
 ## How permissions work
 
@@ -97,6 +102,8 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     scripts/dev.sh python benchmarks/run.py   # timings; --real: startup on this machine
     scripts/dev.sh python scripts/screenshots.py   # retake docs/screenshots from invented services
     scripts/icon.sh                    # the icon's sizes from art/icon (needs ImageMagick)
+    scripts/decks.sh FOLDER            # check finished deck pictures and copy them in
+    scripts/dev.sh python scripts/frames.py   # redraw the cards' frames as brush strokes
     scripts/i18n.sh update             # refresh po/ after changing strings
     scripts/package.sh -si             # build the pacman package from HEAD and install it
     scripts/install.sh                 # or: a per-user install without a package
@@ -105,7 +112,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
 
     src/unitdeck/core/systemd.py      systemctl/journalctl: query, parse, classify, act (no Qt)
     src/unitdeck/core/decks.py        the decks: what a deck.json holds, and its checks
-    src/unitdeck/core/shades.py       every colour of the window from a deck's four
+    src/unitdeck/core/shades.py       every colour of the window from a deck's five
     src/unitdeck/core/store.py        pinned services (sqlite, ~/.local/share/unitdeck)
     src/unitdeck/qt/services.py       snapshot + polling, dashboard/library rows, actions
     src/unitdeck/qt/signals.py        systemd's change signals over D-Bus (listening only)

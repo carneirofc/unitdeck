@@ -24,7 +24,7 @@ Rectangle {
     property bool compact: false
     readonly property bool beside: compact
         && heading.implicitWidth + row.implicitWidth + tools.width + pad * 4 < width
-    readonly property real veil: calm && reach < 0.5 ? 0.66 : 0.88
+    readonly property real veil: calm && reach < 0.5 ? 0.76 : 0.88
     readonly property real reach: Math.min(1, (words.x + words.width) / Math.max(1, width))
 
     Kirigami.Theme.inherit: false
@@ -37,30 +37,109 @@ Rectangle {
     Kirigami.Theme.neutralTextColor: inks.warn ?? parent.Kirigami.Theme.neutralTextColor
     Kirigami.Theme.negativeTextColor: inks.bad ?? parent.Kirigami.Theme.negativeTextColor
 
-    implicitHeight: Math.max(bare || compact ? 0 : Kirigami.Units.gridUnit * 14, words.implicitHeight + pad * 2)
+    property var face: []
+    readonly property bool posed: !bare && face.length === 4
+    readonly property real faceWidth: posed ? (face[2] - face[0]) * 3 : 1
+    readonly property real faceHeight: posed ? face[3] - face[1] : 1
+    readonly property real low: Math.max(bare || compact ? 0 : Kirigami.Units.gridUnit * 14, words.implicitHeight + pad * 2)
+    readonly property real gap: Kirigami.Units.largeSpacing
+    readonly property real from: words.x + words.width + Kirigami.Units.gridUnit * 1.5 - edge
+    readonly property real till: shelf.x - gap - edge
+    readonly property bool roomy: (till - from) / faceWidth >= low - edge * 2
+    readonly property string pose: !posed ? "plain" : roomy ? "beside" : compact ? "hidden" : "above"
+    readonly property real perch: pose === "above" ? Kirigami.Units.gridUnit * 9 : 0
+    readonly property bool covered: pose !== "beside" && reach > 0.8
+    readonly property real clearing: pose === "beside" ? Math.min(reach + 0.22, portrait.x / Math.max(1, width)) : reach + 0.22
+    readonly property rect portrait: posed
+        ? Qt.rect(edge + art.x + face[0] * art.width, edge + art.y + face[1] * art.height,
+                  (face[2] - face[0]) * art.width, faceHeight * art.height)
+        : Qt.rect(0, 0, 0, 0)
+
+    implicitHeight: low + perch
     radius: Kit.Look.cardRadius
     color: bare ? "transparent" : Kirigami.Theme.backgroundColor
 
-    ArtPicture {
+    Item {
+        id: stage
         anchors.fill: parent
         anchors.margins: cover.edge
         visible: !cover.bare
         clip: true
-        slot: "cover"
-        ratio: 3
-        pictures: cover.pictures
-        gallery: cover.gallery
-    }
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: cover.edge
-        visible: !cover.bare
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(cover.color, cover.veil) }
-            GradientStop { position: Math.min(0.98, cover.reach); color: Qt.alpha(cover.color, cover.veil) }
-            GradientStop { position: Math.min(0.99, cover.reach + 0.22); color: Qt.alpha(cover.color, cover.reach > 0.8 ? cover.veil : 0) }
-            GradientStop { position: 1; color: Qt.alpha(cover.color, cover.reach > 0.8 ? cover.veil : 0) }
+        readonly property real full: Math.max(width / 3, height)
+        readonly property color clear: Qt.alpha(cover.color, 0)
+
+        ArtPicture {
+            id: art
+            readonly property real space: cover.pose === "above" ? cover.perch : stage.height
+            readonly property real fitting: Math.min(space / cover.faceHeight,
+                (cover.till - (cover.pose === "above" ? 0 : cover.from)) / cover.faceWidth)
+            height: Math.ceil(cover.pose === "beside" ? Math.min(stage.full, fitting)
+                : cover.pose === "above" ? fitting
+                : cover.pose === "hidden" ? Math.max(stage.full, stage.width / 3 / Math.max(0.1, cover.face[0]))
+                : stage.full)
+            width: height * 3
+            x: cover.pose === "beside" ? Math.min(stage.width - width, cover.till - cover.face[2] * width)
+                : cover.pose === "above" ? (cover.till - (cover.face[0] + cover.face[2]) * width) / 2
+                : cover.pose === "hidden" ? 0
+                : Math.round((stage.width - width) / 2)
+            y: {
+                const middle = cover.posed && cover.pose !== "hidden" ? (cover.face[1] + cover.face[3]) / 2 : 0.5;
+                return Math.min(0, Math.max(space - height, space / 2 - middle * height));
+            }
+            slot: "cover"
+            ratio: 3
+            pictures: cover.pictures
+            gallery: cover.gallery
+        }
+        Rectangle {
+            x: art.x - 1
+            width: Math.round(cover.posed ? cover.face[0] * art.width * 0.8 : 0)
+            height: parent.height
+            visible: art.x > 0
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: cover.color }
+                GradientStop { position: 1; color: stage.clear }
+            }
+        }
+        Rectangle {
+            x: art.x + art.width + 1 - width
+            width: Math.round(cover.posed ? (1 - cover.face[2]) * art.width * 0.8 : 0)
+            height: parent.height
+            visible: art.x + art.width < stage.width
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: stage.clear }
+                GradientStop { position: 1; color: cover.color }
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: cover.pose !== "above"
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(cover.color, cover.veil) }
+                GradientStop { position: Math.min(0.98, cover.reach); color: Qt.alpha(cover.color, cover.veil) }
+                GradientStop { position: Math.min(0.99, cover.clearing); color: Qt.alpha(cover.color, cover.covered ? cover.veil : 0) }
+                GradientStop { position: 1; color: Qt.alpha(cover.color, cover.covered ? cover.veil : 0) }
+            }
+        }
+        Rectangle {
+            y: cover.perch - height
+            width: parent.width
+            height: cover.perch * 0.4
+            visible: cover.pose === "above"
+            gradient: Gradient {
+                GradientStop { position: 0; color: stage.clear }
+                GradientStop { position: 1; color: cover.color }
+            }
+        }
+        Rectangle {
+            y: cover.perch - 1
+            width: parent.width
+            height: parent.height - y
+            visible: cover.pose === "above"
+            color: cover.color
         }
     }
     Rectangle {
@@ -74,8 +153,9 @@ Rectangle {
 
     GridLayout {
         id: words
+        objectName: "coverWords"
         x: cover.pad
-        y: Math.round((cover.height - height) / 2)
+        y: cover.perch + Math.round((cover.height - cover.perch - height) / 2)
         width: Math.min(implicitWidth, cover.width - cover.pad * 2)
         rowSpacing: Kirigami.Units.smallSpacing
         columnSpacing: cover.pad
@@ -127,6 +207,8 @@ Rectangle {
         }
     }
     Rectangle {
+        id: shelf
+        objectName: "coverTools"
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: cover.edge + Kirigami.Units.largeSpacing

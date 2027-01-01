@@ -1,4 +1,4 @@
-"""From the four colours a deck names to every colour the window needs. No Qt here.
+"""From the five colours a deck names to every colour the window needs. No Qt here.
 
 The states keep their green, red and orange in every deck; only their lightness gives way until
 they read on the deck's ground. The result is an ordinary KDE colour scheme as text, and the
@@ -32,6 +32,7 @@ class Colours:
     surface: str
     accent: str
     text: str
+    metal: str
 
 
 def channels(colour: str) -> tuple[int, int, int]:
@@ -101,9 +102,9 @@ def cover_inks(colours: Colours) -> dict[str, str]:
     return {"ground": colours.ground, **inks(colours, colours.ground)}
 
 
-def metal(accent: str) -> tuple[str, str, str]:
+def metal(shade: str) -> tuple[str, str, str]:
     """A frame's light, deep and middle tones."""
-    return mix(accent, "#ffffff", 0.3), mix(accent, "#000000", 0.28), mix(accent, "#ffffff", 0.08)
+    return mix(shade, "#ffffff", 0.3), mix(shade, "#000000", 0.28), mix(shade, "#ffffff", 0.08)
 
 
 def _rgb(colour: str) -> str:

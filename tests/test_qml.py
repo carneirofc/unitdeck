@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QMetaObject, QObject, QSize, Qt, QUrl
+from PySide6.QtCore import QMetaObject, QObject, QRectF, QSize, Qt, QUrl
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import (
     QQmlApplicationEngine,
@@ -637,7 +637,7 @@ def test_the_pictures_and_colours_are_reached_by_keyboard(window: Any, qtbot: An
         while item is not None:
             seen.add(item.objectName())
             item = item.parentItem()
-    assert {"deck-ink", "deck-watercolour", "colours", "showCover", "choose-cover",
+    assert {"deck-sourcebook", "deck-grimdark", "colours", "showCover", "choose-cover",
             "choose-yours", "choose-package", "choose-generated", "choose-transient"} <= seen
 
 
@@ -680,3 +680,50 @@ def test_the_cards_of_the_dashboard_fill_its_width(window: Any, qtbot: Any, widt
         end = max(x for y, x in places if y == top)
         first_rows[top] = max(end, first_rows.get(top, 0))
     assert all(cover.width() - 16 <= end <= cover.width() + 1 for end in first_rows.values())
+
+
+@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque", "grimdark"])
+def test_nothing_on_the_cover_ever_covers_the_face(window: Any, qtbot: Any, deck: str) -> None:
+    """Either the whole face is in the picture, clear of the words and the buttons, or none of
+    it is. At every width, with large and with compact cards."""
+    window.controller.settings_ctl.setDeck(deck)
+    poses = set()
+    for form in ("grid", "list"):
+        window.setProperty("compact", form == "list")
+        for width in range(360, 1700, 67):
+            window.resize(QSize(width, 800))
+            qtbot.wait(20)
+            cover = by_name(window, "cover")
+            face = cover.property("portrait")
+            pose = cover.property("pose")
+            poses.add(pose)
+            assert face.width() > 0
+            picture = QRectF(0, 0, cover.width(), cover.height())
+            for name in ("coverWords", "coverTools"):
+                item = by_name(window, name)
+                place = QRectF(item.x(), item.y(), item.width(), item.height())
+                assert picture.adjusted(-1, -1, 1, 1).contains(place), (name, form, width)
+                assert pose == "hidden" or not place.intersects(face), (name, form, width, pose)
+            if pose == "hidden":
+                assert face.left() >= cover.width() - cover.property("edge") - 1, (form, width)
+            else:
+                assert picture.adjusted(-1, -1, 1, 1).contains(face), (form, width, pose, face)
+    assert {"beside", "above", "hidden"} <= poses
+
+
+@pytest.fixture
+def a_deck_of_old(xdg: Path) -> None:
+    """The settings name a deck that is no longer there."""
+    from unitdeck.qt import settings
+    store = settings.SettingsController()
+    store.setDeck("ink")
+
+
+def test_a_deck_that_is_gone_gives_way_to_the_first_one(
+        a_deck_of_old: None, window: Any, qtbot: Any) -> None:
+    app = window.controller
+    assert app.settings_ctl.current.deck == "ink"
+    assert app.art_ctl.deck == "sourcebook"
+    window.showPage("settings")
+    qtbot.waitUntil(lambda: find(window, "deck-sourcebook") is not None)
+    assert find(window, "deck-sourcebook").property("chosen")

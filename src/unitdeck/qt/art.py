@@ -274,10 +274,14 @@ class ArtController(QObject):
             tone = "light" if self._own["cover"].stem.endswith("-light") else "dark"
         return shades.cover_inks(deck.colours(tone))
 
+    def _cover_face(self) -> list[float]:
+        """Where the face is on the deck's own cover; nothing is known of the user's picture."""
+        return list(self._deck().face) if self.cover_choice() == "default" else []
+
     def _all_decks(self) -> list[dict[str, object]]:
         speaks = languages()
         return [{"id": deck.id, "name": deck.title(speaks), "pictures": urls_of(deck),
-                 "metal": deck.colours(deck.cover).accent} for deck in self._decks.values()]
+                 "metal": deck.colours(deck.cover).metal} for deck in self._decks.values()]
 
     def cover_choice(self) -> str:
         choice = self._settings.current.cover
@@ -288,6 +292,7 @@ class ArtController(QObject):
 
     pictures = qt_property(_pictures, dict, notify=changed)
     coverInks = qt_property(_cover_inks, dict, notify=changed)
+    coverFace = qt_property(_cover_face, list, notify=changed)
     decks = qt_property(_all_decks, list)
     deck = qt_property(lambda self: self._deck().id, str, notify=changed)
     owned = qt_property(_owned, list, notify=changed)

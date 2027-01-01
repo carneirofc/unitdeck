@@ -38,11 +38,11 @@ T.AbstractButton {
             x: choice.edge * 1.5
             y: x
             width: choice.width - x * 2
-            height: Math.round(width * 0.5)
+            height: Math.round(width * 0.47)
 
             ArtPicture {
                 width: parent.width
-                height: Math.round(parent.height * 0.72)
+                height: Math.round(width / 3)
                 ratio: 3
                 slot: "cover"
                 pictures: choice.deck.pictures
@@ -56,7 +56,7 @@ T.AbstractButton {
                     model: ["yours", "package", "generated", "transient"]
                     delegate: Rectangle {
                         required property string modelData
-                        height: Math.round(preview.height * 0.62)
+                        height: Math.round(preview.width * 0.28)
                         width: Math.round(height / 1.4)
                         radius: Kit.Look.chipRadius / 2
                         color: choice.deck.metal

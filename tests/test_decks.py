@@ -68,13 +68,13 @@ def test_words_on_a_cover_can_be_read_over_any_picture(deck: decks.Deck, worst: 
 
 @pytest.mark.parametrize("deck", SHIPPED.values(), ids=SHIPPED)
 def test_words_can_be_read_on_the_calm_half_of_a_decks_own_cover(deck: decks.Deck) -> None:
-    """There Cover.qml lays only 66 % of the ground between them."""
+    """There Cover.qml lays only 76 % of the ground between them."""
     ink = shades.cover_inks(deck.colours(deck.cover))
     [path] = deck.pictures["cover"]
     image = QImage(str(path)).copy(0, 0, 1200, 800).scaled(120, 80)
     seen = {image.pixelColor(x, y).name() for x in range(120) for y in range(80)}
     for name, least in (("text", 4.5), ("good", 3), ("bad", 3), ("warn", 3)):
-        assert min(shades.contrast(ink[name], shades.mix(pixel, ink["ground"], 0.66))
+        assert min(shades.contrast(ink[name], shades.mix(pixel, ink["ground"], 0.76))
                    for pixel in seen) >= least, name
 
 
@@ -97,7 +97,8 @@ def test_a_suit_shows_all_its_pictures_in_order(root: Path) -> None:
                      "suit-package-10.webp"]
 
 
-PALE = {"ground": "#eeeeee", "surface": "#ffffff", "accent": "#803010", "text": "#202020"}
+PALE = {"ground": "#eeeeee", "surface": "#ffffff", "accent": "#803010", "text": "#202020",
+        "metal": "#806040"}
 
 
 @pytest.mark.parametrize(("change", "reason"), [
@@ -107,6 +108,10 @@ PALE = {"ground": "#eeeeee", "surface": "#ffffff", "accent": "#803010", "text": 
     ({"names": {"../pt": "x"}}, "names must map"),
     ({"order": "1"}, "order must be"),
     ({"order": True}, "order must be"),
+    ({"face": [0.5, 0.2, 0.9]}, "face must be"),
+    ({"face": [0.9, 0.2, 0.5, 0.6]}, "face must be"),
+    ({"face": [0.5, 0.2, 1.9, 0.6]}, "face must be"),
+    ({"face": [0.5, 0.2, True, 0.6]}, "face must be"),
     ({"cover": "blue"}, "cover must be"),
     ({"light": None}, "light must have"),
     ({"light": PALE | {"glow": "#ffffff"}}, "light must have"),

@@ -5,13 +5,18 @@
       "names": {"pt_BR": "Aquarela"},
       "order": 2,
       "cover": "light",
-      "dark":  {"ground": "#1f1a26", "surface": "#29232f", "accent": "#d99a78", "text": "#f0e8da"},
-      "light": {"ground": "#ece3d0", "surface": "#f8f2e4", "accent": "#8a4a34", "text": "#2b2433"}
+      "face": [0.73, 0.19, 0.9, 0.6],
+      "dark": {"ground": "#201a28", "surface": "#2b2434", "accent": "#c6a3e2",
+               "text": "#f2e9da", "metal": "#b49a7a"},
+      "light": {"ground": "#ecdfca", "surface": "#faf4e8", "accent": "#6a3f92",
+                "text": "#2b2332", "metal": "#6b533f"}
     }
 
-``dark`` and ``light`` are the window's colours on a dark and on a light desktop. ``cover`` says
-which of them the cover picture goes with: "light" for a pale one with dark text on it. The
-lowest ``order`` is the deck a new user gets. ``names`` is optional.
+``dark`` and ``light`` are the window's colours on a dark and on a light desktop; ``metal`` is
+what the cards' frames are made of. ``cover`` says which of them the cover picture goes with:
+"light" for a pale one with dark text on it. ``face`` is what words and buttons must never cover
+on the cover picture, as shares of its width and height: left, top, right, bottom. The lowest
+``order`` is the deck a new user gets. ``names`` and ``face`` are optional.
 
 The pictures are cover.webp, suit-yours.webp, suit-package.webp, suit-generated.webp,
 suit-transient.webp and card-back.webp. A suit may have more: suit-yours-2.webp and so on.
@@ -39,7 +44,7 @@ MAX_BYTES = 16 * 1024
 MAX_NAME = 40
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*", re.ASCII)
 LANGUAGE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?", re.ASCII)
-KEYS = {"name", "names", "order", "cover", "dark", "light"}
+KEYS = {"name", "names", "order", "cover", "face", "dark", "light"}
 ACCENT_CONTRAST = 3.0
 FILES = {
     "cover": "cover",
@@ -63,6 +68,7 @@ class Deck:
     names: Mapping[str, str]
     order: int
     cover: str
+    face: tuple[float, ...]
     dark: Colours
     light: Colours
     pictures: Mapping[str, tuple[Path, ...]]
@@ -97,7 +103,8 @@ def load(folder: Path) -> Deck:
     if not is_dark(dark) or is_dark(light):
         raise DeckError("dark needs a ground darker than its text, and light the reverse")
     return Deck(folder.name, _name(raw.get("name")),
-                {key: _name(value) for key, value in names.items()}, order, cover, dark, light,
+                {key: _name(value) for key, value in names.items()}, order, cover,
+                _face(raw.get("face", [])), dark, light,
                 {slot: _pictures(folder, file, slot in SUITS) for slot, file in FILES.items()})
 
 
@@ -118,6 +125,16 @@ def _name(value: object) -> str:
             or not value.isprintable():
         raise DeckError(f"a name must be 1 to {MAX_NAME} printable characters")
     return value.strip()
+
+
+def _face(value: object) -> tuple[float, ...]:
+    if value == []:
+        return ()
+    if (not isinstance(value, list) or len(value) != 4
+            or not all(type(share) in (int, float) and 0 <= share <= 1 for share in value)
+            or not (value[0] < value[2] and value[1] < value[3])):
+        raise DeckError("face must be four shares from 0 to 1: left, top, right, bottom")
+    return tuple(map(float, value))
 
 
 def _colours(raw: dict[str, Any], tone: str) -> Colours:

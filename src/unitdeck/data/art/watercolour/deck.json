@@ -3,6 +3,7 @@
   "names": {"pt_BR": "Aquarela"},
   "order": 2,
   "cover": "light",
-  "dark": {"ground": "#1b1723", "surface": "#25202f", "accent": "#d99a78", "text": "#f0e8da"},
-  "light": {"ground": "#ebe1cd", "surface": "#f9f3e6", "accent": "#8a4a34", "text": "#2b2433"}
+  "face": [0.73, 0.0, 0.9, 0.47],
+  "dark": {"ground": "#201a28", "surface": "#2b2434", "accent": "#c6a3e2", "text": "#f2e9da", "metal": "#b49a7a"},
+  "light": {"ground": "#ecdfca", "surface": "#faf4e8", "accent": "#6a3f92", "text": "#2b2332", "metal": "#6b533f"}
 }

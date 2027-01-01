@@ -24,9 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the menu of a narrow window. Enter presses buttons, not only Space.
 - Decks: a folder each with pictures for the cover, the four origins and empty screens, and the
   colours that go with them, for a dark and a light desktop. They reach every control, menu, dialog
-  and the title bar. Two decks come with it, Ink and Brass and Watercolour, both with stand-in
-  pictures; another one takes a folder and no code. Pictures need `qt6-imageformats`, Qt's own
-  reader for WebP.
+  and the title bar. Four painted ones come with it: Sourcebook, Watercolour, Baroque and Grimdark.
+  Another one takes a folder and no code. A deck can say where the face on its cover is, and nothing
+  is ever put on it. Pictures need `qt6-imageformats`, Qt's own reader for WebP.
+- `scripts/decks.sh` checks finished deck pictures and copies them in, and `scripts/frames.py` draws
+  the cards' frames as brush strokes, to suit the paintings.
 - Compact cards, for the dashboard and the library alike: a small picture with the origin's sign,
   the name and the state, about three times as many services on a screen; description and buttons
   show on hover or focus. One button switches both pages, and the choice is remembered. They

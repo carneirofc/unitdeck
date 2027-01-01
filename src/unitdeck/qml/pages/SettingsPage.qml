@@ -54,7 +54,8 @@ FormCard.FormCardPage {
             GridLayout {
                 id: choices
                 Layout.fillWidth: true
-                columns: Math.max(2, Math.floor(width / (Kirigami.Units.gridUnit * 11)))
+                readonly property int fitting: Math.max(2, Math.floor(width / (Kirigami.Units.gridUnit * 11)))
+                columns: fitting > 2 && page.art.decks.length % fitting === 1 ? fitting - 1 : fitting
                 columnSpacing: Kirigami.Units.largeSpacing
                 rowSpacing: Kirigami.Units.largeSpacing
                 uniformCellWidths: true

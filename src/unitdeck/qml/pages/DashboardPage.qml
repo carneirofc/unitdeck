@@ -137,6 +137,7 @@ Kirigami.ScrollablePage {
             drawer: page.window.globalDrawer
             pictures: page.pictures
             inks: page.app.art.coverInks
+            face: page.app.art.coverFace
             calm: page.app.art.cover === "default"
             compact: page.window.compact
             gallery: page.app.art
