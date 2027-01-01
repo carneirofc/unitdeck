@@ -31,6 +31,9 @@ made for KDE Plasma.
   light and a dark desktop. Plasma's own colours work with every deck.
 - **Your own pictures** for the cover and each origin, as PNG, JPEG or WebP. They stay when the deck
   changes.
+- **The cover is yours to change**, from a button on it: any deck's cover, a picture of your own, or
+  none. You frame the part of your picture that must stay visible; the title and the counts keep off
+  it.
 - A folder adds a deck, without code; `scripts/decks.sh` checks and copies finished pictures.
 - The keyboard reaches everything, state is always a sign and a word besides a colour, and fonts,
   icons and animation speed are Plasma's.

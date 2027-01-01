@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import Blob.Kit as Kit
+import "components"
 
 // The window shell: navigation, toasts, confirmations. Pages own their content.
 // No colour, pixel size or duration literal anywhere: Kirigami.Theme and Kirigami.Units
@@ -125,6 +127,23 @@ Kirigami.ApplicationWindow {
             confirm.actionIcon = "lock";
         }
         confirm.open();
+    }
+
+    // The cover's chooser, for the dashboard and the settings; with a file, straight to placing it.
+    function changeCover(file: url): void {
+        coverChooser.active = true;
+        coverChooser.item.open();
+        if (file.toString() !== "")
+            app.art.choose("cover", file);
+    }
+
+    Loader {
+        id: coverChooser
+        active: false
+        sourceComponent: CoverChooser {
+            parent: root.QQC2.Overlay.overlay
+            app: root.app
+        }
     }
 
     function showAbout(): void {

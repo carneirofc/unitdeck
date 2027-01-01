@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unitdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:07-0300\n"
+"POT-Creation-Date: 2027-01-01 12:38-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,80 +18,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/unitdeck/qml/Main.qml:112
+#: src/unitdeck/qml/Main.qml:114
 msgid "Stop %1?"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:113
+#: src/unitdeck/qml/Main.qml:115
 msgid "Programs that rely on this system service may stop working until it runs again."
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:114
+#: src/unitdeck/qml/Main.qml:116
 msgid "Stop Service"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:117
+#: src/unitdeck/qml/Main.qml:119
 msgid "Restart %1?"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:118
+#: src/unitdeck/qml/Main.qml:120
 msgid "It stops for a moment: programs using it may lose their connection."
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:119
+#: src/unitdeck/qml/Main.qml:121
 msgid "Restart Service"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:122
+#: src/unitdeck/qml/Main.qml:124
 msgid "Mask %1?"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:123
+#: src/unitdeck/qml/Main.qml:125
 msgid "A masked service cannot be started, not even by other services, until it is unmasked."
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:124
+#: src/unitdeck/qml/Main.qml:126
 msgid "Mask Service"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:136
+#: src/unitdeck/qml/Main.qml:155
+#: src/unitdeck/qml/components/CoverChooser.qml:69
 msgid "Back"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:136
+#: src/unitdeck/qml/Main.qml:155
+#: src/unitdeck/qml/components/CoverChooser.qml:53
 msgid "Close"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:136
+#: src/unitdeck/qml/Main.qml:155
 msgid "Menu"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:136
+#: src/unitdeck/qml/Main.qml:155
 msgid "Remove"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:167 src/unitdeck/qml/pages/DashboardPage.qml:18
+#: src/unitdeck/qml/Main.qml:186
+#: src/unitdeck/qml/components/CoverChooser.qml:176
+#: src/unitdeck/qml/pages/DashboardPage.qml:18
 msgid "Dashboard"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:169 src/unitdeck/qml/pages/LibraryPage.qml:35
-#: src/unitdeck/qml/pages/SettingsPage.qml:159
+#: src/unitdeck/qml/Main.qml:188 src/unitdeck/qml/pages/LibraryPage.qml:35
+#: src/unitdeck/qml/pages/SettingsPage.qml:168
 msgid "Library"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:173 src/unitdeck/qml/pages/SettingsPage.qml:20
+#: src/unitdeck/qml/Main.qml:192 src/unitdeck/qml/pages/SettingsPage.qml:20
 msgid "Settings"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:175
+#: src/unitdeck/qml/Main.qml:194
 msgid "About UnitDeck"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:177
+#: src/unitdeck/qml/Main.qml:196
 msgid "Quit"
 msgstr ""
 
-#: src/unitdeck/qml/Main.qml:203
+#: src/unitdeck/qml/Main.qml:222
 msgid "Cancel"
 msgstr ""
 
@@ -112,28 +116,121 @@ msgstr ""
 msgid "%1: %2"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:49
-msgid "Checking the picture…"
+#: src/unitdeck/qml/components/CoverChooser.qml:19
+#: src/unitdeck/qml/pages/DashboardPage.qml:30
+msgid "Change Picture"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:50
-#: src/unitdeck/qml/pages/SettingsPage.qml:85
-msgid "From the deck"
+#: src/unitdeck/qml/components/CoverChooser.qml:19
+msgid "Place Your Picture"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:50
+#: src/unitdeck/qml/components/CoverChooser.qml:41
+msgid "Choose Another File…"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:41
+msgid "Choose a File…"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:47
+msgid "Place It…"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:60
+msgid "Use This Picture"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:112
+#: src/unitdeck/qml/pages/SettingsPage.qml:114
+msgid "Cover"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:121
+msgid "goes with your deck"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:129
+#: src/unitdeck/qml/components/PictureChoice.qml:51
+#: src/unitdeck/qml/pages/SettingsPage.qml:117
 msgid "Your picture"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:60
+#: src/unitdeck/qml/components/CoverChooser.qml:130
+#: src/unitdeck/qml/components/PictureChoice.qml:50
+msgid "Checking the picture…"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:131
+msgid "PNG, JPEG or WebP; or drop one on the cover"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:139
+msgid "No picture"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:150
+msgid "Put the frame over what must stay visible. Drag it, or use the arrow keys; + and − change its size."
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:152
+msgid "Smaller"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:153
+msgid "Larger"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:177
+#: src/unitdeck/qml/pages/DashboardPage.qml:52
+msgid "Nothing failed"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:180
+#: src/unitdeck/qml/pages/DashboardPage.qml:175
+#: src/unitdeck/qml/pages/LibraryPage.qml:21
+msgid "Active"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:181
+#: src/unitdeck/qml/pages/DashboardPage.qml:190
+#: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:80
+msgid "Yours"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverChooser.qml:182
+#: src/unitdeck/qml/pages/DashboardPage.qml:198
+msgctxt "every service"
+msgid "All"
+msgstr ""
+
+#: src/unitdeck/qml/components/CoverTools.qml:36
+msgid "More Actions"
+msgstr ""
+
+#: src/unitdeck/qml/components/FocusFrame.qml:25
+msgid "The part that always stays visible"
+msgstr ""
+
+#: src/unitdeck/qml/components/FocusFrame.qml:26
+msgid "%1 % from the left, %2 % from the top, %3 % high"
+msgstr ""
+
+#: src/unitdeck/qml/components/PictureChoice.qml:12
+#: src/unitdeck/qml/pages/SettingsPage.qml:86
+#: src/unitdeck/qml/pages/SettingsPage.qml:117
+msgid "From the deck"
+msgstr ""
+
+#: src/unitdeck/qml/components/PictureChoice.qml:61
 msgid "Use the deck's picture for %1"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:71
+#: src/unitdeck/qml/components/PictureChoice.qml:72
 msgid "Choose…"
 msgstr ""
 
-#: src/unitdeck/qml/components/PictureChoice.qml:72
+#: src/unitdeck/qml/components/PictureChoice.qml:73
 msgid "Choose a picture for %1"
 msgstr ""
 
@@ -151,7 +248,7 @@ msgstr ""
 
 #: src/unitdeck/qml/components/ServiceCard.qml:126
 #: src/unitdeck/qml/components/ServiceTile.qml:118
-#: src/unitdeck/qml/pages/DashboardPage.qml:203
+#: src/unitdeck/qml/pages/DashboardPage.qml:231
 msgid "Pinned"
 msgstr ""
 
@@ -281,82 +378,67 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:29
+#: src/unitdeck/qml/pages/DashboardPage.qml:34
 #: src/unitdeck/qml/pages/LibraryPage.qml:76
 #: src/unitdeck/qml/pages/UnitPage.qml:115
 msgid "Reload Unit Files"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:43
+#: src/unitdeck/qml/pages/DashboardPage.qml:49
 #: src/unitdeck/qml/pages/LibraryPage.qml:235
 msgid "Asking systemd…"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:45
+#: src/unitdeck/qml/pages/DashboardPage.qml:51
 msgid "%1 service failed"
 msgid_plural "%1 services failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:46
-msgid "Nothing failed"
-msgstr ""
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:65
+#: src/unitdeck/qml/pages/DashboardPage.qml:71
 #: src/unitdeck/qml/pages/LibraryPage.qml:153
 msgid "Retry"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:147
-#: src/unitdeck/qml/pages/LibraryPage.qml:21
-msgid "Active"
+#: src/unitdeck/qml/pages/DashboardPage.qml:165
+msgid "Drop to use it as the cover"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:148
+#: src/unitdeck/qml/pages/DashboardPage.qml:176
 msgid "Running, or done starting"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:155
+#: src/unitdeck/qml/pages/DashboardPage.qml:183
 #: src/unitdeck/qml/pages/LibraryPage.qml:22 src/unitdeck/qt/services.py:66
 msgid "Failed"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:162
-#: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:80
-msgid "Yours"
-msgstr ""
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:163
+#: src/unitdeck/qml/pages/DashboardPage.qml:191
 msgid "Unit files written on this machine"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:170
-msgctxt "every service"
-msgid "All"
-msgstr ""
-
-#: src/unitdeck/qml/pages/DashboardPage.qml:171
+#: src/unitdeck/qml/pages/DashboardPage.qml:199
 msgid "%1 system · %2 user"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:194
+#: src/unitdeck/qml/pages/DashboardPage.qml:222
 msgid "Needs attention"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:211
-#: src/unitdeck/qml/pages/SettingsPage.qml:113
+#: src/unitdeck/qml/pages/DashboardPage.qml:239
+#: src/unitdeck/qml/pages/SettingsPage.qml:122
 msgid "Your services"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:220
+#: src/unitdeck/qml/pages/DashboardPage.qml:248
 msgid "Nothing pinned yet"
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:221
+#: src/unitdeck/qml/pages/DashboardPage.qml:249
 msgid "Pin the services you look after to keep them here: right-click one, or use Pin on its page."
 msgstr ""
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:223
+#: src/unitdeck/qml/pages/DashboardPage.qml:251
 msgid "Open Library"
 msgstr ""
 
@@ -432,83 +514,79 @@ msgid "Appearance"
 msgstr ""
 
 #: src/unitdeck/qml/pages/SettingsPage.qml:53
-#: src/unitdeck/qml/pages/SettingsPage.qml:62
+#: src/unitdeck/qml/pages/SettingsPage.qml:63
 msgid "Deck"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:79
+#: src/unitdeck/qml/pages/SettingsPage.qml:80
 msgid "Colours"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:80
+#: src/unitdeck/qml/pages/SettingsPage.qml:81
 msgid "The deck's own follow your light or dark desktop too."
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:86
+#: src/unitdeck/qml/pages/SettingsPage.qml:87
 msgid "From Plasma"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:94
+#: src/unitdeck/qml/pages/SettingsPage.qml:95
 msgid "Show a cover picture on the dashboard"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:100
+#: src/unitdeck/qml/pages/SettingsPage.qml:101
 msgid "Pictures"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:111
-msgid "Cover"
-msgstr ""
-
-#: src/unitdeck/qml/pages/SettingsPage.qml:115
+#: src/unitdeck/qml/pages/SettingsPage.qml:124
 msgid "Services from packages"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:117
+#: src/unitdeck/qml/pages/SettingsPage.qml:126
 msgid "Generated services"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:119
+#: src/unitdeck/qml/pages/SettingsPage.qml:128
 msgid "Transient services"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:123
+#: src/unitdeck/qml/pages/SettingsPage.qml:132
 msgid "Use the deck's pictures everywhere"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:137
+#: src/unitdeck/qml/pages/SettingsPage.qml:146
 msgid "PNG, JPEG or WebP, up to 32 MB. UnitDeck keeps its own copy, so you can move or delete the original."
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:140
+#: src/unitdeck/qml/pages/SettingsPage.qml:149
 msgid "Watching"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:143
+#: src/unitdeck/qml/pages/SettingsPage.qml:152
 msgid "Check for changes every (seconds)"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:152
+#: src/unitdeck/qml/pages/SettingsPage.qml:161
 msgid "Log lines to show"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:162
+#: src/unitdeck/qml/pages/SettingsPage.qml:171
 msgid "Show transient and missing services"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:163
+#: src/unitdeck/qml/pages/SettingsPage.qml:172
 msgid "Services the desktop creates for running apps, and services other units refer to that have no unit file."
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:169
+#: src/unitdeck/qml/pages/SettingsPage.qml:178
 msgid "Unit files"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:172
+#: src/unitdeck/qml/pages/SettingsPage.qml:181
 msgid "Reload unit files"
 msgstr ""
 
-#: src/unitdeck/qml/pages/SettingsPage.qml:173
+#: src/unitdeck/qml/pages/SettingsPage.qml:182
 msgid "After editing a unit file: systemctl daemon-reload, system and user level."
 msgstr ""
 
@@ -580,43 +658,43 @@ msgstr ""
 msgid "This service has not written to the journal recently."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:81
+#: src/unitdeck/qt/art.py:89
 msgid "The file cannot be read: %1"
 msgstr ""
 
-#: src/unitdeck/qt/art.py:84
+#: src/unitdeck/qt/art.py:92
 msgid "That is not a file."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:88
+#: src/unitdeck/qt/art.py:96
 msgid "The file is larger than %1 MB."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:96
+#: src/unitdeck/qt/art.py:103
 msgid "That is not a PNG, JPEG or WebP picture."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:104 src/unitdeck/qt/art.py:112
+#: src/unitdeck/qt/art.py:111 src/unitdeck/qt/art.py:119
 msgid "The picture is broken."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:107
+#: src/unitdeck/qt/art.py:114
 msgid "The picture has more than %1 megapixels."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:109
+#: src/unitdeck/qt/art.py:116
 msgid "The picture is smaller than %1 pixels."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:146
+#: src/unitdeck/qt/art.py:169
 msgid "The copy cannot be written."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:159
+#: src/unitdeck/qt/art.py:183 src/unitdeck/qt/art.py:263
 msgid "The copy cannot be written: %1"
 msgstr ""
 
-#: src/unitdeck/qt/art.py:205
+#: src/unitdeck/qt/art.py:232
 msgid "Only a file on this computer can be used."
 msgstr ""
 
@@ -948,14 +1026,18 @@ msgstr ""
 msgid "User services: %1"
 msgstr ""
 
-#: src/unitdeck/qt/settings.py:36
+#: src/unitdeck/qt/settings.py:46
 msgid "The refresh interval must be within 1–300 seconds."
 msgstr ""
 
-#: src/unitdeck/qt/settings.py:38
+#: src/unitdeck/qt/settings.py:48
 msgid "The log length must be within 50–5000 lines."
 msgstr ""
 
-#: src/unitdeck/qt/settings.py:41
+#: src/unitdeck/qt/settings.py:51
 msgid "That is not one of the choices."
+msgstr ""
+
+#: src/unitdeck/qt/settings.py:54
+msgid "That is not a part of the picture."
 msgstr ""

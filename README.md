@@ -57,16 +57,21 @@ speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
   and loose washes on paper; *Baroque*, oil by a single warm light; and *Grimdark*, cold stone and
   worn steel.
 - **Colours**: the deck's, or those of your Plasma colour scheme. Both work with every deck.
-- **Cover** and **Pictures**: a PNG, JPEG or WebP of your own for the cover and for each suit, up
-  to 32 MB. UnitDeck keeps a scaled copy in `~/.local/share/unitdeck/art`, so the original can
-  go. Your pictures stay when you change the deck; each can be reset, or all at once.
+- **Cover**: the picture on the dashboard, also changed from the cover itself. Take any deck's cover
+  with the cards and colours you have, a picture of your own, or none. On your own picture you
+  frame the part that must stay visible, with the mouse or the arrow keys, and the title and the
+  counts keep off it. Dropping a picture on the cover does the same.
+- **Pictures**: one of your own for each suit. PNG, JPEG or WebP, up to 32 MB. UnitDeck keeps a
+  scaled copy in `~/.local/share/unitdeck/art`, so the original can go. Your pictures stay when you
+  change the deck; each can be reset, or all at once.
 
 **Adding a deck** takes a folder in `src/unitdeck/data/art/` and no code: `cover.webp`
 (2400x800; the left half calm, as the title stands there, and nothing important outside the
 middle 500 pixels of height), `suit-yours.webp`, `suit-package.webp`, `suit-generated.webp`,
 `suit-transient.webp` and `card-back.webp` (750x1050 each, the subject in the middle 60 %, no text
 and no frame), and a `deck.json` with the name, five colours for each kind of desktop and, when the
-cover shows somebody, where the face is: title, counts and buttons then keep off it at every width.
+cover shows somebody, where the `face` is (title, counts and buttons keep off it at every width) and
+the `figure`, shown whole where there is room.
 A suit may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format
 is described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
 why. `scripts/decks.sh` checks finished pictures (names, sizes, weight, no metadata) and copies them

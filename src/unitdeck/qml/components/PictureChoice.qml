@@ -9,6 +9,7 @@ RowLayout {
 
     required property string slot
     required property string name
+    property string note: i18n("From the deck")
     property QtObject gallery: null
     property real ratio: 5 / 7
     readonly property bool owned: gallery?.owned.includes(slot) ?? false
@@ -47,7 +48,7 @@ RowLayout {
         QQC2.Label {
             Layout.fillWidth: true
             text: choice.working ? i18n("Checking the picture…")
-                : choice.owned ? i18n("Your picture") : i18n("From the deck")
+                : choice.owned && choice.slot !== "cover" ? i18n("Your picture") : choice.note
             font: Kirigami.Theme.smallFont
             color: Kit.Look.quiet(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
             elide: Text.ElideRight

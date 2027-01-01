@@ -52,6 +52,8 @@ def started(worker: Worker) -> ArtController:
 def choose(gallery: ArtController, qtbot: Any, slot: str, path: Path) -> None:
     gallery.choose(slot, QUrl.fromLocalFile(str(path)))
     qtbot.waitUntil(lambda: gallery.busy == "")
+    if slot == "cover":
+        gallery.useDraft(0.6, 0.1, 0.9, 0.9)
 
 
 def shown(gallery: ArtController, slot: str) -> list[Path]:
@@ -72,8 +74,19 @@ def test_a_picture_is_kept_as_a_copy_that_outlives_the_original(
 
 
 def test_a_small_picture_is_cut_to_shape_but_never_blown_up(tmp_path: Path) -> None:
-    kept = art.keep(picture(tmp_path / "a.png", 400, 300), "cover")
-    assert QImage(str(kept)).size() == QSize(400, 133)
+    kept = art.keep(picture(tmp_path / "a.png", 400, 300), "yours")
+    assert QImage(str(kept)).size() == QSize(214, 300)
+
+
+@pytest.mark.parametrize(("size", "kept"), [
+    ((400, 300), (400, 300)), ((3000, 3000), (1600, 1600)), ((3000, 1000), (2400, 800)),
+    ((4000, 400), (1600, 400)), ((300, 3000), (300, 600)),
+])
+def test_a_cover_is_kept_whole_but_for_the_ends_of_an_extreme_one(
+        tmp_path: Path, size: tuple[int, int], kept: tuple[int, int]) -> None:
+    copy = art.keep(picture(tmp_path / "a.png", *size), "cover")
+    assert QImage(str(copy)).size() == QSize(*kept)
+    assert copy.name.startswith("draft-")
 
 
 @pytest.mark.parametrize(("make", "reason"), [
@@ -175,13 +188,65 @@ def test_resetting_one_picture_and_then_all(
 def test_the_cover_can_be_the_decks_the_users_or_none(
         gallery: ArtController, qtbot: Any, tmp_path: Path) -> None:
     deck = DECKS[gallery.deck]
-    assert gallery.coverInks["ground"] == deck.colours(deck.cover).ground
+    assert gallery.hero["inks"]["ground"] == deck.colours(deck.cover).ground
     gallery.choices.setCover("none")
-    assert (gallery.cover, gallery.pictures["cover"], gallery.coverInks) == ("none", [], {})
+    assert (gallery.cover, gallery.pictures["cover"], gallery.hero) == ("none", [], {})
     for colour, tone in (("#ffffff", "light"), ("#101010", "dark")):
         choose(gallery, qtbot, "cover", picture(tmp_path / "a.png", colour=colour))
         assert gallery.cover == "own"
-        assert gallery.coverInks["ground"] == deck.colours(tone).ground
+        assert gallery.hero["inks"]["ground"] == deck.colours(tone).ground
+
+
+def test_a_chosen_cover_is_only_a_draft_until_its_focus_is_set(
+        gallery: ArtController, qtbot: Any, tmp_path: Path) -> None:
+    source = QUrl.fromLocalFile(str(picture(tmp_path / "a.png", 900, 600)))
+    gallery.choose("cover", source)
+    qtbot.waitUntil(lambda: gallery.busy == "")
+    assert gallery.draft["aspect"] == 1.5
+    assert gallery.draft["face"] == []
+    assert (gallery.cover, gallery.owned) == ("default", [])
+    gallery.dropDraft()
+    assert gallery.draft == {}
+    assert list(art.art_dir().glob("*")) == []
+
+    gallery.choose("cover", source)
+    qtbot.waitUntil(lambda: gallery.busy == "")
+    gallery.useDraft(0.1, 0.25, 0.5, 1.2)
+    assert (gallery.cover, gallery.owned, gallery.draft) == ("own", ["cover"], {})
+    assert gallery.hero["face"] == [0.1, 0.25, 0.5, 1.0]
+    [kept] = art.art_dir().glob("*")
+    assert shown(gallery, "cover") == [kept]
+
+    gallery.adjustCover()
+    assert gallery.draft["face"] == [0.1, 0.25, 0.5, 1.0]
+    gallery.dropDraft()
+    assert kept.exists()
+    gallery.adjustCover()
+    gallery.useDraft(0.5, 0.0, 0.75, 0.5)
+    assert gallery.hero["face"] == [0.5, 0.0, 0.75, 0.5]
+    assert list(art.art_dir().glob("*")) == [kept]
+
+
+def test_every_decks_cover_goes_with_any_deck(gallery: ArtController) -> None:
+    gallery.choices.setCover("deck:watercolour")
+    assert gallery.cover == "deck:watercolour"
+    for deck in DECKS:
+        gallery.choices.setDeck(deck)
+        assert shown(gallery, "cover") == list(DECKS["watercolour"].pictures["cover"])
+        assert shown(gallery, "yours") == list(DECKS[deck].pictures["yours"])
+        assert gallery.hero["inks"]["ground"] == DECKS["watercolour"].light.ground
+    gallery.choices.setCover("deck:gone")
+    assert gallery.cover == "default"
+
+
+@pytest.mark.parametrize(("name", "value"), [
+    ("cover", "deck:"), ("cover", "deck:../x"), ("cover", "mine"), ("effects", "wild"),
+    ("cover_focus", "0.1,0.2,0.3"), ("cover_focus", "0.5,0,0.4,1"), ("cover_focus", "0,0,2,1"),
+    ("cover_focus", "nan,0,1,1"),
+])
+def test_a_strange_cover_in_the_settings_is_not_followed(name: str, value: str) -> None:
+    with pytest.raises(ValueError, match="That is not"):
+        settings.Settings(**{name: value}).validated()
 
 
 @pytest.mark.parametrize("deck", ["../../etc", "Ink", "a" * 65])

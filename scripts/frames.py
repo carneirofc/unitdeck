@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the cards' frames in ``src/unitdeck/data/frames`` as brush strokes.
+"""Draw the cards' and the cover's frames in ``src/unitdeck/data/frames`` as brush strokes.
 
 The decks are paintings, and a ruled line looks pasted on beside them. So every line here is a
 filled shape whose width and place wander a little, and whose loose ends run thin. The same
 numbers give the same frames: run it again after changing a shape, and look at the result.
+
+The cover's frame is drawn at twice its size, and only its corners keep their shape when the window
+changes: they end 64 units in.
 
 The three tones of the gradient are those that ``qt/colours.py`` replaces with the deck's metal.
 """
@@ -14,21 +17,28 @@ from pathlib import Path
 
 FRAMES = Path(__file__).resolve().parent.parent / "src/unitdeck/data/frames"
 WIDTH, HEIGHT = 250, 350
-HEAD = (
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
-    f'width="{WIDTH}" height="{HEIGHT}">\n'
-    '  <defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
-    f'x2="{WIDTH}" y2="{HEIGHT}"><stop offset="0" stop-color="#e2c281"/>'
-    '<stop offset="0.5" stop-color="#9a7936"/><stop offset="1" stop-color="#d9af59"/>'
-    "</linearGradient></defs>\n"
-)
+COVER = (960, 480)
 Point = tuple[float, float]
 
 
-def rounded(inset: float, radius: float, *, hollow: bool = False) -> list[Point]:
+def head(width: int, height: int) -> str:
+    """The start of a drawing, with the gradient all strokes are filled with."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}">\n'
+        '  <defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
+        f'x2="{width}" y2="{height}"><stop offset="0" stop-color="#e2c281"/>'
+        '<stop offset="0.5" stop-color="#9a7936"/><stop offset="1" stop-color="#d9af59"/>'
+        "</linearGradient></defs>\n"
+    )
+
+
+def rounded(
+    inset: float, radius: float, *, hollow: bool = False, size: Point = (WIDTH, HEIGHT)
+) -> list[Point]:
     """A closed card outline; with ``hollow`` the corners curve inwards."""
     points: list[Point] = []
-    right, bottom = WIDTH - inset, HEIGHT - inset
+    right, bottom = size[0] - inset, size[1] - inset
     for x, y, start in (
         (right, inset, -90),
         (right, bottom, 0),
@@ -101,10 +111,10 @@ def stroke(
     return smooth(sides[0] + sides[1][::-1])
 
 
-def corners(points: list[Point]) -> list[list[Point]]:
+def corners(points: list[Point], size: Point = (WIDTH, HEIGHT)) -> list[list[Point]]:
     """A shape drawn at the top left, in all four corners."""
     return [
-        [(WIDTH - x if right else x, HEIGHT - y if low else y) for x, y in points]
+        [(size[0] - x if right else x, size[1] - y if low else y) for x, y in points]
         for low in (False, True)
         for right in (False, True)
     ]
@@ -167,12 +177,29 @@ def draw(name: str) -> list[str]:
             *(stroke(rng, each, 1.9, step=2.4) for each in dabs),
             *("M" + "L".join(f"{x:g} {y:g}" for x, y in each) + "Z" for each in corners(star)[:2]),
         ]
+    if name == "cover":
+        star = [
+            (33, 21),
+            (35.5, 30.5),
+            (45, 33),
+            (35.5, 35.5),
+            (33, 45),
+            (30.5, 35.5),
+            (21, 33),
+            (30.5, 30.5),
+        ]
+        return [
+            stroke(rng, rounded(10, 12, size=COVER), 4.6, closed=True, step=16),
+            stroke(rng, rounded(23, 38, hollow=True, size=COVER), 2, closed=True, step=14),
+            *(smooth(spaced(each, 4, closed=True)) for each in corners(star, COVER)),
+        ]
     return [stroke(rng, rounded(7, 8), 1.4, closed=True)]
 
 
 if __name__ == "__main__":
-    for suit in ("yours", "package", "generated", "transient", "missing"):
-        paths = "".join(f'<path d="{each}"/>' for each in draw(suit))
-        (FRAMES / f"{suit}.svg").write_text(
-            f'{HEAD}  <g fill="url(#m)" fill-rule="evenodd">{paths}</g>\n</svg>\n'
+    for name in ("yours", "package", "generated", "transient", "missing", "cover"):
+        paths = "".join(f'<path d="{each}"/>' for each in draw(name))
+        start = head(*(COVER if name == "cover" else (WIDTH, HEIGHT)))
+        (FRAMES / f"{name}.svg").write_text(
+            f'{start}  <g fill="url(#m)" fill-rule="evenodd">{paths}</g>\n</svg>\n'
         )

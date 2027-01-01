@@ -10,8 +10,25 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QMetaObject, QObject, QRectF, QSize, Qt, QUrl
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtCore import (
+    QCoreApplication,
+    QMetaObject,
+    QMimeData,
+    QObject,
+    QPoint,
+    QPointF,
+    QRectF,
+    QSize,
+    Qt,
+    QUrl,
+)
+from PySide6.QtGui import (
+    QDragEnterEvent,
+    QDropEvent,
+    QGuiApplication,
+    QIcon,
+    QImage,
+)
 from PySide6.QtQml import (
     QQmlApplicationEngine,
     QQmlComponent,
@@ -116,8 +133,8 @@ def shown(view: QQuickItem) -> list[str]:
 def evaluate(root: QObject, script: str) -> Any:
     """Read QML-only types (OverlayDrawer, PromptDialog, ...) through JS: PySide6 has no
     converter for them, and wrapping them in Python can even abort the process."""
-    value, failed = QQmlExpression(QQmlEngine.contextForObject(root), root, script).evaluate()
-    assert not failed, script
+    value, undefined = QQmlExpression(QQmlEngine.contextForObject(root), root, script).evaluate()
+    assert not undefined, script
     return value
 
 
@@ -589,7 +606,8 @@ def find(root: QObject, name: str) -> QQuickItem | None:
 
 def drawn(item: QQuickItem) -> list[str]:
     """The files of the art pictures an item shows, once they are loaded."""
-    return [i.property("choices")[0].fileName() for i in items(item) if i.property("ready")]
+    return [evaluate(i, "choices[0].toString()").rsplit("/", 1)[-1] for i in items(item)
+            if i.metaObject().className().startswith("ArtPicture") and i.property("ready")]
 
 
 def test_a_deck_is_chosen_in_the_settings_and_dresses_the_whole_window(
@@ -609,7 +627,7 @@ def test_a_deck_is_chosen_in_the_settings_and_dresses_the_whole_window(
     window.showPage("dashboard")
     cover = by_name(window, "cover")
     qtbot.waitUntil(lambda: drawn(cover) == ["cover.webp"])
-    assert cover.property("color").name() == app.art_ctl.coverInks["ground"]
+    assert cover.property("color").name() == app.art_ctl.hero["inks"]["ground"]
 
 
 def test_a_service_keeps_its_picture_and_one_origin_shows_several(window: Any) -> None:
@@ -736,3 +754,149 @@ def test_a_deck_that_is_gone_gives_way_to_the_first_one(
     window.showPage("settings")
     qtbot.waitUntil(lambda: find(window, "deck-sourcebook") is not None)
     assert find(window, "deck-sourcebook").property("chosen")
+
+
+@pytest.mark.parametrize("deck", ["sourcebook", "watercolour"])
+@pytest.mark.parametrize("size", [(1100, 760), (1280, 860), (1600, 900), (1920, 1080)])
+def test_the_whole_figure_shows_at_common_sizes(window: Any, qtbot: Any, deck: str,
+                                                size: tuple[int, int]) -> None:
+    """Horns, face and the cards she deals, with nothing of the page on top."""
+    window.controller.settings_ctl.setDeck(deck)
+    window.resize(QSize(*size))
+    qtbot.wait(300)
+    cover = by_name(window, "cover")
+    face, figure = (window.controller.art_ctl.hero[key] for key in ("face", "figure"))
+    shown = cover.property("portrait")
+    scale = (shown.width() / (face[2] - face[0]), shown.height() / (face[3] - face[1]))
+    whole = QRectF(shown.x() + (figure[0] - face[0]) * scale[0],
+                   shown.y() + (figure[1] - face[1]) * scale[1],
+                   (figure[2] - figure[0]) * scale[0], (figure[3] - figure[1]) * scale[1])
+    assert cover.property("pose") == "beside"
+    assert QRectF(-1, -1, cover.width() + 2, cover.height() + 2).contains(whole), whole
+    for name in ("coverWords", "coverTools"):
+        item = by_name(window, name)
+        assert not QRectF(item.x(), item.y(), item.width(), item.height()).intersects(whole), name
+
+
+def a_picture(folder: Path) -> QUrl:
+    image = QImage(1500, 750, QImage.Format.Format_RGB32)
+    image.fill(0x335577)
+    path = folder / "mine.png"
+    assert image.save(str(path))
+    return QUrl.fromLocalFile(str(path))
+
+
+def press(window: Any, name: str) -> None:
+    QMetaObject.invokeMethod(by_name(window, name), "click")
+
+
+def middle(item: QQuickItem) -> QPoint:
+    return item.mapToScene(QPointF(item.width() / 2, item.height() / 2)).toPoint()
+
+
+def test_the_cover_offers_its_own_change_by_keyboard(window: Any, qtbot: Any) -> None:
+    art, settings = window.controller.art_ctl, window.controller.settings_ctl
+    qtbot.wait(300)
+    for _ in range(20):
+        QTest.keyClick(window, Qt.Key.Key_Tab)
+        if window.activeFocusItem().objectName() == "changePicture":
+            break
+    QTest.keyClick(window, Qt.Key.Key_Space)
+    qtbot.waitUntil(lambda: find(window, "cover-sourcebook") is not None)
+    qtbot.waitUntil(lambda: window.activeFocusItem().objectName() == "cover-sourcebook")
+    seen = set()
+    for _ in range(12):
+        QTest.keyClick(window, Qt.Key.Key_Tab)
+        seen.add(window.activeFocusItem().objectName())
+    assert {f"cover-{deck}" for deck in decks.find()} | {"cover-own", "cover-none"} <= seen
+    press(window, "cover-baroque")
+    assert settings.current.cover == "deck:baroque"
+    assert "/baroque/" in art.hero["source"].toString()
+    assert art.deck == "sourcebook"
+    press(window, "cover-none")
+    assert art.hero == {}
+    assert by_name(window, "cover").property("pose") == "plain"
+    press(window, "cover-sourcebook")
+    assert settings.current.cover == "default"
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    qtbot.waitUntil(lambda: find(window, "cover-sourcebook") is None
+                    or not by_name(window, "cover-sourcebook").isVisible())
+
+
+def test_a_picture_dropped_on_the_cover_is_placed_by_keys_and_by_dragging(
+        window: Any, qtbot: Any, tmp_path: Path) -> None:
+    app = window.controller
+    window.resize(QSize(1280, 860))
+    qtbot.wait(300)
+    data = QMimeData()
+    data.setUrls([a_picture(tmp_path)])
+    at = middle(by_name(window, "cover"))
+    how = (Qt.DropAction.CopyAction, data, Qt.MouseButton.LeftButton,
+           Qt.KeyboardModifier.NoModifier)
+    QCoreApplication.sendEvent(window, QDragEnterEvent(at, *how))
+    QCoreApplication.sendEvent(window, QDropEvent(QPointF(at), *how))
+    qtbot.waitUntil(lambda: bool(app.art_ctl.draft))
+    assert app.settings_ctl.current.cover == "default"
+    editor = by_name(window, "focusEditor")
+    qtbot.waitUntil(editor.hasActiveFocus)
+    qtbot.wait(400)
+
+    def place() -> tuple[float, float, float]:
+        return tuple(editor.property(each) for each in ("fromLeft", "fromTop", "tall"))
+
+    before = place()
+    QTest.keyClick(window, Qt.Key.Key_Right)
+    QTest.keyClick(window, Qt.Key.Key_Up)
+    QTest.keyClick(window, Qt.Key.Key_Minus)
+    after = place()
+    assert after[0] > before[0]
+    assert after[2] < before[2]
+    frame = by_name(window, "focusFrame")
+    held = middle(frame)
+    QTest.mousePress(window, Qt.MouseButton.LeftButton, pos=held)
+    QTest.mouseMove(window, held - QPoint(60, 0))
+    QTest.mouseRelease(window, Qt.MouseButton.LeftButton, pos=held - QPoint(60, 0))
+    assert place()[0] < after[0]
+    for _ in range(60):
+        QTest.keyClick(window, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    assert editor.property("fromLeft") + editor.property("wide") == pytest.approx(1)
+    for _ in range(4):
+        QTest.keyClick(window, Qt.Key.Key_Left, Qt.KeyboardModifier.ShiftModifier)
+    chosen = place()
+    evaluate(window, "coverChooser.item.customFooterActions"
+                     ".find(each => each.objectName === 'useDraft').trigger() ?? 0")
+    assert app.settings_ctl.current.cover == "own"
+    assert app.art_ctl.hero["face"][:2] == pytest.approx(chosen[:2], abs=0.001)
+    for width in (1000, 1280, 1600):
+        window.resize(QSize(width, 860))
+        qtbot.wait(100)
+        cover, words = by_name(window, "cover"), by_name(window, "coverWords")
+        face = cover.property("portrait")
+        assert QRectF(-1, -1, cover.width() + 2, cover.height() + 2).contains(face)
+        assert words.x() + words.width() <= face.left()
+    window.showPage("settings")
+    qtbot.waitUntil(lambda: find(window, "choose-cover") is not None)
+    press(window, "choose-cover")
+    qtbot.waitUntil(lambda: by_name(window, "cover-own").property("chosen"))
+
+
+def test_closing_the_chooser_forgets_a_picture_that_was_not_used(
+        window: Any, qtbot: Any, tmp_path: Path) -> None:
+    app = window.controller
+    evaluate(window, f"changeCover('{a_picture(tmp_path).toString()}') ?? 0")
+    qtbot.waitUntil(lambda: bool(app.art_ctl.draft))
+    qtbot.wait(400)
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    qtbot.waitUntil(lambda: app.art_ctl.draft == {})
+    assert app.settings_ctl.current.cover == "default"
+    assert "/sourcebook/" in app.art_ctl.hero["source"].toString()
+
+
+def test_a_dropped_file_that_is_no_picture_says_why(window: Any, qtbot: Any,
+                                                    tmp_path: Path) -> None:
+    notes = tmp_path / "notes.png"
+    notes.write_text("not a picture")
+    evaluate(window, f"changeCover('{QUrl.fromLocalFile(str(notes)).toString()}') ?? 0")
+    qtbot.waitUntil(lambda: window.controller.art_ctl.problem != "")
+    assert window.controller.art_ctl.draft == {}
+    assert window.controller.settings_ctl.current.cover == "default"

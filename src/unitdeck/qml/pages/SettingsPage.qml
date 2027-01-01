@@ -41,7 +41,7 @@ FormCard.FormCardPage {
 
     component Picture: PictureChoice {
         gallery: page.art
-        onPicking: page.pick(slot)
+        onPicking: if (slot !== "cover") page.pick(slot)
     }
 
     FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Appearance") }
@@ -109,7 +109,15 @@ FormCard.FormCardPage {
         text: page.art.problem
     }
     Kit.FormCard {
-        Picture { slot: "cover"; name: i18n("Cover"); ratio: 3; visible: page.art.cover !== "none" }
+        Picture {
+            slot: "cover"
+            name: i18n("Cover")
+            ratio: 3
+            visible: page.art.cover !== "none"
+            note: page.art.cover === "own" ? i18n("Your picture") : page.art.cover === "default" ? i18n("From the deck")
+                : page.art.decks.find(deck => page.art.cover === "deck:" + deck.id)?.name ?? ""
+            onPicking: applicationWindow().changeCover("")
+        }
         FormCard.FormDelegateSeparator { visible: page.art.cover !== "none" }
         Picture { slot: "yours"; name: i18n("Your services") }
         FormCard.FormDelegateSeparator {}

@@ -5,6 +5,9 @@ pixels are limited before anything decodes it, and it has to decode. What is kep
 copy in the data folder, without the original's metadata, so the original can move or go. A copy
 that is missing or broken gives way to the deck's picture. The copies lie on top of whichever deck
 is chosen. Nothing here uses the network.
+
+A cover of the user's own is kept whole, as a draft first: only when its focus, the part that must
+stay visible, is set does it take the place of the old one.
 """
 
 from __future__ import annotations
@@ -22,9 +25,10 @@ from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QSize, Qt, Q
 from PySide6.QtGui import QColorSpace, QImage, QImageReader
 
 from unitdeck.core import decks, paths, shades
+from unitdeck.qt.colours import DATA, tinted
 from unitdeck.qt.i18n import languages, tr
 from unitdeck.qt.props import qt_property
-from unitdeck.qt.settings import SettingsController
+from unitdeck.qt.settings import SettingsController, region_of
 from unitdeck.qt.worker import CANCELLED, Worker
 
 log = logging.getLogger(__name__)
@@ -32,6 +36,10 @@ log = logging.getLogger(__name__)
 MAX_BYTES = 32 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 MIN_SIDE = 64
+COVER_SIZE = QSize(2400, 1600)
+COVER_SHAPES = (0.5, 4.0)
+DECK_COVER_ASPECT = 3.0
+DRAFT = "draft"
 QUALITY = 90
 
 
@@ -89,8 +97,7 @@ def read_file(path: Path) -> bytes:
     return data
 
 
-def decode(data: bytes, wanted: QSize) -> QImage:
-    """The picture, scaled down to cover ``wanted`` and cut to its shape around the middle."""
+def decode(data: bytes) -> QImage:
     kind = format_of(data)
     if kind is None:
         raise PictureError(tr("That is not a PNG, JPEG or WebP picture."))
@@ -112,10 +119,25 @@ def decode(data: bytes, wanted: QSize) -> QImage:
         raise PictureError(tr("The picture is broken."))
     if image.colorSpace().isValid():
         image.convertToColorSpace(QColorSpace(QColorSpace.NamedColorSpace.SRgb))
-    return fitted(image, wanted)
+    return image
+
+
+def whole(image: QImage) -> QImage:
+    """A cover: all of it, scaled down, but for the ends of a very long or very tall one."""
+    least, most = COVER_SHAPES
+    width, height = image.width(), image.height()
+    shape = QSize(min(width, round(height * most)), min(height, round(width / least)))
+    if shape != image.size():
+        image = image.copy((width - shape.width()) // 2, (height - shape.height()) // 2,
+                           shape.width(), shape.height())
+    if shape.width() <= COVER_SIZE.width() and shape.height() <= COVER_SIZE.height():
+        return image
+    return image.scaled(COVER_SIZE, Qt.AspectRatioMode.KeepAspectRatio,
+                        Qt.TransformationMode.SmoothTransformation)
 
 
 def fitted(image: QImage, wanted: QSize) -> QImage:
+    """Scaled down to cover ``wanted`` and cut to its shape around the middle."""
     shape = wanted.scaled(image.size(), Qt.AspectRatioMode.KeepAspectRatio)
     shape = shape.expandedTo(QSize(1, 1))
     middle = image.copy((image.width() - shape.width()) // 2,
@@ -138,7 +160,8 @@ def tone_of(image: QImage) -> str:
 def keep(source: Path, slot: str) -> Path:
     """Check a file the user picked and keep a copy for ``slot``. Blocking: runs on the worker."""
     place = SLOTS[slot]
-    image = decode(read_file(source), QSize(place.width, place.height))
+    image = decode(read_file(source))
+    image = whole(image) if slot == "cover" else fitted(image, QSize(place.width, place.height))
     content = QByteArray()
     buffer = QBuffer(content)
     buffer.open(QIODevice.OpenModeFlag.WriteOnly)
@@ -146,10 +169,11 @@ def keep(source: Path, slot: str) -> Path:
         raise PictureError(tr("The copy cannot be written."))
     data = bytes(content.data())
     folder = art_dir()
-    mark = hashlib.sha256(data).hexdigest()[:12]
+    mark, file = hashlib.sha256(data).hexdigest()[:12], place.file
     if slot == "cover":
         mark += f"-{tone_of(image)}"
-    target = folder / f"{place.file}-{mark}.webp"
+        file = DRAFT
+    target = folder / f"{file}-{mark}.webp"
     part = target.with_suffix(".part")
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -157,12 +181,12 @@ def keep(source: Path, slot: str) -> Path:
         part.replace(target)
     except OSError as error:
         raise PictureError(tr("The copy cannot be written: %1", error.strerror)) from error
-    forget(slot, but=target)
+    forget(file, but=target)
     return target
 
 
-def forget(slot: str, but: Path | None = None) -> None:
-    for old in art_dir().glob(f"{SLOTS[slot].file}-*"):
+def forget(file: str, but: Path | None = None) -> None:
+    for old in art_dir().glob(f"{file}-*"):
         if old != but:
             old.unlink(missing_ok=True)
 
@@ -189,6 +213,9 @@ class ArtController(QObject):
         self._own: dict[str, Path] = {}
         self._problem = ""
         self._busy = ""
+        self._draft: Path | None = None
+        self._aspects: dict[Path, float] = {}
+        self._frames: dict[str, Path] = {}
         for slot in SLOTS:
             if (path := own_picture(slot)) is not None:
                 self._own[slot] = path
@@ -210,9 +237,44 @@ class ArtController(QObject):
         job.then(partial(self._kept, slot), error=self._refused, finally_=self._ready)
 
     def _kept(self, slot: str, path: Path) -> None:
-        self._own[slot] = path
         if slot == "cover":
-            self._settings.setCover("own")
+            self._draft = path
+        else:
+            self._own[slot] = path
+
+    @Slot()
+    def adjustCover(self) -> None:
+        """Set the focus of the cover the user already has."""
+        self._draft = self._own.get("cover")
+        self._tell("")
+
+    @Slot(float, float, float, float)
+    def useDraft(self, left: float, top: float, right: float, bottom: float) -> None:
+        """The draft becomes the cover, with this part of it always visible."""
+        draft, self._draft = self._draft, None
+        if draft is None:
+            return
+        target = draft.with_name(draft.name.replace(DRAFT, SLOTS["cover"].file, 1))
+        try:
+            if target != draft:
+                draft.replace(target)
+                forget(SLOTS["cover"].file, but=target)
+        except OSError as error:
+            self._tell(tr("The copy cannot be written: %1", error.strerror))
+            return
+        self._own["cover"] = target
+        shares = (min(1.0, max(0.0, share)) for share in (left, top, right, bottom))
+        self._settings.set_own_cover(",".join(f"{share:.4f}" for share in shares))
+        self._tell("")
+
+    @Slot()
+    def dropDraft(self) -> None:
+        self._draft = None
+        try:
+            forget(DRAFT)
+        except OSError as error:
+            log.warning("%s", error)
+        self._tell("")
 
     def _refused(self, why: str) -> None:
         self._problem = "" if why == CANCELLED else why
@@ -231,7 +293,7 @@ class ArtController(QObject):
             return
         self._own.pop(slot, None)
         try:
-            forget(slot)
+            forget(SLOTS[slot].file)
         except OSError as error:
             log.warning("%s: %s", slot, error)
         if slot == "cover":
@@ -262,21 +324,56 @@ class ArtController(QObject):
             found["cover"] = [QUrl.fromLocalFile(str(self._own["cover"]))]
         elif choice == "none":
             found["cover"] = []
+        else:
+            found["cover"] = urls_of(self._cover_deck())["cover"]
         return found
 
-    def _cover_inks(self) -> dict[str, str]:
-        """The colours of the words on the cover, or nothing without a cover."""
-        choice, deck = self.cover_choice(), self._deck()
+    def _cover_deck(self) -> decks.Deck:
+        """The deck whose cover, or whose colours for a cover, are in use."""
+        return self._decks.get(self.cover_choice().removeprefix("deck:")) or self._deck()
+
+    def _hero(self) -> dict[str, object]:
+        """All the cover is drawn from, as one value: nothing without a cover."""
+        choice, deck = self.cover_choice(), self._cover_deck()
         if choice == "none":
             return {}
-        tone = deck.cover
         if choice == "own":
-            tone = "light" if self._own["cover"].stem.endswith("-light") else "dark"
-        return shades.cover_inks(deck.colours(tone))
+            focus = region_of(self._settings.current.cover_focus)
+            return self._scene(self._own["cover"], deck, focus)
+        return {"source": QUrl.fromLocalFile(str(deck.pictures["cover"][0])),
+                "aspect": DECK_COVER_ASPECT, "face": list(deck.face),
+                "figure": list(deck.figure), "calm": True, **self._dress(deck, deck.cover)}
 
-    def _cover_face(self) -> list[float]:
-        """Where the face is on the deck's own cover; nothing is known of the user's picture."""
-        return list(self._deck().face) if self.cover_choice() == "default" else []
+    def _scene(self, own: Path, deck: decks.Deck, focus: list[float]) -> dict[str, object]:
+        tone = "light" if own.stem.endswith("-light") else "dark"
+        return {"source": QUrl.fromLocalFile(str(own)), "aspect": self._aspect(own),
+                "face": focus, "figure": focus, "calm": False, **self._dress(deck, tone)}
+
+    def _dress(self, deck: decks.Deck, tone: str) -> dict[str, object]:
+        colours = deck.colours(tone)
+        name = f"{deck.id}-{tone}"
+        if name not in self._frames:
+            try:
+                self._frames[name] = tinted(name, shades.metal(colours.metal))
+            except OSError as error:
+                log.warning("the cover's frame keeps its drawn colours: %s", error)
+                self._frames[name] = DATA / "frames"
+        frame = QUrl.fromLocalFile(str(self._frames[name] / "cover.svg"))
+        return {"inks": shades.cover_inks(colours), "motes": deck.motes,
+                "metal": colours.metal, "frame": frame}
+
+    def _aspect(self, path: Path) -> float:
+        if path not in self._aspects:
+            size = QImageReader(str(path)).size()
+            self._aspects[path] = size.width() / size.height() if size.isValid() else 3.0
+        return self._aspects[path]
+
+    def _draft_scene(self) -> dict[str, object]:
+        if self._draft is None:
+            return {}
+        focus = region_of(self._settings.current.cover_focus)
+        return self._scene(self._draft, self._deck(),
+                           focus if self._draft == self._own.get("cover") else [])
 
     def _all_decks(self) -> list[dict[str, object]]:
         speaks = languages()
@@ -285,16 +382,20 @@ class ArtController(QObject):
 
     def cover_choice(self) -> str:
         choice = self._settings.current.cover
-        return "default" if choice == "own" and "cover" not in self._own else choice
+        gone = ("cover" not in self._own if choice == "own" else
+                choice.startswith("deck:") and choice.removeprefix("deck:") not in self._decks)
+        return "default" if gone else choice
 
     def _owned(self) -> list[str]:
         return [slot for slot in SLOTS if slot in self._own]
 
     pictures = qt_property(_pictures, dict, notify=changed)
-    coverInks = qt_property(_cover_inks, dict, notify=changed)
-    coverFace = qt_property(_cover_face, list, notify=changed)
+    hero = qt_property(_hero, dict, notify=changed)
+    draft = qt_property(_draft_scene, dict, notify=changed)
     decks = qt_property(_all_decks, list)
     deck = qt_property(lambda self: self._deck().id, str, notify=changed)
+    ownCover = qt_property(lambda self: QUrl.fromLocalFile(str(self._own["cover"]))
+                           if "cover" in self._own else QUrl(), QUrl, notify=changed)
     owned = qt_property(_owned, list, notify=changed)
     cover = qt_property(cover_choice, str, notify=changed)
     problem = qt_property(lambda self: self._problem, str, notify=changed)

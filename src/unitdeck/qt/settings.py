@@ -18,27 +18,42 @@ from unitdeck.qt.i18n import tr
 from unitdeck.qt.props import qt_property
 
 COLOURS = ("unitdeck", "plasma")
-COVERS = ("default", "own", "none")
+COVER = re.compile(r"default|own|none|deck:[a-z0-9-]{1,64}", re.ASCII)
 DECK = re.compile(r"[a-z0-9-]{0,64}", re.ASCII)
+EFFECTS = ("full", "subtle", "off")
+SHARE = r"(?:0(?:\.\d{1,4})?|1(?:\.0{1,4})?)"
+FOCUS = re.compile(rf"(?:{SHARE}(?:,{SHARE}){{3}})?", re.ASCII)
+
+
+def region_of(text: str) -> list[float]:
+    """Left, top, right and bottom as shares of a picture, or nothing."""
+    return [float(share) for share in text.split(",")] if text else []
 
 
 @dataclass(frozen=True)
 class Settings:
+    """The cover is the deck's ("default"), "own", "none", or another deck's ("deck:baroque");
+    cover_focus is what must stay visible of the user's own one, as region_of reads it."""
     refresh_seconds: int = 3  # how often unit states are polled
     journal_lines: int = 300  # log lines loaded when a unit is opened (and kept while following)
     show_transient: bool = False  # units the desktop creates at runtime, and missing ones
     colours: str = "unitdeck"
     cover: str = "default"
+    cover_focus: str = ""
     deck: str = ""
+    effects: str = "full"
 
     def validated(self) -> Settings:
         if not 1 <= self.refresh_seconds <= 300:
             raise ValueError(tr("The refresh interval must be within 1–300 seconds."))
         if not 50 <= self.journal_lines <= 5000:
             raise ValueError(tr("The log length must be within 50–5000 lines."))
-        if self.colours not in COLOURS or self.cover not in COVERS \
-                or not DECK.fullmatch(self.deck):
+        if self.colours not in COLOURS or not COVER.fullmatch(self.cover) \
+                or not DECK.fullmatch(self.deck) or self.effects not in EFFECTS:
             raise ValueError(tr("That is not one of the choices."))
+        focus = region_of(self.cover_focus) if FOCUS.fullmatch(self.cover_focus) else [1, 1, 0, 0]
+        if focus and not (focus[0] < focus[2] and focus[1] < focus[3]):
+            raise ValueError(tr("That is not a part of the picture."))
         return self
 
 
@@ -118,8 +133,16 @@ class SettingsController(QObject):
     def setCover(self, value: str) -> None:
         self._apply(cover=value)
 
+    def set_own_cover(self, focus: str) -> None:
+        self._apply(cover="own", cover_focus=focus)
+
+    @Slot(str)
+    def setEffects(self, value: str) -> None:
+        self._apply(effects=value)
+
     refreshSeconds = qt_property(lambda self: self.current.refresh_seconds, int, notify=changed)
     journalLines = qt_property(lambda self: self.current.journal_lines, int, notify=changed)
     showTransient = qt_property(lambda self: self.current.show_transient, bool, notify=changed)
     colours = qt_property(lambda self: self.current.colours, str, notify=changed)
+    effects = qt_property(lambda self: self.current.effects, str, notify=changed)
     problem = qt_property(lambda self: self._problem, str, notify=problemChanged)

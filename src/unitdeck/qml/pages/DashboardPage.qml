@@ -26,6 +26,11 @@ Kirigami.ScrollablePage {
             onTriggered: page.services.refresh()
         },
         Kirigami.Action {
+            objectName: "changePicture"
+            text: i18n("Change Picture"); icon.name: "insert-image"
+            onTriggered: page.window.changeCover("")
+        },
+        Kirigami.Action {
             text: i18n("Reload Unit Files"); icon.name: "document-revert"
             displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: page.services.daemonReload("all")
@@ -38,6 +43,7 @@ Kirigami.ScrollablePage {
     bottomPadding: Kirigami.Units.gridUnit
 
     readonly property var pictures: app.art.pictures
+    property alias cover: cover
     readonly property string news: {
         if (!services.ready)
             return i18n("Asking systemd…");
@@ -128,6 +134,7 @@ Kirigami.ScrollablePage {
         spacing: Kirigami.Units.largeSpacing
 
         Cover {
+            id: cover
             objectName: "cover"
             Layout.fillWidth: true
             title: page.title
@@ -135,13 +142,33 @@ Kirigami.ScrollablePage {
             tone: !page.services.ready ? "warn" : page.services.failedCount > 0 ? "bad" : "good"
             actions: page.actions
             drawer: page.window.globalDrawer
-            pictures: page.pictures
-            inks: page.app.art.coverInks
-            face: page.app.art.coverFace
-            calm: page.app.art.cover === "default"
+            scene: page.app.art.hero
             compact: page.window.compact
             gallery: page.app.art
 
+            DropArea {
+                parent: page.cover
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onEntered: drag => drag.accepted = drag.hasUrls && drag.urls.length === 1
+                onDropped: drop => page.window.changeCover(drop.urls[0])
+                Rectangle {
+                    anchors.fill: parent
+                    visible: parent.containsDrag
+                    radius: page.cover.radius
+                    color: Qt.alpha(page.cover.color, 0.88)
+                    border.width: Kit.Look.ringWidth * 1.5
+                    border.color: Kirigami.Theme.highlightColor
+                    Kirigami.Heading {
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, parent.width - Kirigami.Units.gridUnit * 2)
+                        text: i18n("Drop to use it as the cover")
+                        level: 2
+                        wrapMode: Text.Wrap
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
             Count {
                 small: page.window.compact
                 value: page.services.runningCount
