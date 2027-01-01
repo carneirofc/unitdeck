@@ -3,7 +3,9 @@
   "names": {"pt_BR": "Aquarela"},
   "order": 2,
   "cover": "light",
-  "face": [0.73, 0.0, 0.9, 0.47],
+  "face": [0.743, 0.11, 0.873, 0.475],
+  "figure": [0.722, 0, 0.882, 0.85],
+  "motes": "blots",
   "dark": {"ground": "#201a28", "surface": "#2b2434", "accent": "#c6a3e2", "text": "#f2e9da", "metal": "#b49a7a"},
   "light": {"ground": "#ecdfca", "surface": "#faf4e8", "accent": "#6a3f92", "text": "#2b2332", "metal": "#6b533f"}
 }

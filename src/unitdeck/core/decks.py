@@ -5,7 +5,9 @@
       "names": {"pt_BR": "Aquarela"},
       "order": 2,
       "cover": "light",
-      "face": [0.73, 0.19, 0.9, 0.6],
+      "face": [0.74, 0.11, 0.87, 0.47],
+      "figure": [0.72, 0.0, 0.88, 0.84],
+      "motes": "blots",
       "dark": {"ground": "#201a28", "surface": "#2b2434", "accent": "#c6a3e2",
                "text": "#f2e9da", "metal": "#b49a7a"},
       "light": {"ground": "#ecdfca", "surface": "#faf4e8", "accent": "#6a3f92",
@@ -15,8 +17,10 @@
 ``dark`` and ``light`` are the window's colours on a dark and on a light desktop; ``metal`` is
 what the cards' frames are made of. ``cover`` says which of them the cover picture goes with:
 "light" for a pale one with dark text on it. ``face`` is what words and buttons must never cover
-on the cover picture, as shares of its width and height: left, top, right, bottom. The lowest
-``order`` is the deck a new user gets. ``names`` and ``face`` are optional.
+on the cover picture, as shares of its width and height: left, top, right, bottom. ``figure`` is
+what the cover shows whole where there is room, the face and the cards in the hands for example.
+``motes`` is what drifts over the cover: "wisps", "blots", "glow" or "ash". The lowest ``order`` is
+the deck a new user gets. ``names``, ``face``, ``figure`` and ``motes`` are optional.
 
 The pictures are cover.webp, suit-yours.webp, suit-package.webp, suit-generated.webp,
 suit-transient.webp and card-back.webp. A suit may have more: suit-yours-2.webp and so on.
@@ -44,7 +48,8 @@ MAX_BYTES = 16 * 1024
 MAX_NAME = 40
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*", re.ASCII)
 LANGUAGE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?", re.ASCII)
-KEYS = {"name", "names", "order", "cover", "face", "dark", "light"}
+KEYS = {"name", "names", "order", "cover", "face", "figure", "motes", "dark", "light"}
+MOTES = ("", "wisps", "blots", "glow", "ash")
 ACCENT_CONTRAST = 3.0
 FILES = {
     "cover": "cover",
@@ -69,6 +74,8 @@ class Deck:
     order: int
     cover: str
     face: tuple[float, ...]
+    figure: tuple[float, ...]
+    motes: str
     dark: Colours
     light: Colours
     pictures: Mapping[str, tuple[Path, ...]]
@@ -99,12 +106,18 @@ def load(folder: Path) -> Deck:
         raise DeckError('cover must be "dark" or "light"')
     if not isinstance(names, dict) or not all(LANGUAGE.fullmatch(key) for key in names):
         raise DeckError("names must map languages, such as pt_BR, to names")
+    if raw.get("motes", "") not in MOTES:
+        raise DeckError(f"motes must be one of {', '.join(MOTES[1:])}")
+    face = _region("face", raw.get("face", []))
+    figure = _region("figure", raw.get("figure", [])) or face
+    if figure != face and not (face and contains(figure, face)):
+        raise DeckError("figure must have the face inside")
     dark, light = _colours(raw, "dark"), _colours(raw, "light")
     if not is_dark(dark) or is_dark(light):
         raise DeckError("dark needs a ground darker than its text, and light the reverse")
     return Deck(folder.name, _name(raw.get("name")),
                 {key: _name(value) for key, value in names.items()}, order, cover,
-                _face(raw.get("face", [])), dark, light,
+                face, figure, raw.get("motes", ""), dark, light,
                 {slot: _pictures(folder, file, slot in SUITS) for slot, file in FILES.items()})
 
 
@@ -127,13 +140,18 @@ def _name(value: object) -> str:
     return value.strip()
 
 
-def _face(value: object) -> tuple[float, ...]:
+def contains(outer: Sequence[float], inner: Sequence[float]) -> bool:
+    return (outer[0] <= inner[0] and outer[1] <= inner[1]
+            and outer[2] >= inner[2] and outer[3] >= inner[3])
+
+
+def _region(name: str, value: object) -> tuple[float, ...]:
     if value == []:
         return ()
     if (not isinstance(value, list) or len(value) != 4
             or not all(type(share) in (int, float) and 0 <= share <= 1 for share in value)
             or not (value[0] < value[2] and value[1] < value[3])):
-        raise DeckError("face must be four shares from 0 to 1: left, top, right, bottom")
+        raise DeckError(f"{name} must be four shares from 0 to 1: left, top, right, bottom")
     return tuple(map(float, value))
 
 
