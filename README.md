@@ -65,13 +65,20 @@ speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
   scaled copy in `~/.local/share/unitdeck/art`, so the original can go. Your pictures stay when you
   change the deck; each can be reset, or all at once.
 
+- **Picture effects**: *Full* lets light and a few motes drift over the cover, tilts a card under the
+  pointer or the focus, deals the cards when the dashboard first opens, and turns a card over when
+  its service fails or recovers. With *Subtle* nothing moves by itself, and *Off* keeps the pictures
+  still. Nothing moves while the window is not in use or the cover is out of sight. Without animations
+  in Plasma, or without a graphics card, the effects are off.
+
 **Adding a deck** takes a folder in `src/unitdeck/data/art/` and no code: `cover.webp`
 (2400x800; the left half calm, as the title stands there, and nothing important outside the
 middle 500 pixels of height), `suit-yours.webp`, `suit-package.webp`, `suit-generated.webp`,
 `suit-transient.webp` and `card-back.webp` (750x1050 each, the subject in the middle 60 %, no text
 and no frame), and a `deck.json` with the name, five colours for each kind of desktop and, when the
 cover shows somebody, where the `face` is (title, counts and buttons keep off it at every width) and
-the `figure`, shown whole where there is room.
+the `figure`, shown whole where there is room. `motes` says what drifts over it: `wisps`, `blots`,
+`glow` or `ash`.
 A suit may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format
 is described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
 why. `scripts/decks.sh` checks finished pictures (names, sizes, weight, no metadata) and copies them
@@ -108,6 +115,7 @@ Built from the [claude-instructions](https://github.com/carneirofc/claude-instru
     scripts/dev.sh python scripts/screenshots.py   # retake docs/screenshots from invented services
     scripts/icon.sh                    # the icon's sizes from art/icon (needs ImageMagick)
     scripts/decks.sh FOLDER            # check finished deck pictures and copy them in
+    scripts/shaders.sh                 # compile the window's shaders after changing one
     scripts/dev.sh python scripts/frames.py   # redraw the cards' frames as brush strokes
     scripts/i18n.sh update             # refresh po/ after changing strings
     scripts/package.sh -si             # build the pacman package from HEAD and install it

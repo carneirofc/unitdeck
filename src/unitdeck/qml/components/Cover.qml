@@ -16,6 +16,7 @@ Rectangle {
     property QtObject gallery: null
     property bool compact: false
     property bool still: false
+    property bool seen: true
     default property alias counts: row.data
 
     readonly property var inks: scene.inks ?? ({})
@@ -33,6 +34,14 @@ Rectangle {
     readonly property real chin: edge + stage.chin
     readonly property rect portrait: bare ? Qt.rect(0, 0, 0, 0)
         : Qt.rect(edge + stage.portrait.x, edge + stage.portrait.y, stage.portrait.width, stage.portrait.height)
+
+    property var last: ({})
+    onSceneChanged: {
+        past.sourceComponent = null;
+        if (!still && Kit.Look.motion > 0 && visible && last.source && scene.source && last.source !== scene.source)
+            past.sourceComponent = before;
+        last = scene;
+    }
 
     Kirigami.Theme.inherit: false
     Kirigami.Theme.backgroundColor: inks.ground ?? parent.Kirigami.Theme.backgroundColor
@@ -66,6 +75,29 @@ Rectangle {
         visible: !cover.bare
         scene: cover.scene
         ground: cover.color
+        alive: !cover.still
+        seen: cover.seen
+    }
+    Loader {
+        id: past
+        anchors.fill: stage
+        sourceComponent: null
+    }
+    Component {
+        id: before
+        Stage {
+            readonly property bool opposite: Math.abs(Kit.Look.luminance(ground) - Kit.Look.luminance(cover.color)) > 0.2
+            Component.onCompleted: scene = cover.last
+            ground: scene.inks?.ground ?? cover.color
+            NumberAnimation on opacity {
+                running: stage.ready
+                from: 1
+                to: 0
+                duration: Kirigami.Units.veryLongDuration
+                easing.type: Easing.InOutQuad
+                onFinished: past.sourceComponent = null
+            }
+        }
     }
     BorderImage {
         width: parent.width * 2
@@ -78,8 +110,11 @@ Rectangle {
         asynchronous: true
     }
 
+    readonly property real legible: past.item?.opposite ? Math.max(0, 1 - past.item.opacity * 1.4) : 1
+
     GridLayout {
         id: words
+        opacity: cover.legible
         objectName: "coverWords"
         x: cover.bare ? 0 : cover.pad
         y: cover.perch + Math.round((cover.height - cover.perch - height) / 2)
@@ -144,6 +179,7 @@ Rectangle {
     }
     CoverTools {
         id: tools
+        opacity: cover.legible
         objectName: "coverTools"
         x: parent.width - width - cover.inset
         y: !upright && !cover.beside ? cover.inset : Math.round(((cover.perch > 0 ? cover.perch : parent.height) - height) / 2)

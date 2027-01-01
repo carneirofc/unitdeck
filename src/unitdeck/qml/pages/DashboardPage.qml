@@ -74,6 +74,41 @@ Kirigami.ScrollablePage {
         }
     }
 
+    // The cards are dealt once, when the page first has them and the window is in use. A window
+    // that is not gets them at once, after a moment.
+    property bool dealt: false
+    readonly property bool dealing: Kit.Look.motion > 1
+    onDealingChanged: if (!dealing) dealt = true
+    Component.onCompleted: dealt = !dealing
+    property real table: 0
+    readonly property bool ready: services.loaded && !dealt
+
+    function endDealing(): void {
+        dealt = true;
+    }
+
+    function dealtOf(place: int): real {
+        if (dealt)
+            return 1;
+        const through = Math.max(0, Math.min(1, table - Math.min(place, 11) * 0.2));
+        return 1 - Math.pow(1 - through, 3);
+    }
+
+    NumberAnimation {
+        running: page.ready && Kit.Look.lively
+        target: page
+        property: "table"
+        from: 0
+        to: 3.2
+        duration: Kirigami.Units.longDuration * 6
+        onStopped: Qt.callLater(page.endDealing)
+    }
+    Timer {
+        running: page.ready && !Kit.Look.lively
+        interval: Kirigami.Units.longDuration
+        onTriggered: page.dealt = true
+    }
+
     function takeFocus(): void {
         if (cameFrom)
             cameFrom.forceActiveFocus(Qt.TabFocusReason);
@@ -94,6 +129,7 @@ Kirigami.ScrollablePage {
 
     component Cards: Hand {
         id: cards
+        property int before: 0
         room: spread.width
         cardWidth: spread.cardWidth
         columns: spread.columns
@@ -103,6 +139,8 @@ Kirigami.ScrollablePage {
         Component {
             id: large
             ServiceCard {
+                required property int index
+                dealt: page.dealtOf(cards.before + index)
                 width: cards.leafWidth
                 height: cards.leafHeight
                 landscape: cards.landscape
@@ -143,6 +181,8 @@ Kirigami.ScrollablePage {
             actions: page.actions
             drawer: page.window.globalDrawer
             scene: page.app.art.hero
+            seen: page.visible && page.Kirigami.ColumnView.inViewport
+                && page.flickable.contentY < y + height
             compact: page.window.compact
             gallery: page.app.art
 
@@ -231,12 +271,15 @@ Kirigami.ScrollablePage {
                 title: i18n("Pinned")
                 alone: !spread.shared
                 halved: spread.halved
+                before: needing.count
                 model: page.services.pinned
                 bottomPadding: Kirigami.Units.gridUnit
             }
             Cards {
                 id: yours
+                objectName: "yourCards"
                 title: i18n("Your services")
+                before: needing.count + pins.count
                 model: page.services.custom
                 bottomPadding: Kirigami.Units.gridUnit
             }

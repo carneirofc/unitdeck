@@ -58,7 +58,7 @@ Kirigami.Page {
     actions: [
         Kirigami.Action {
             text: page.row.canStop ? i18n("Stop") : i18n("Start")
-            icon.name: page.row.canStop ? "media-playback-stop" : "media-playback-start"
+            icon.source: Qt.resolvedUrl("../../data/signs/" + (page.row.canStop ? "stop" : "start") + ".svg")
             enabled: page.hasUnit && !page.row.busy && (page.row.canStop || page.row.canStart)
             displayHint: Kirigami.DisplayHint.KeepVisible | Kirigami.DisplayHint.IconOnly
             onTriggered: page.request(page.row.canStop ? "stop" : "start")

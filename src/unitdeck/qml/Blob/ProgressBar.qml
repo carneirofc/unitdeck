@@ -40,7 +40,7 @@ T.ProgressBar {
         }
 
         NumberAnimation on phase {
-            running: control.indeterminate && control.visible && Kirigami.Units.longDuration > 0
+            running: control.indeterminate && control.visible && Kirigami.Units.longDuration > 1
             from: 0
             to: 2
             duration: Kirigami.Units.humanMoment

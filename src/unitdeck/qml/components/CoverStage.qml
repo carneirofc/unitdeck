@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
+import Blob.Kit as Kit
 
 Item {
     id: stage
@@ -14,6 +15,8 @@ Item {
     property real rest: height
     property real perch: 0
     property real slack: 0
+    property bool alive: false
+    property bool seen: true
 
     readonly property var face: scene.face ?? []
     readonly property var figure: scene.figure ?? []
@@ -48,53 +51,83 @@ Item {
 
     clip: true
 
-    ArtPicture {
-        id: art
-        readonly property real full: Math.max((stage.width + stage.slack * 2) / stage.aspect, stage.height)
-        readonly property real space: stage.pose === "above" ? stage.perch : stage.height
-        readonly property real middle: stage.pose === "hidden" ? 0.5 : (stage.kept[1] + stage.kept[3]) / 2
-        height: Math.ceil(stage.pose === "beside" ? Math.min(full, stage.fit(stage.kept, stage.rest, stage.till - stage.from))
-            : stage.pose === "above" ? Math.max(stage.perch, stage.fit(stage.kept, stage.chin, stage.till))
-            : stage.pose === "hidden" ? Math.max(full, stage.width / stage.aspect / stage.face[0])
-            : full)
-        width: height * stage.aspect
-        x: {
-            const right = stage.width + stage.slack - width;
-            if (stage.pose === "beside")
-                return stage.between(stage.from - stage.kept[0] * width, right, stage.till - stage.kept[2] * width);
-            if (stage.pose === "above") {
-                const centred = (stage.till - (stage.kept[0] + stage.kept[2]) * width) / 2;
-                return right < -stage.slack ? stage.between(right, centred, -stage.slack) : centred;
+    Item {
+        id: picture
+        x: light.item?.lean ?? 0
+        width: parent.width
+        height: parent.height
+
+        ArtPicture {
+            id: art
+            readonly property real full: Math.max((stage.width + stage.slack * 2) / stage.aspect, stage.height)
+            readonly property real space: stage.pose === "above" ? stage.perch : stage.height
+            readonly property real middle: stage.pose === "hidden" ? 0.5 : (stage.kept[1] + stage.kept[3]) / 2
+            height: Math.ceil(stage.pose === "beside" ? Math.min(full, stage.fit(stage.kept, stage.rest, stage.till - stage.from))
+                : stage.pose === "above" ? Math.max(stage.perch, stage.fit(stage.kept, stage.chin, stage.till))
+                : stage.pose === "hidden" ? Math.max(full, stage.width / stage.aspect / stage.face[0])
+                : full)
+            width: height * stage.aspect
+            x: {
+                const right = stage.width + stage.slack - width;
+                if (stage.pose === "beside")
+                    return stage.between(stage.from - stage.kept[0] * width, right, stage.till - stage.kept[2] * width);
+                if (stage.pose === "above") {
+                    const centred = (stage.till - (stage.kept[0] + stage.kept[2]) * width) / 2;
+                    return right < -stage.slack ? stage.between(right, centred, -stage.slack) : centred;
+                }
+                return stage.pose === "hidden" ? 0 : Math.round((stage.width - width) / 2);
             }
-            return stage.pose === "hidden" ? 0 : Math.round((stage.width - width) / 2);
+            y: Math.min(0, Math.max(space - height, (stage.pose === "above" ? stage.chin : space) / 2 - middle * height))
+            slot: "cover"
+            ratio: stage.aspect
+            pictures: ({ cover: stage.scene.source ? [stage.scene.source] : [] })
+            gallery: stage.gallery
+            fades: false
         }
-        y: Math.min(0, Math.max(space - height, (stage.pose === "above" ? stage.chin : space) / 2 - middle * height))
-        slot: "cover"
-        ratio: stage.aspect
-        pictures: ({ cover: stage.scene.source ? [stage.scene.source] : [] })
-        gallery: stage.gallery
+        Loader {
+            id: light
+            x: -picture.x
+            width: parent.width
+            height: parent.height
+            active: stage.alive && !!stage.scene.source && Kit.Look.motion > 0
+            sourceComponent: CoverLight {
+                host: stage
+                running: Kit.Look.moving && stage.seen && stage.visible
+                pointer: Qt.point(hover.point.position.x - stage.x, hover.point.position.y - stage.y)
+                beam: hover.hovered ? 1 : 0
+                lean: !hover.hovered || stage.pose === "hidden" ? 0
+                    : stage.slack * (1 - 2 * stage.between(0, hover.point.position.x / Math.max(1, stage.width), 1))
+                Behavior on beam { NumberAnimation { duration: Kirigami.Units.veryLongDuration; easing.type: Easing.InOutQuad } }
+                Behavior on lean { SmoothedAnimation { velocity: -1; duration: Kirigami.Units.veryLongDuration } }
+            }
+        }
+        Rectangle {
+            x: art.x - 1
+            width: Math.round(Math.max(Kirigami.Units.gridUnit * 2, stage.posed ? stage.face[0] * art.width * 0.8 : 0))
+            height: parent.height
+            visible: art.x > 0
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: stage.ground }
+                GradientStop { position: 1; color: Qt.alpha(stage.ground, 0) }
+            }
+        }
+        Rectangle {
+            x: art.x + art.width + 1 - width
+            width: Math.round(Math.max(Kirigami.Units.gridUnit * 2, stage.posed ? (1 - stage.face[2]) * art.width * 0.8 : 0))
+            height: parent.height
+            visible: art.x + art.width < stage.width
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Qt.alpha(stage.ground, 0) }
+                GradientStop { position: 1; color: stage.ground }
+            }
+        }
     }
-    Rectangle {
-        x: art.x - 1
-        width: Math.round(Math.max(Kirigami.Units.gridUnit * 2, stage.posed ? stage.face[0] * art.width * 0.8 : 0))
-        height: parent.height
-        visible: art.x > 0
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: stage.ground }
-            GradientStop { position: 1; color: Qt.alpha(stage.ground, 0) }
-        }
-    }
-    Rectangle {
-        x: art.x + art.width + 1 - width
-        width: Math.round(Math.max(Kirigami.Units.gridUnit * 2, stage.posed ? (1 - stage.face[2]) * art.width * 0.8 : 0))
-        height: parent.height
-        visible: art.x + art.width < stage.width
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(stage.ground, 0) }
-            GradientStop { position: 1; color: stage.ground }
-        }
+    HoverHandler {
+        id: hover
+        parent: stage.parent
+        enabled: stage.alive && Kit.Look.motion > 0
     }
     Rectangle {
         anchors.fill: parent

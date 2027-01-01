@@ -100,6 +100,18 @@ ServiceButton {
         }
         Loader {
             anchors.fill: parent
+            active: Kit.Look.motion > 0 && (tile.near || tile.moving)
+            sourceComponent: Sheen {
+                button: tile
+                metalwork: leaf.image
+                metal: false
+                leaf: width
+                paint: Qt.rect(leaf.x, leaf.y, leaf.width, leaf.height)
+                onPresenceChanged: tile.moving = presence > 0
+            }
+        }
+        Loader {
+            anchors.fill: parent
             active: tile.open && tile.hidden !== ""
             sourceComponent: Item {
                 QQC2.ToolTip.text: tile.hidden

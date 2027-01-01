@@ -13,6 +13,7 @@ from typing import Any
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtDBus import QDBusConnection
 from PySide6.QtGui import QWindow
+from PySide6.QtQuick import QQuickWindow
 
 from unitdeck import APP_ID, APP_NAME, DISPLAY_NAME, __version__
 from unitdeck.core import decks, paths
@@ -22,6 +23,7 @@ from unitdeck.qt import desktop, signals, style
 from unitdeck.qt.art import ArtController
 from unitdeck.qt.colours import Colours
 from unitdeck.qt.details import DetailsController
+from unitdeck.qt.effects import Effects
 from unitdeck.qt.i18n import tr
 from unitdeck.qt.props import qt_property
 from unitdeck.qt.services import ServicesController
@@ -47,6 +49,7 @@ class AppController(QObject):
         self.settings_ctl = SettingsController(self)
         found = decks.find()
         self.colours = Colours(self.settings_ctl, found, self)
+        self.effects_ctl = Effects(self.settings_ctl, self)
         self.art_ctl = ArtController(worker, self.settings_ctl, found, self)
         # sqlite objects belong to the thread that made them: the store lives on the serial lane.
         self.store = worker.serial(lambda: Store(paths.data_dir() / f"{APP_NAME}.sqlite"))
@@ -71,12 +74,15 @@ class AppController(QObject):
     def start(self, window: QWindow | None) -> None:
         if window is not None:
             self._notifier = desktop.Notifier(window)
+        if isinstance(window, QQuickWindow):
+            self.effects_ctl.watch(window)
         self.services_ctl.start()
         for manager in self._signals.values():
             manager.watch()
 
     def closing(self) -> None:
         """Before the engine goes: stop what would call back into a dying UI."""
+        self.effects_ctl.closing()
         self.details_ctl.closing()
         self.services_ctl.closing()
         for name, value in self.services_ctl.filters().items():
@@ -149,6 +155,7 @@ class AppController(QObject):
     settings = qt_property(lambda self: self.settings_ctl, QObject)
     art = qt_property(lambda self: self.art_ctl, QObject)
     look = qt_property(lambda self: self.colours, QObject)
+    effects = qt_property(lambda self: self.effects_ctl, QObject)
     aboutData = qt_property(_about, dict)
     displayFont = qt_property(lambda self: style.display_font(), str)
     iconSource = qt_property(lambda self: desktop.app_icon_source(), str)

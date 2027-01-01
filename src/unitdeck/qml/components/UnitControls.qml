@@ -31,7 +31,7 @@ RowLayout {
         visible: !controls.busy
         enabled: controls.canStop || controls.canStart
         text: controls.canStop ? i18n("Stop") : i18n("Start")
-        icon.name: controls.canStop ? "media-playback-stop" : "media-playback-start"
+        icon.source: Qt.resolvedUrl("../../data/signs/" + (controls.canStop ? "stop" : "start") + ".svg")
         display: QQC2.AbstractButton.IconOnly
         focusPolicy: controls.tabStops ? Qt.StrongFocus : Qt.NoFocus
         QQC2.ToolTip.text: text

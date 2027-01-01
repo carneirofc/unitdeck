@@ -96,6 +96,27 @@ FormCard.FormCardPage {
             checked: page.art.cover !== "none"
             onToggled: page.settings.setCover(!checked ? "none" : page.art.owned.includes("cover") ? "own" : "default")
         }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormComboBoxDelegate {
+            objectName: "effects"
+            readonly property var levels: ["full", "subtle", "off"]
+            text: i18n("Picture effects")
+            description: !page.app.effects.graphics ? i18n("Off: this computer draws without a graphics card.")
+                : Kirigami.Units.longDuration <= 1 ? i18n("Off: animations are turned off in Plasma.")
+                : [i18n("Light and motes drift over the cover, and cards tilt, are dealt and turn over."),
+                   i18n("Pictures answer the pointer and the focus. Nothing moves by itself."),
+                   i18n("Pictures stay still.")][currentIndex]
+            displayMode: FormCard.FormComboBoxDelegate.ComboBox
+            textRole: "text"
+            valueRole: "value"
+            model: [
+                { value: "full", text: i18n("Full") },
+                { value: "subtle", text: i18n("Subtle") },
+                { value: "off", text: i18nc("picture effects", "Off") }
+            ]
+            currentIndex: levels.indexOf(page.settings.effects)
+            onActivated: page.settings.setEffects(currentValue)
+        }
     }
 
     FormCard.FormHeader { maximumWidth: Kirigami.Units.gridUnit * 40; title: i18n("Pictures") }

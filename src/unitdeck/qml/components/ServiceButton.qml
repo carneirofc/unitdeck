@@ -32,6 +32,7 @@ T.AbstractButton {
     property UnitControls controls: null
     property bool held: false
     readonly property bool near: enabled && (hovered || activeFocus || highlighted || held)
+    property bool moving: false
     property bool open: near
     onNearChanged: near ? settle() : Qt.callLater(settle)
     readonly property bool ringed: visualFocus || highlighted || chosen

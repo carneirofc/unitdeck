@@ -36,7 +36,7 @@ Item {
             Layout.preferredHeight: content.control.icon.height
             visible: content.pictured
             source: content.picture
-            isMask: !Qt.colorEqual(content.ink, Kirigami.Theme.textColor)
+            isMask: content.control.icon.name === "" || !Qt.colorEqual(content.ink, Kirigami.Theme.textColor)
             color: Qt.colorEqual(content.control.icon.color, "transparent") ? content.ink : content.control.icon.color
         }
         Text {

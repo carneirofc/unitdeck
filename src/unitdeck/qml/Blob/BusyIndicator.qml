@@ -6,7 +6,7 @@ import Blob.Kit
 T.BusyIndicator {
     id: control
 
-    readonly property bool moving: running && visible && Kirigami.Units.longDuration > 0
+    readonly property bool moving: running && visible && Kirigami.Units.longDuration > 1
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: implicitContentHeight + topPadding + bottomPadding

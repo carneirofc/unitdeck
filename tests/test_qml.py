@@ -4,6 +4,7 @@ warning, and behaves."""
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
@@ -28,6 +29,7 @@ from PySide6.QtGui import (
     QGuiApplication,
     QIcon,
     QImage,
+    QWindow,
 )
 from PySide6.QtQml import (
     QQmlApplicationEngine,
@@ -42,7 +44,7 @@ from tests.fakes import FakeSystemd, FakeUnit
 from unitdeck.app import QML_MAIN
 from unitdeck.core import decks
 from unitdeck.core.systemd import Scope, Systemd, Unit
-from unitdeck.qt import i18n, style
+from unitdeck.qt import effects, i18n, style
 from unitdeck.qt.controller import AppController
 from unitdeck.qt.services import row_of
 from unitdeck.qt.worker import Worker
@@ -672,9 +674,10 @@ def test_a_card_shows_its_buttons_to_the_keyboard_too(window: Any, qtbot: Any) -
 
 
 def test_no_animation_has_a_length_of_its_own() -> None:
-    """Kirigami's durations are zero when the user turns animations off; a number would not be."""
+    """Kirigami's durations are 1 when the user turns animations off; a number would stay."""
     for path in QML_MAIN.parent.rglob("*.qml"):
         assert not re.search(r"duration:\s*[1-9]", path.read_text()), path
+        assert not re.search(r"Duration\s*(>|===?)\s*0", path.read_text()), f"{path}: it is 1"
 
 
 @pytest.mark.parametrize("width", [1300, 760, 420])
@@ -900,3 +903,154 @@ def test_a_dropped_file_that_is_no_picture_says_why(window: Any, qtbot: Any,
     qtbot.waitUntil(lambda: window.controller.art_ctl.problem != "")
     assert window.controller.art_ctl.draft == {}
     assert window.controller.settings_ctl.current.cover == "default"
+
+
+@pytest.fixture
+def a_graphics_card(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tests draw without one; this lets the effects run all the same, without shaders."""
+    monkeypatch.setattr(effects, "likely", lambda: True)
+    monkeypatch.setattr(effects.Effects, "watch", lambda self, window: None)
+
+
+def motion(window: Any) -> int:
+    return evaluate(window, "Kit.Look.motion")
+
+
+def light(window: Any) -> QQuickItem:
+    return next(i for i in items(by_name(window, "cover"))
+                if i.metaObject().className().startswith("CoverLight"))
+
+
+def drifts(window: Any, qtbot: Any) -> bool:
+    before = light(window).property("time")
+    qtbot.wait(300)
+    return light(window).property("time") > before
+
+
+def test_without_a_graphics_card_nothing_moves(window: Any) -> None:
+    assert window.controller.settings_ctl.current.effects == "full"
+    assert motion(window) == 0
+    assert evaluate(window, "pageStack.currentItem.dealt")
+    assert not [i for i in items(window) if i.metaObject().className().startswith("CoverLight")]
+
+
+def test_the_cover_drifts_only_with_full_effects(a_graphics_card: None, window: Any,
+                                                 qtbot: Any) -> None:
+    window.requestActivate()
+    qtbot.waitUntil(window.isActive)
+    settings = window.controller.settings_ctl
+    qtbot.waitUntil(lambda: drifts(window, qtbot))
+    settings.setEffects("subtle")
+    assert motion(window) == 1
+    assert not drifts(window, qtbot)
+    settings.setEffects("off")
+    assert motion(window) == 0
+
+
+@pytest.fixture
+def animations_off_in_plasma(xdg: Path) -> None:
+    config = Path(os.environ["XDG_CONFIG_HOME"])
+    config.mkdir(parents=True, exist_ok=True)
+    (config / "kdeglobals").write_text("[KDE]\nAnimationDurationFactor=0\n")
+
+
+def test_plasmas_animation_speed_at_zero_means_off(
+        animations_off_in_plasma: None, a_graphics_card: None, window: Any) -> None:
+    assert evaluate(window, "Kirigami.Units.longDuration") <= 1
+    assert window.controller.effects_ctl.level == 2
+    assert motion(window) == 0
+
+
+@pytest.mark.parametrize("case", ["scrolled away", "another page", "not in use", "hidden"])
+def test_the_cover_rests_when_nobody_sees_it(a_graphics_card: None, window: Any, qtbot: Any,
+                                             case: str) -> None:
+    window.requestActivate()
+    window.resize(QSize(1000, 500))
+    qtbot.waitUntil(window.isActive)
+    qtbot.waitUntil(lambda: drifts(window, qtbot))
+    other = QWindow()
+    still = light(window)
+    if case == "scrolled away":
+        evaluate(window, "pageStack.currentItem.flickable.contentY = 420")
+    elif case == "another page":
+        window.showPage("library")
+    elif case == "not in use":
+        other.show()
+        other.requestActivate()
+        qtbot.waitUntil(lambda: not window.isActive())
+    else:
+        window.hide()
+    qtbot.wait(50)
+    before = still.property("time")
+    qtbot.wait(300)
+    assert still.property("time") == before
+    if case == "scrolled away":
+        evaluate(window, "pageStack.currentItem.flickable.contentY = 0")
+        assert drifts(window, qtbot)
+
+
+def moving(window: Any) -> set[str]:
+    return {i.property("key") for i in items(window)
+            if i.metaObject().className().startswith("ServiceCard") and i.property("moving")}
+
+
+def test_the_cards_are_dealt_once_and_turn_over_when_a_service_fails(
+        a_graphics_card: None, window: Any, qtbot: Any, fake: FakeSystemd) -> None:
+    window.requestActivate()
+    qtbot.waitUntil(window.isActive)
+    page = "pageStack.currentItem."
+    assert not evaluate(window, page + "dealt")
+    qtbot.waitUntil(lambda: evaluate(window, page + "dealt"))
+    services = window.controller.services_ctl
+    services.refresh()
+    qtbot.wait(100)
+    assert evaluate(window, page + "table") >= 3
+    assert not moving(window)
+    window.controller.settings_ctl.setEffects("off")
+    window.controller.settings_ctl.setEffects("full")
+    assert evaluate(window, page + "dealt")
+
+    def painting() -> float:
+        card = next(i for i in items(by_name(window, "yourCards"))
+                    if i.property("key") == "user/syncthing.service")
+        return next(i for i in items(card)
+                    if i.metaObject().className().startswith("ArtPicture")).rotation()
+
+    assert painting() == 0
+    unit = next(u for u in fake.units["user"] if u.name == "syncthing.service")
+    unit.active, unit.sub = "failed", "failed"
+    services.refresh()
+    qtbot.waitUntil(lambda: "user/syncthing.service" in moving(window))
+    assert painting() == 0
+    qtbot.waitUntil(lambda: painting() == 180)
+    qtbot.waitUntil(lambda: not moving(window))
+
+
+def test_a_change_of_deck_fades_and_leaves_nothing_behind(
+        a_graphics_card: None, window: Any, qtbot: Any) -> None:
+    window.requestActivate()
+    qtbot.waitUntil(window.isActive)
+    cover = by_name(window, "cover")
+
+    def stages() -> int:
+        return sum(i.metaObject().className().startswith(("CoverStage", "Stage"))
+                   for i in items(cover))
+
+    qtbot.waitUntil(lambda: drawn(cover) == ["cover.webp"])
+    assert stages() == 1
+    window.controller.settings_ctl.setDeck("watercolour")
+    assert stages() == 2
+    qtbot.waitUntil(lambda: stages() == 1)
+    assert by_name(window, "coverWords").opacity() == 1
+
+
+def test_the_effects_are_chosen_in_the_settings(a_graphics_card: None, window: Any,
+                                                qtbot: Any) -> None:
+    window.showPage("settings")
+    qtbot.waitUntil(lambda: find(window, "effects") is not None)
+    box = by_name(window, "effects")
+    assert box.property("currentIndex") == 0
+    window.controller.settings_ctl.setEffects("subtle")
+    assert box.property("currentIndex") == 1
+    window.controller.effects_ctl.set_graphics(False)
+    assert "graphics card" in box.property("description")

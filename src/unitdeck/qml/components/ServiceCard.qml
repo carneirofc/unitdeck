@@ -16,10 +16,20 @@ ServiceButton {
     readonly property real border: Math.round(leaf * 0.058)
     readonly property real inset: Math.round(leaf * 0.078)
 
-    transform: Translate {
-        y: card.near ? -Kirigami.Units.smallSpacing : 0
-        Behavior on y { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+    property real dealt: 1
+    readonly property bool bad: tone === "bad"
+    property bool born: false
+    Component.onCompleted: born = true
+    onKeyChanged: motion.item?.settle()
+    onBadChanged: {
+        if (!born || !visible || !Kit.Look.moving)
+            return;
+        moving = true;
+        motion.item.turnOver();
     }
+
+    opacity: Math.min(1, dealt * 2)
+    transform: Matrix4x4 { matrix: motion.item?.pose ?? Qt.matrix4x4() }
 
     background: Rectangle {
         radius: Kit.Look.cardRadius
@@ -30,6 +40,7 @@ ServiceButton {
 
     contentItem: Item {
         ArtPicture {
+            id: painting
             x: card.border
             y: card.border
             width: card.leaf - card.border * 2
@@ -39,7 +50,7 @@ ServiceButton {
             gallery: card.gallery
             slot: card.suit
             face: card.face
-            rotation: card.tone === "bad" ? 180 : 0
+            rotation: card.bad !== (motion.item?.early ?? false) ? 180 : 0
             opacity: card.tone === "neutral" ? 0.42 : 1
         }
 
@@ -90,6 +101,7 @@ ServiceButton {
             note: card.scopeText
         }
         CardFrame {
+            id: gilding
             width: card.leaf
             height: parent.height
             suit: card.suit
@@ -135,6 +147,19 @@ ServiceButton {
         }
     }
 
+    Loader {
+        id: motion
+        parent: card.contentItem
+        anchors.fill: parent
+        active: card.near || card.moving || card.dealt < 1
+        sourceComponent: CardMotion {
+            button: card
+            metalwork: gilding
+            dealt: card.dealt
+            leaf: card.leaf
+            paint: Qt.rect(painting.x, painting.y, painting.width, Math.min(painting.height, (card.landscape ? card.height : plate.y) - painting.y))
+        }
+    }
     Component {
         id: details
         Column {

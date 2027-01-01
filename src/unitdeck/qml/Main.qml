@@ -44,6 +44,17 @@ Kirigami.ApplicationWindow {
         value: root.ownColours && root.dark ? Kirigami.Theme.linkColor : Kirigami.Theme.highlightColor
     }
 
+    Binding {
+        target: Kit.Look
+        property: "motion"
+        value: Kirigami.Units.longDuration > 1 ? root.app.effects.level : 0
+    }
+    Binding {
+        target: Kit.Look
+        property: "lively"
+        value: root.active && root.visible && root.visibility !== Window.Minimized
+    }
+
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
     pageStack.anchors.topMargin: Kit.Look.gap
     pageStack.anchors.bottomMargin: Kit.Look.gap

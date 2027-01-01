@@ -52,7 +52,7 @@ Rectangle {
         id: pointer
         property point last
         parent: backdrop.Window.window?.contentItem ?? backdrop
-        enabled: !backdrop.woven && backdrop.followsPointer && backdrop.shaded && Kirigami.Units.longDuration > 0
+        enabled: !backdrop.woven && backdrop.followsPointer && backdrop.shaded && Kirigami.Units.longDuration > 1
         onPointChanged: {
             const at = point.position;
             chaser.stirred += Math.hypot(at.x - last.x, at.y - last.y) / Kirigami.Units.gridUnit * 0.012;

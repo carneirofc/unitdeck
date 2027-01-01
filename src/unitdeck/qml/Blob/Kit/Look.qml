@@ -17,6 +17,13 @@ QtObject {
     property color wash: Kirigami.Theme.highlightColor
     property string displayFont: Kirigami.Theme.defaultFont.family
 
+    // Without animations in Plasma every duration is 1, not 0.
+    // How much may move: 0 nothing, 1 what answers the user, 2 also what moves by itself, and that
+    // only in a window in use.
+    property int motion: 0
+    property bool lively: false
+    readonly property bool moving: motion > 1 && lively
+
     property var words: ({ back: qsTr("Back"), close: qsTr("Close"), menu: qsTr("Menu"), remove: qsTr("Remove") })
 
     function nested(outer: real, inset: real): real {
