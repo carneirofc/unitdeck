@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+- The Grimdark deck is gone for now; whoever used it, or only its cover, gets the default instead.
+
 ## [0.1.0] - 2027-01-02
 
 The first release: see, identify and control systemd services, system and user level, in an app

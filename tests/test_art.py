@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import os
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -42,9 +43,9 @@ def gallery(worker: Worker) -> ArtController:
     return started(worker)
 
 
-def started(worker: Worker) -> ArtController:
+def started(worker: Worker, found: Mapping[str, decks.Deck] = DECKS) -> ArtController:
     choices = SettingsController()
-    controller = ArtController(worker, choices, DECKS, choices)
+    controller = ArtController(worker, choices, found, choices)
     controller.choices = choices
     return controller
 
@@ -228,9 +229,10 @@ def test_a_chosen_cover_is_only_a_draft_until_its_focus_is_set(
 
 
 def test_candles_and_eyes_are_where_the_decks_own_cover_has_them(
-        gallery: ArtController, qtbot: Any, tmp_path: Path) -> None:
-    air = DECKS["grimdark"].air
-    gallery.choices.setDeck("grimdark")
+        worker: Worker, qtbot: Any, tmp_path: Path) -> None:
+    air = decks.Air(smoke=0.5, shadow=0.6, cold=0.4, candles=((0.5, 1.0), (0.9, 0.8)),
+                    eyes=((0.7, 0.4), (0.73, 0.4)))
+    gallery = started(worker, {"smoky": replace(DECKS["baroque"], id="smoky", air=air)})
     assert gallery.hero["air"]["candles"] == [list(point) for point in air.candles] != []
     assert gallery.hero["air"]["eyes"] == [list(point) for point in air.eyes] != []
     choose(gallery, qtbot, "cover", picture(tmp_path / "a.png"))

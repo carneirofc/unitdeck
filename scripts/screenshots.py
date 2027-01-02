@@ -1,7 +1,7 @@
 """Take the documentation's screenshots from invented services, never from this machine.
 
     scripts/dev.sh python scripts/screenshots.py
-    scripts/dev.sh python scripts/screenshots.py --only grimdark
+    scripts/dev.sh python scripts/screenshots.py --only baroque
     scripts/dev.sh python scripts/screenshots.py --scheme FILE.colors --light-scheme FILE.colors
 
 The window runs in a scrubbed environment: a temporary home, no D-Bus, and a PATH that holds
@@ -336,7 +336,6 @@ LOOKS: dict[str, Callable[[Camera], None]] = {
     "dark": take_dark,
     "light": take_light,
     "baroque": lambda camera: take_deck(camera, "baroque"),
-    "grimdark": lambda camera: take_deck(camera, "grimdark"),
 }
 
 

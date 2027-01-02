@@ -13,7 +13,7 @@ from unitdeck.core import decks
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "src/unitdeck/data/art"
-SHIPPED = ("sourcebook", "watercolour", "baroque", "grimdark")
+SHIPPED = ("sourcebook", "watercolour", "baroque")
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ def names(folder: Path) -> set[str]:
     return {path.name for path in folder.iterdir()}
 
 
-def test_the_decks_that_ship_are_the_four_painted_ones() -> None:
+def test_the_decks_that_ship_are_the_three_painted_ones() -> None:
     assert tuple(decks.find()) == SHIPPED
     assert decks.pick(decks.find(), "ink").id == "sourcebook"
 
