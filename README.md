@@ -78,11 +78,11 @@ middle 500 pixels of height), `suit-yours.webp`, `suit-package.webp`, `suit-gene
 and no frame), and a `deck.json` with the name, five colours for each kind of desktop and, when the
 cover shows somebody, where the `face` is (title, counts and buttons keep off it at every width) and
 the `figure`, shown whole where there is room. `motes` says what drifts over it: `wisps`, `blots`,
-`glow` or `ash`.
-A suit may have more pictures (`suit-yours-2.webp`, …): each service keeps the same one. The format
-is described in `src/unitdeck/core/decks.py`. A deck that is not right is left out, and the log says
-why. `scripts/decks.sh` checks finished pictures (names, sizes, weight, no metadata) and copies them
-in.
+`glow` or `ash`, and `air` can add smoke, dark edges, a cold light now and then, and candles that
+flicker where the picture has them. A suit may have more pictures (`suit-yours-2.webp`, …): each
+service keeps the same one. The format is described in `src/unitdeck/core/decks.py`. A deck that is
+not right is left out, and the log says why. `scripts/decks.sh` checks finished pictures (names,
+sizes, weight, no metadata) and copies them in.
 
 ### The pictures are AI-generated
 

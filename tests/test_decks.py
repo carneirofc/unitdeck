@@ -116,6 +116,16 @@ PALE = {"ground": "#eeeeee", "surface": "#ffffff", "accent": "#803010", "text": 
     ({"figure": [0.5, 0.2, 0.9, 0.6]}, "figure must have the face"),
     ({"face": [0.4, 0.2, 0.6, 0.6], "figure": [0.5, 0.2, 0.9, 0.6]}, "figure must have the face"),
     ({"motes": "snow"}, "motes must be"),
+    ({"air": "thick"}, "air may have"),
+    ({"air": {"fog": 1}}, "air may have"),
+    ({"air": {"smoke": 1.1}}, "go from 0 to 1"),
+    ({"air": {"shadow": True}}, "go from 0 to 1"),
+    ({"air": {"cold": float("nan")}}, "go from 0 to 1"),
+    ({"air": {"candles": [0.5, 0.5]}}, "candles and eyes are points"),
+    ({"air": {"candles": [[0.5, 1.5]]}}, "candles and eyes are points"),
+    ({"air": {"candles": [[0.5, 0.5]] * 5}}, "candles and eyes are points"),
+    ({"air": {"eyes": [[0.5, 0.5]] * 3}}, "candles and eyes are points"),
+    ({"air": {"eyes": [[0.1, 0.9]]}}, "the eyes must be inside"),
     ({"cover": "blue"}, "cover must be"),
     ({"light": None}, "light must have"),
     ({"light": PALE | {"glow": "#ffffff"}}, "light must have"),
@@ -133,6 +143,13 @@ def test_a_wrong_deck_is_left_out_and_the_log_says_why(
         assert list(decks.find(root)) == ["another"]
     assert "the deck plain is left out" in caplog.text
     assert reason in caplog.text
+
+
+def test_the_air_of_a_cover_is_optional_in_every_part(root: Path) -> None:
+    rewrite(root, air=None)
+    assert decks.load(root / "plain").air == decks.Air()
+    rewrite(root, air={"smoke": 1, "candles": [[0, 1]]})
+    assert decks.load(root / "plain").air == decks.Air(smoke=1, candles=((0, 1),))
 
 
 @pytest.mark.parametrize("text", ["", "[]", "{", "[" * 9000, '{"name": "' + "x" * 20000 + '"}'])

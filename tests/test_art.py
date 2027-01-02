@@ -227,6 +227,17 @@ def test_a_chosen_cover_is_only_a_draft_until_its_focus_is_set(
     assert list(art.art_dir().glob("*")) == [kept]
 
 
+def test_candles_and_eyes_are_where_the_decks_own_cover_has_them(
+        gallery: ArtController, qtbot: Any, tmp_path: Path) -> None:
+    air = DECKS["grimdark"].air
+    gallery.choices.setDeck("grimdark")
+    assert gallery.hero["air"]["candles"] == [list(point) for point in air.candles] != []
+    assert gallery.hero["air"]["eyes"] == [list(point) for point in air.eyes] != []
+    choose(gallery, qtbot, "cover", picture(tmp_path / "a.png"))
+    assert gallery.hero["air"] == {"smoke": air.smoke, "shadow": air.shadow, "cold": air.cold,
+                                   "candles": [], "eyes": []}
+
+
 def test_every_decks_cover_goes_with_any_deck(gallery: ArtController) -> None:
     gallery.choices.setCover("deck:watercolour")
     assert gallery.cover == "deck:watercolour"

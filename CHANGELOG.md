@@ -36,8 +36,8 @@ made for KDE Plasma.
   it.
 - **Picture effects**, in full, subtle or off: drifting light and motes on the cover, cards that tilt
   with a sheen, are dealt when the dashboard opens, and turn over when a service fails or recovers.
-  They rest when the window is not in use, and are off without animations in Plasma or without a
-  graphics card.
+  On Grimdark's cover smoke and ash pass, and the candles flicker. All of it rests when the window is
+  not in use, and is off without animations in Plasma or without a graphics card.
 - A folder adds a deck, without code; `scripts/decks.sh` checks and copies finished pictures.
 - The keyboard reaches everything, state is always a sign and a word besides a colour, and fonts,
   icons and animation speed are Plasma's.

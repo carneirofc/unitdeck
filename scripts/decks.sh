@@ -12,7 +12,8 @@
 #   scripts/decks.sh --check FOLDER [...]   check only
 #   scripts/decks.sh --into DIR FOLDER ...  copy into DIR instead
 #
-# A deck's deck.json stays as it is. When its cover changed, look whether "face" still fits.
+# A deck's deck.json stays as it is. When its cover changed, look whether "face", "figure" and the
+# points in "air" still fit.
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 help_option "$@"
 require_command python3 python
@@ -120,4 +121,4 @@ for deck in "${decks[@]}"; do
   install -m 644 -- "$from/$deck"/*.webp "$art/$deck/"
 done
 log "copied into $art: ${decks[*]}"
-warn 'look at each new cover: "face" in its deck.json says where the face is'
+warn 'look at each new cover: "face", "figure" and "air" in its deck.json say where things are'

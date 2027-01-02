@@ -42,6 +42,19 @@ Item {
             readonly property real from: light.host.pose === "above" ? 0 : light.host.from
             readonly property color glow: light.host.scene.metal
             readonly property color tint: light.host.scene.motes === "ash" ? light.host.scene.inks.quiet : light.host.scene.inks.visited
+            readonly property var air: light.host.scene.air
+            function point(points: var, place: int): vector2d {
+                return points[place] ? Qt.vector2d(points[place][0], points[place][1]) : Qt.vector2d(-9, -9);
+            }
+            readonly property real smoke: air.smoke
+            readonly property real gloom: air.shadow
+            readonly property real cold: air.cold
+            readonly property vector2d candle0: point(air.candles, 0)
+            readonly property vector2d candle1: point(air.candles, 1)
+            readonly property vector2d candle2: point(air.candles, 2)
+            readonly property vector2d candle3: point(air.candles, 3)
+            readonly property vector2d eye0: point(air.eyes, 0)
+            readonly property vector2d eye1: point(air.eyes, 1)
             readonly property var paint: light.host.art.image
             fragmentShader: "shaders/cover.frag.qsb"
         }

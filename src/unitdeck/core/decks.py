@@ -20,7 +20,16 @@ what the cards' frames are made of. ``cover`` says which of them the cover pictu
 on the cover picture, as shares of its width and height: left, top, right, bottom. ``figure`` is
 what the cover shows whole where there is room, the face and the cards in the hands for example.
 ``motes`` is what drifts over the cover: "wisps", "blots", "glow" or "ash". The lowest ``order`` is
-the deck a new user gets. ``names``, ``face``, ``figure`` and ``motes`` are optional.
+the deck a new user gets. ``names``, ``face``, ``figure``, ``motes`` and ``air`` are optional.
+
+``air`` makes a cover heavier, each part from 0 to 1 and 0 when left out:
+
+      "air": {"smoke": 0.8, "shadow": 0.6, "cold": 0.5,
+              "candles": [[0.64, 0.77]], "eyes": [[0.76, 0.28], [0.79, 0.26]]}
+
+``smoke`` drifts behind and in front of the figure, ``shadow`` darkens the edges, and ``cold`` is a
+breath of light from above, now and then. ``candles``, up to four points of the picture, flicker and
+let embers rise; ``eyes``, up to two points inside the face, catch a glint, rarely.
 
 The pictures are cover.webp, suit-yours.webp, suit-package.webp, suit-generated.webp,
 suit-transient.webp and card-back.webp. A suit may have more: suit-yours-2.webp and so on.
@@ -48,7 +57,7 @@ MAX_BYTES = 16 * 1024
 MAX_NAME = 40
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*", re.ASCII)
 LANGUAGE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?", re.ASCII)
-KEYS = {"name", "names", "order", "cover", "face", "figure", "motes", "dark", "light"}
+KEYS = {"name", "names", "order", "cover", "face", "figure", "motes", "air", "dark", "light"}
 MOTES = ("", "wisps", "blots", "glow", "ash")
 ACCENT_CONTRAST = 3.0
 FILES = {
@@ -67,6 +76,15 @@ class DeckError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class Air:
+    smoke: float = 0.0
+    shadow: float = 0.0
+    cold: float = 0.0
+    candles: tuple[tuple[float, float], ...] = ()
+    eyes: tuple[tuple[float, float], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class Deck:
     id: str
     name: str
@@ -76,6 +94,7 @@ class Deck:
     face: tuple[float, ...]
     figure: tuple[float, ...]
     motes: str
+    air: Air
     dark: Colours
     light: Colours
     pictures: Mapping[str, tuple[Path, ...]]
@@ -117,7 +136,7 @@ def load(folder: Path) -> Deck:
         raise DeckError("dark needs a ground darker than its text, and light the reverse")
     return Deck(folder.name, _name(raw.get("name")),
                 {key: _name(value) for key, value in names.items()}, order, cover,
-                face, figure, raw.get("motes", ""), dark, light,
+                face, figure, raw.get("motes", ""), _air(raw.get("air", {}), face), dark, light,
                 {slot: _pictures(folder, file, slot in SUITS) for slot, file in FILES.items()})
 
 
@@ -153,6 +172,30 @@ def _region(name: str, value: object) -> tuple[float, ...]:
             or not (value[0] < value[2] and value[1] < value[3])):
         raise DeckError(f"{name} must be four shares from 0 to 1: left, top, right, bottom")
     return tuple(map(float, value))
+
+
+def _share(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool) and 0 <= value <= 1
+
+
+def _points(value: object, most: int) -> tuple[tuple[float, float], ...]:
+    if (not isinstance(value, list) or len(value) > most
+            or not all(isinstance(point, list) and len(point) == 2 and all(map(_share, point))
+                       for point in value)):
+        raise DeckError(f"air: candles and eyes are points, at most {most}, like [0.5, 0.3]")
+    return tuple((float(x), float(y)) for x, y in value)
+
+
+def _air(value: object, face: Sequence[float]) -> Air:
+    if not isinstance(value, dict) or not value.keys() <= {each.name for each in fields(Air)}:
+        raise DeckError("air may have smoke, shadow, cold, candles and eyes")
+    amounts = {name: value.get(name, 0) for name in ("smoke", "shadow", "cold")}
+    if not all(map(_share, amounts.values())):
+        raise DeckError("air: smoke, shadow and cold go from 0 to 1")
+    eyes = _points(value.get("eyes", []), 2)
+    if eyes and not (face and all(contains(face, (*eye, *eye)) for eye in eyes)):
+        raise DeckError("air: the eyes must be inside the face")
+    return Air(**amounts, candles=_points(value.get("candles", []), 4), eyes=eyes)
 
 
 def _colours(raw: dict[str, Any], tone: str) -> Colours:

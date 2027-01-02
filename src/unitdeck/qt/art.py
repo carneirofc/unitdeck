@@ -17,7 +17,7 @@ import logging
 import os
 import stat
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
@@ -198,6 +198,13 @@ def urls_of(deck: decks.Deck) -> dict[str, list[QUrl]]:
     return found
 
 
+def _plain(air: decks.Air) -> dict[str, object]:
+    """As QML takes it: lists, for it does not know tuples."""
+    return {"smoke": air.smoke, "shadow": air.shadow, "cold": air.cold,
+            "candles": [list(point) for point in air.candles],
+            "eyes": [list(point) for point in air.eyes]}
+
+
 class ArtController(QObject):
     """What QML shows and Settings changes. ``pictures`` maps each slot to the file URLs it can
     show; the cover's list is empty when the user wants none."""
@@ -342,7 +349,8 @@ class ArtController(QObject):
             return self._scene(self._own["cover"], deck, focus)
         return {"source": QUrl.fromLocalFile(str(deck.pictures["cover"][0])),
                 "aspect": DECK_COVER_ASPECT, "face": list(deck.face),
-                "figure": list(deck.figure), "calm": True, **self._dress(deck, deck.cover)}
+                "figure": list(deck.figure), "calm": True, **self._dress(deck, deck.cover),
+                "air": _plain(deck.air)}
 
     def _scene(self, own: Path, deck: decks.Deck, focus: list[float]) -> dict[str, object]:
         tone = "light" if own.stem.endswith("-light") else "dark"
@@ -359,7 +367,8 @@ class ArtController(QObject):
                 log.warning("the cover's frame keeps its drawn colours: %s", error)
                 self._frames[name] = DATA / "frames"
         frame = QUrl.fromLocalFile(str(self._frames[name] / "cover.svg"))
-        return {"inks": shades.cover_inks(colours), "motes": deck.motes,
+        air = replace(deck.air, candles=(), eyes=())
+        return {"inks": shades.cover_inks(colours), "motes": deck.motes, "air": _plain(air),
                 "metal": colours.metal, "frame": frame}
 
     def _aspect(self, path: Path) -> float:
