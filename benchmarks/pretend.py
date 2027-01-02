@@ -12,7 +12,7 @@ import shlex
 from collections.abc import Sequence
 from pathlib import Path
 
-from servicesmanager.core.systemd import Completed
+from unitdeck.core.systemd import Completed
 
 
 def _unit(scope: str, i: int) -> dict[str, str]:

@@ -7,10 +7,10 @@
 #   scripts/package.sh -si                     build this checkout and install it
 #   scripts/package.sh --srcinfo               regenerate .SRCINFO after editing this file
 
-pkgname=servicesmanager-git
-_name=servicesmanager
-_id=io.github.carneirofc.servicesmanager
-pkgver=0.1.0.r0.g0000000
+pkgname=unitdeck-git
+_name=unitdeck
+_id=io.github.carneirofc.unitdeck
+pkgver=0.1.0.r48.g1ec29fa
 pkgrel=1
 pkgdesc='See, identify and control systemd services, system and user level'
 arch=('any')
@@ -31,6 +31,7 @@ depends=(
   'breeze-icons'              # the fallback icon theme
   'hicolor-icon-theme'        # owns /usr/share/icons/hicolor
   'qt6-svg'                   # SVG icons
+  'qt6-imageformats'          # WebP: the decks' pictures and the copies of the user's own
   'qt6-wayland'
   'kcoreaddons'               # KAboutData (+ its Python binding)
   'knotifications'            # desktop notifications (+ its Python binding)
@@ -41,7 +42,7 @@ optdepends=(
 )
 makedepends=('git' 'gettext' 'python-build' 'python-installer' 'python-hatchling' 'python-wheel')
 checkdepends=('python-pytest' 'python-pytest-qt' 'desktop-file-utils' 'appstream')
-provides=("$_name")
+provides=("$_name=$pkgver")
 conflicts=("$_name")
 source=("$_name::git+${PKG_SOURCE:-https://github.com/carneirofc/unitdeck.git}")
 sha256sums=('SKIP')
@@ -73,13 +74,15 @@ check() {
   listing=$(python -m zipfile -l dist/*.whl)
   grep -q "$_name/qml/Main.qml" <<<"$listing"
   grep -q "$_name/data/knotifications6/$_name.notifyrc" <<<"$listing"
+  grep -q "$_name/data/art/sourcebook/deck.json" <<<"$listing"
+  grep -q "$_name/data/icons/hicolor/256x256/apps/$_id.png" <<<"$listing"
   # The suite, against the installed wheel rather than the source tree, headless.
   local site
   site=$(python -c 'import site; print(site.getsitepackages()[0])')
   rm -rf "$srcdir/test-env"
   python -m installer --destdir="$srcdir/test-env" dist/*.whl
   QT_QPA_PLATFORM=offscreen PYTHONPATH="$srcdir/test-env$site" \
-    python -m pytest -q -p no:cacheprovider tests
+    scripts/test.sh -q -p no:cacheprovider
 }
 
 package() {
@@ -87,7 +90,10 @@ package() {
   python -m installer --destdir="$pkgdir" dist/*.whl
   install -Dm644 "packaging/arch/$_id.desktop" -t "$pkgdir/usr/share/applications"
   install -Dm644 "packaging/arch/$_id.metainfo.xml" -t "$pkgdir/usr/share/metainfo"
-  install -Dm644 "src/$_name/data/icons/$_id.svg" -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+  local icon
+  for icon in "src/$_name/data/icons/hicolor"/*/apps/"$_id.png"; do
+    install -Dm644 "$icon" "$pkgdir/usr/share/icons/${icon#*/data/icons/}"
+  done
   install -Dm644 "src/$_name/data/knotifications6/$_name.notifyrc" -t "$pkgdir/usr/share/knotifications6"
   cp -r "$srcdir/locale" "$pkgdir/usr/share/"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"

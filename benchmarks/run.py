@@ -43,26 +43,26 @@ class Bench:
     def __init__(self, size: int, folder: Path) -> None:
         from PySide6.QtCore import QCoreApplication, QEvent, QSize, QUrl
         from PySide6.QtQml import QQmlApplicationEngine
-        from PySide6.QtQuickControls2 import QQuickStyle
         from PySide6.QtWidgets import QApplication
 
         from benchmarks.pretend import Pretend, install
-        from servicesmanager.app import QML_MAIN
-        from servicesmanager.core.systemd import Systemd
-        from servicesmanager.qt import i18n
-        from servicesmanager.qt.controller import AppController
-        from servicesmanager.qt.worker import Worker
+        from unitdeck.app import QML_MAIN
+        from unitdeck.core.systemd import Systemd
+        from unitdeck.qt import i18n, style
+        from unitdeck.qt.controller import AppController
+        from unitdeck.qt.worker import Worker
 
         self.app = QApplication([])
         self._deferred = lambda: QCoreApplication.sendPostedEvents(
             None, QEvent.Type.DeferredDelete)
-        QQuickStyle.setStyle("org.kde.desktop")
+        style.choose()
         self.pretend = Pretend(size)
         os.environ["PATH"] = f"{install(folder, self.pretend, LOG_LINES)}:{os.environ['PATH']}"
         self.worker = Worker()
         self.worker.start()
         self.controller = AppController(self.worker, Systemd(self.pretend))
         self.engine = QQmlApplicationEngine()
+        style.dress(self.engine)
         i18n.install(self.engine)
         self.engine.setInitialProperties({"app": self.controller})
         self.engine.load(QUrl.fromLocalFile(str(QML_MAIN)))
@@ -224,8 +224,8 @@ def startup(spawned: float) -> None:
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
 
-    from servicesmanager import app
-    from servicesmanager.qt.controller import AppController
+    from unitdeck import app
+    from unitdeck.qt.controller import AppController
 
     out: dict[str, float] = {}
     start = AppController.start

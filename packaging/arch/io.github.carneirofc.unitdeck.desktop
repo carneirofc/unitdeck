@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=UnitDeck
+Name[pt_BR]=UnitDeck
+GenericName=Service Manager
+GenericName[pt_BR]=Gerenciador de serviços
+Comment=See, identify and control your systemd services
+Comment[pt_BR]=Veja, identifique e controle seus serviços do systemd
+# The file name, Icon=, StartupWMClass and QGuiApplication.desktopFileName are one id:
+# that is how Plasma and the portal match the window to this entry (taskbar icon, pinning).
+Exec=unitdeck
+TryExec=unitdeck
+Icon=io.github.carneirofc.unitdeck
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.carneirofc.unitdeck
+Categories=Qt;KDE;System;Monitor;
+Keywords=systemd;service;unit;daemon;systemctl;journal;
+Keywords[pt_BR]=systemd;serviço;unidade;daemon;systemctl;journal;

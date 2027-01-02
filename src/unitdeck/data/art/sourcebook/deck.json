@@ -1,0 +1,11 @@
+{
+  "name": "Sourcebook",
+  "names": {"pt_BR": "Livro de fantasia"},
+  "order": 1,
+  "cover": "dark",
+  "face": [0.765, 0.05, 0.89, 0.42],
+  "figure": [0.752, 0, 0.893, 0.85],
+  "motes": "wisps",
+  "dark": {"ground": "#1c1624", "surface": "#262031", "accent": "#dcae58", "text": "#f0e7dc", "metal": "#c2964a"},
+  "light": {"ground": "#e4dbe2", "surface": "#f7f3f5", "accent": "#5d3a92", "text": "#272033", "metal": "#8d6a30"}
+}

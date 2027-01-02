@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Translations with gettext, the KDE way: po/<lang>.po per language, one servicesmanager.pot template.
+# Translations with gettext, the KDE way: po/<lang>.po per language, one unitdeck.pot template.
 #
-#   scripts/i18n.sh extract          refresh po/servicesmanager.pot from the Python and QML sources
+#   scripts/i18n.sh extract          refresh po/unitdeck.pot from the Python and QML sources
 #   scripts/i18n.sh update           extract, then merge the template into every po/*.po
 #   scripts/i18n.sh new pt_BR        start po/pt_BR.po
-#   scripts/i18n.sh compile [DIR]    po/*.po -> DIR/<lang>/LC_MESSAGES/servicesmanager.mo
-#                                    (default: src/servicesmanager/locale, which the app finds in dev)
+#   scripts/i18n.sh compile [DIR]    po/*.po -> DIR/<lang>/LC_MESSAGES/unitdeck.mo
+#                                    (default: src/unitdeck/locale, which the app finds in dev)
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 help_option "$@"
 require_command xgettext gettext
 
-DOMAIN=servicesmanager
+DOMAIN=unitdeck
 PO=$ROOT/po
 POT=$PO/$DOMAIN.pot
 # The functions that mark strings, with the argument holding the context (c) and plurals.
@@ -22,7 +22,7 @@ extract() {
   mkdir -p "$PO"
   local tmp_py tmp_qml
   tmp_py=$(mktemp) tmp_qml=$(mktemp)
-  trap 'rm -f "$tmp_py" "$tmp_qml"' RETURN
+  trap 'rm -f "$tmp_py" "$tmp_qml"; trap - RETURN' RETURN
   (cd "$ROOT" && git ls-files --cached --others --exclude-standard 'src/*.py' 2>/dev/null ||
     find src -name '*.py') | sort >"$tmp_py"
   (cd "$ROOT" && git ls-files --cached --others --exclude-standard 'src/*.qml' 2>/dev/null ||

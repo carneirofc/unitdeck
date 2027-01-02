@@ -7,7 +7,8 @@ from collections.abc import Sequence
 
 import pytest
 
-from servicesmanager.core.systemd import (
+from tests.fakes import HOME, FakeSystemd
+from unitdeck.core.systemd import (
     CommandError,
     Completed,
     Origin,
@@ -28,7 +29,6 @@ from servicesmanager.core.systemd import (
     run_command,
     unit_from,
 )
-from tests.fakes import HOME, FakeSystemd
 
 
 def test_show_output_is_split_into_one_block_per_unit() -> None:

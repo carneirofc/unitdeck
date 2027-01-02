@@ -1,6 +1,7 @@
 """Take the documentation's screenshots from invented services, never from this machine.
 
     scripts/dev.sh python scripts/screenshots.py
+    scripts/dev.sh python scripts/screenshots.py --only grimdark
     scripts/dev.sh python scripts/screenshots.py --scheme FILE.colors --light-scheme FILE.colors
 
 The window runs in a scrubbed environment: a temporary home, no D-Bus, and a PATH that holds
@@ -20,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,14 +29,15 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
-from servicesmanager.core.systemd import Completed  # noqa: E402
 from tests.fakes import HOME, FakeSystemd, FakeUnit  # noqa: E402
+from unitdeck.core.systemd import Completed  # noqa: E402
 
 SCHEMES = Path("/usr/share/color-schemes")
 DISPLAY_VARIABLES = ("WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR")
 MORNING = int(time.time()) // 86400 * 86400 + 8 * 3600
 PINNED = ("system/nginx.service", "user/notes-sync.service", "system/postgresql.service")
 OPENED = "user/notes-sync.service"
+MOMENT = 4.0
 LOG = (
     (6, "Reading configuration"),
     (6, "Watching 3 folders for changes"),
@@ -90,6 +92,13 @@ def written_here(scope: str, name: str, description: str, *, sub: str) -> DemoUn
                     pid=2140 if running else 0, memory=48_300_000 if running else 0)
 
 
+def runtime(name: str, description: str, *, transient: bool) -> DemoUnit:
+    folder = "transient" if transient else "generator.late"
+    return DemoUnit(f"{name}.service", description, "active", "running",
+                    "transient" if transient else "generated",
+                    f"/run/user/1000/systemd/{folder}/{name}.service", pid=3300, memory=21_000_000)
+
+
 def invented_units() -> dict[str, list[FakeUnit]]:
     system = [
         ("avahi-daemon", "Avahi mDNS/DNS-SD Stack", True),
@@ -128,6 +137,9 @@ def invented_units() -> dict[str, list[FakeUnit]]:
             written_here("user", "recipes-web", "Recipe collection web app", sub="dead"),
             *(packaged("user", name, text, i, running=on)
               for i, (name, text, on) in enumerate(user, start=20)),
+            runtime("app-calendar-reminders@autostart", "Calendar reminders", transient=False),
+            runtime("app-weather-tray@autostart", "Weather in the tray", transient=False),
+            runtime("app-sketchbook@7f31", "Sketchbook", transient=True),
         ],
     }
 
@@ -237,6 +249,7 @@ class Camera:
 
     def shoot(self, name: str) -> None:
         self.refuse_private_words()
+        self.hold()
         target = self._folder / f"{name}.webp"
         if not self.settled_picture().save(str(target), "webp", 92):
             raise RuntimeError(f"cannot write {target}")
@@ -250,6 +263,13 @@ class Camera:
             if picture == before and self._window.isActive():
                 return picture
         raise RuntimeError("the window kept changing or never had the focus")
+
+    def hold(self) -> None:
+        """Stop the cover's clock at one moment, so that two pictures can be the same."""
+        for item in self._items():
+            if item.metaObject().className().startswith("CoverLight"):
+                item.setProperty("running", False)
+                item.setProperty("time", MOMENT)
 
     def refuse_private_words(self) -> None:
         for item in self._items():
@@ -272,8 +292,11 @@ def take_dark(camera: Camera) -> None:
     camera.shoot("dashboard")
     camera.run('showPage("library")')
     camera.shoot("library")
+    camera.run("compact = true")
+    camera.point(420, 480)
+    camera.shoot("compact")
+    camera.point(760, 800)
     camera.resize(1500, 860)
-    camera.run("pageStack.get(0).gridMode = false")
     camera.run(f'openUnit("{OPENED}")')
     camera.shoot("service")
     camera.press("Log")
@@ -286,6 +309,7 @@ def take_dark(camera: Camera) -> None:
     camera.resize(1280, 860)
     camera.run('showPage("settings")')
     camera.shoot("settings")
+    camera.run("compact = false")
     camera.resize(440, 860)
     camera.run('showPage("dashboard")')
     camera.shoot("narrow")
@@ -293,22 +317,41 @@ def take_dark(camera: Camera) -> None:
 
 def take_light(camera: Camera) -> None:
     camera.resize(1280, 860)
+    camera.run('app.settings.setDeck("watercolour")')
     camera.point(420, 530)
     camera.shoot("light")
+    camera.run('app.settings.setColours("plasma")')
+    camera.run("compact = true")
+    camera.shoot("plasma")
 
 
-def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:
+def take_deck(camera: Camera, deck: str) -> None:
+    camera.resize(1280, 860)
+    camera.run(f'app.settings.setDeck("{deck}")')
+    camera.point(420, 530)
+    camera.shoot(deck)
+
+
+LOOKS: dict[str, Callable[[Camera], None]] = {
+    "dark": take_dark,
+    "light": take_light,
+    "baroque": lambda camera: take_deck(camera, "baroque"),
+    "grimdark": lambda camera: take_deck(camera, "grimdark"),
+}
+
+
+def shoot(folder: Path, look: str, words: Sequence[str]) -> None:
     from PySide6.QtCore import QUrl
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtWidgets import QApplication
 
-    from servicesmanager.app import QML_MAIN
-    from servicesmanager.core.systemd import Systemd
-    from servicesmanager.qt import i18n, style
-    from servicesmanager.qt.controller import AppController
-    from servicesmanager.qt.worker import Worker
+    from unitdeck.app import QML_MAIN
+    from unitdeck.core.systemd import Systemd
+    from unitdeck.qt import i18n, style
+    from unitdeck.qt.controller import AppController
+    from unitdeck.qt.worker import Worker
 
-    QApplication(["servicesmanager"])
+    QApplication(["unitdeck"])
     style.choose()
     worker = Worker()
     worker.start()
@@ -325,7 +368,7 @@ def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:
     for key in PINNED:
         controller.services_ctl.togglePin(key)
     camera.wait(500)
-    (take_light if light else take_dark)(camera)
+    LOOKS[look](camera)
     controller.closing()
     sys.stdout.flush()
     os._exit(0)
@@ -336,7 +379,7 @@ def take(output: Path, look: str, scheme: Path, icons: str) -> None:
         subprocess.run(
             [sys.executable, __file__, "--inside", look, "--output", str(output)],
             env=scrubbed_environment(Path(home), scheme, icons), check=True, text=True,
-            input=json.dumps(private_words()), timeout=60)
+            input=json.dumps(private_words()), timeout=90)
 
 
 def main() -> int:
@@ -344,14 +387,16 @@ def main() -> int:
     parser.add_argument("--scheme", type=Path, default=SCHEMES / "BreezeDark.colors")
     parser.add_argument("--light-scheme", type=Path, default=SCHEMES / "BreezeLight.colors")
     parser.add_argument("--output", type=Path, default=ROOT / "docs/screenshots")
-    parser.add_argument("--inside", choices=("dark", "light"), help=argparse.SUPPRESS)
+    parser.add_argument("--only", choices=LOOKS, help="take the pictures of one look")
+    parser.add_argument("--inside", choices=LOOKS, help=argparse.SUPPRESS)
     options = parser.parse_args()
     if options.inside:
-        shoot(options.output, options.inside == "light", json.loads(sys.stdin.read()))
+        shoot(options.output, options.inside, json.loads(sys.stdin.read()))
     options.output.mkdir(parents=True, exist_ok=True)
-    looks = (("dark", options.scheme, "breeze-dark"), ("light", options.light_scheme, "breeze"))
-    for look in looks:
-        take(options.output.resolve(), *look)
+    for look in [options.only] if options.only else LOOKS:
+        desktop = ((options.light_scheme, "breeze") if look == "light"
+                   else (options.scheme, "breeze-dark"))
+        take(options.output.resolve(), look, *desktop)
     return 0
 
 

@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from servicesmanager.core.systemd import Completed, Systemd
-from servicesmanager.qt.controller import AppController
-from servicesmanager.qt.worker import Worker
 from tests.fakes import FakeSystemd
+from unitdeck.core.systemd import Completed, Systemd
+from unitdeck.qt.controller import AppController
+from unitdeck.qt.worker import Worker
 
 
 class Flaky(FakeSystemd):
@@ -47,10 +47,15 @@ def controller(qapp: Any, fake: Flaky) -> Iterator[AppController]:
 
 
 def start(controller: AppController, qtbot: Any) -> Any:
+    """Started and quiet: the pins come from the database after the units, or before."""
     services = controller.services_ctl
     controller.start(None)
     services._poll.stop()  # tests poll by hand
     qtbot.waitUntil(lambda: services.loaded and not services.loading)
+    pins_read: list[None] = []
+    controller.store.then(
+        lambda _store: controller._worker.serial(lambda: None).then(pins_read.append))
+    qtbot.waitUntil(lambda: bool(pins_read))
     return services
 
 
