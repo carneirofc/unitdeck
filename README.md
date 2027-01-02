@@ -41,6 +41,7 @@ cards: four suits say where a unit comes from, and the state is on every card in
 | ![A service open beside the library](docs/screenshots/service.webp) <br> **A service**: what it is and where it comes from | ![A service's journal, warnings and errors coloured](docs/screenshots/log.webp) <br> **Log**: the journal, followed live |
 | ![A service's unit file](docs/screenshots/unit-file.webp) <br> **Unit file**: what systemd reads | ![Asking before a system service is stopped](docs/screenshots/confirm.webp) <br> **Asks first** before stopping a system service |
 | ![The dashboard with the Watercolour deck on a light desktop](docs/screenshots/light.webp) <br> **Another deck**: Watercolour, on a light desktop | ![The compact dashboard in Breeze Light's colours](docs/screenshots/plasma.webp) <br> **Plasma's colours**: the same deck in Breeze Light |
+| ![The dashboard with the Baroque deck](docs/screenshots/baroque.webp) <br> **Baroque**: oil by a single warm light | ![The dashboard with the Grimdark deck](docs/screenshots/grimdark.webp) <br> **Grimdark**: cold stone and worn steel |
 | ![The settings page: deck, colours and pictures](docs/screenshots/settings.webp) <br> **Settings**: deck, colours, your own pictures | <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too |
 
 Every service in these pictures is invented.

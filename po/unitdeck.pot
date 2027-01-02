@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unitdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 20:51-0300\n"
+"POT-Creation-Date: 2027-01-01 21:24-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -731,11 +731,11 @@ msgstr ""
 msgid "The copy cannot be written."
 msgstr ""
 
-#: src/unitdeck/qt/art.py:183 src/unitdeck/qt/art.py:263
+#: src/unitdeck/qt/art.py:183 src/unitdeck/qt/art.py:270
 msgid "The copy cannot be written: %1"
 msgstr ""
 
-#: src/unitdeck/qt/art.py:232
+#: src/unitdeck/qt/art.py:239
 msgid "Only a file on this computer can be used."
 msgstr ""
 

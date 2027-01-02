@@ -1,6 +1,7 @@
 """Take the documentation's screenshots from invented services, never from this machine.
 
     scripts/dev.sh python scripts/screenshots.py
+    scripts/dev.sh python scripts/screenshots.py --only grimdark
     scripts/dev.sh python scripts/screenshots.py --scheme FILE.colors --light-scheme FILE.colors
 
 The window runs in a scrubbed environment: a temporary home, no D-Bus, and a PATH that holds
@@ -20,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,7 @@ DISPLAY_VARIABLES = ("WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DI
 MORNING = int(time.time()) // 86400 * 86400 + 8 * 3600
 PINNED = ("system/nginx.service", "user/notes-sync.service", "system/postgresql.service")
 OPENED = "user/notes-sync.service"
+MOMENT = 4.0
 LOG = (
     (6, "Reading configuration"),
     (6, "Watching 3 folders for changes"),
@@ -247,6 +249,7 @@ class Camera:
 
     def shoot(self, name: str) -> None:
         self.refuse_private_words()
+        self.hold()
         target = self._folder / f"{name}.webp"
         if not self.settled_picture().save(str(target), "webp", 92):
             raise RuntimeError(f"cannot write {target}")
@@ -260,6 +263,13 @@ class Camera:
             if picture == before and self._window.isActive():
                 return picture
         raise RuntimeError("the window kept changing or never had the focus")
+
+    def hold(self) -> None:
+        """Stop the cover's clock at one moment, so that two pictures can be the same."""
+        for item in self._items():
+            if item.metaObject().className().startswith("CoverLight"):
+                item.setProperty("running", False)
+                item.setProperty("time", MOMENT)
 
     def refuse_private_words(self) -> None:
         for item in self._items():
@@ -315,7 +325,22 @@ def take_light(camera: Camera) -> None:
     camera.shoot("plasma")
 
 
-def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:
+def take_deck(camera: Camera, deck: str) -> None:
+    camera.resize(1280, 860)
+    camera.run(f'app.settings.setDeck("{deck}")')
+    camera.point(420, 530)
+    camera.shoot(deck)
+
+
+LOOKS: dict[str, Callable[[Camera], None]] = {
+    "dark": take_dark,
+    "light": take_light,
+    "baroque": lambda camera: take_deck(camera, "baroque"),
+    "grimdark": lambda camera: take_deck(camera, "grimdark"),
+}
+
+
+def shoot(folder: Path, look: str, words: Sequence[str]) -> None:
     from PySide6.QtCore import QUrl
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtWidgets import QApplication
@@ -343,7 +368,7 @@ def shoot(folder: Path, light: bool, words: Sequence[str]) -> None:
     for key in PINNED:
         controller.services_ctl.togglePin(key)
     camera.wait(500)
-    (take_light if light else take_dark)(camera)
+    LOOKS[look](camera)
     controller.closing()
     sys.stdout.flush()
     os._exit(0)
@@ -354,7 +379,7 @@ def take(output: Path, look: str, scheme: Path, icons: str) -> None:
         subprocess.run(
             [sys.executable, __file__, "--inside", look, "--output", str(output)],
             env=scrubbed_environment(Path(home), scheme, icons), check=True, text=True,
-            input=json.dumps(private_words()), timeout=60)
+            input=json.dumps(private_words()), timeout=90)
 
 
 def main() -> int:
@@ -362,14 +387,16 @@ def main() -> int:
     parser.add_argument("--scheme", type=Path, default=SCHEMES / "BreezeDark.colors")
     parser.add_argument("--light-scheme", type=Path, default=SCHEMES / "BreezeLight.colors")
     parser.add_argument("--output", type=Path, default=ROOT / "docs/screenshots")
-    parser.add_argument("--inside", choices=("dark", "light"), help=argparse.SUPPRESS)
+    parser.add_argument("--only", choices=LOOKS, help="take the pictures of one look")
+    parser.add_argument("--inside", choices=LOOKS, help=argparse.SUPPRESS)
     options = parser.parse_args()
     if options.inside:
-        shoot(options.output, options.inside == "light", json.loads(sys.stdin.read()))
+        shoot(options.output, options.inside, json.loads(sys.stdin.read()))
     options.output.mkdir(parents=True, exist_ok=True)
-    looks = (("dark", options.scheme, "breeze-dark"), ("light", options.light_scheme, "breeze"))
-    for look in looks:
-        take(options.output.resolve(), *look)
+    for look in [options.only] if options.only else LOOKS:
+        desktop = ((options.light_scheme, "breeze") if look == "light"
+                   else (options.scheme, "breeze-dark"))
+        take(options.output.resolve(), look, *desktop)
     return 0
 
 
