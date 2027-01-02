@@ -36,6 +36,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2027-01-02">
+      <description>
+        <p>The Grimdark deck is taken out for now. Whoever used it gets the default deck instead.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2027-01-02">
       <description>
         <p>The first release:</p>

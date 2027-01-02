@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-02
+
 ### Removed
 - The Grimdark deck is gone for now; whoever used it, or only its cover, gets the default instead.
 
