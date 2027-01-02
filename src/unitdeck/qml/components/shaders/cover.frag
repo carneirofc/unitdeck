@@ -119,7 +119,7 @@ void main() {
         if (eye.x < 0.0 || drift <= 0.0)
             continue;
         vec2 away = (at - place.xy - eye * place.zw) / (place.w * vec2(0.015, 0.008));
-        sum += drift * tint.rgb * vec3(0.75, 0.45, 1.0) * exp(-dot(away, away)) * breath(43.0, 3.0, 12.0) * 0.85;
+        sum += drift * tint.rgb * vec3(0.75, 0.45, 1.0) * exp(-dot(away, away)) * breath(43.0, 3.0, 12.0) * 0.5;
     }
 
     float room = smoothstep(from - unit, from + unit * 2.0, at.x) * outside(at, spared, unit * 1.5);
