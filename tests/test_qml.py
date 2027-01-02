@@ -42,7 +42,7 @@ from PySide6.QtTest import QTest
 
 from tests.fakes import FakeSystemd, FakeUnit
 from unitdeck.app import QML_MAIN
-from unitdeck.core import decks
+from unitdeck.core import decks, paths
 from unitdeck.core.systemd import Completed, Scope, Systemd, Unit
 from unitdeck.qt import effects, i18n, style
 from unitdeck.qt.controller import AppController
@@ -682,7 +682,7 @@ def test_the_pictures_and_colours_are_reached_by_keyboard(window: Any, qtbot: An
         while item is not None:
             seen.add(item.objectName())
             item = item.parentItem()
-    assert {"deck-sourcebook", "deck-grimdark", "colours", "showCover", "choose-cover",
+    assert {"deck-sourcebook", "deck-baroque", "colours", "showCover", "choose-cover",
             "choose-yours", "choose-package", "choose-generated", "choose-transient"} <= seen
 
 
@@ -728,7 +728,7 @@ def test_the_cards_of_the_dashboard_fill_its_width(window: Any, qtbot: Any, widt
     assert all(cover.width() - 16 <= end <= cover.width() + 1 for end in first_rows.values())
 
 
-@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque", "grimdark"])
+@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque"])
 def test_nothing_on_the_cover_ever_covers_the_face(window: Any, qtbot: Any, deck: str) -> None:
     """Either the whole face is in the picture, clear of the words and the buttons, or none of
     it is. At every width, with large and with compact cards."""
@@ -784,7 +784,61 @@ def test_a_deck_that_is_gone_gives_way_to_the_first_one(
     assert find(window, "deck-sourcebook").property("chosen")
 
 
-@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque", "grimdark"])
+SAVED_BY_0_1_0 = """[%General]
+colours=unitdeck
+cover={cover}
+cover_focus=
+deck={deck}
+effects=full
+journal_lines=300
+refresh_seconds=3
+show_transient=false
+"""
+
+
+@pytest.fixture
+def saved(request: pytest.FixtureRequest, xdg: Path) -> None:
+    deck, cover = request.param
+    file = paths.config_file()
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(SAVED_BY_0_1_0.format(deck=deck, cover=cover))
+
+
+@pytest.mark.parametrize(("saved", "deck"), [
+    (("grimdark", "default"), "sourcebook"),
+    (("baroque", "deck:grimdark"), "baroque"),
+    (("grimdark", "deck:grimdark"), "sourcebook"),
+], indirect=["saved"], ids=["deck", "cover", "both"])
+def test_who_chose_grimdark_in_0_1_0_gets_the_default_without_a_word(
+        caplog: pytest.LogCaptureFixture, saved: None, window: Any, qtbot: Any,
+        deck: str) -> None:
+    """Grimdark left after 0.1.0. That a QML warning fails too is the window fixture's doing."""
+    app, shipped = window.controller, decks.find()[deck]
+    assert app.settings_ctl.current.effects == "full"
+    assert app.art_ctl.deck == deck
+    assert app.art_ctl.cover == "default"
+    assert app.art_ctl.hero["source"] == QUrl.fromLocalFile(str(shipped.pictures["cover"][0]))
+    cover = by_name(window, "cover")
+    assert cover.property("pose") != "plain"
+    assert cover.property("color").name() == shipped.colours(shipped.cover).ground
+    window.showPage("settings")
+    qtbot.waitUntil(lambda: find(window, f"deck-{deck}") is not None)
+    offered = {i.objectName(): i.property("chosen") for i in items(window)
+               if i.objectName().startswith("deck-")}
+    assert offered == {f"deck-{each}": each == deck for each in decks.find()}
+    assert "deck-grimdark" not in offered
+    assert "From the deck" in {i.property("text") for i in items(window)}
+    evaluate(window, "changeCover('') ?? 0")
+    qtbot.waitUntil(lambda: find(window, f"cover-{deck}") is not None)
+    covers = {i.objectName() for i in items(window)
+              if i.objectName().startswith("cover-") and i.property("chosen")}
+    assert covers == {f"cover-{deck}"}
+    assert app.art_ctl.problem == app.settings_ctl.problem == ""
+    said = [*caplog.get_records("setup"), *caplog.get_records("call")]
+    assert [record.getMessage() for record in said if record.levelname != "DEBUG"] == []
+
+
+@pytest.mark.parametrize("deck", ["sourcebook", "watercolour", "baroque"])
 @pytest.mark.parametrize("size", [(1100, 760), (1280, 860), (1600, 900), (1920, 1080)])
 def test_the_whole_figure_shows_at_common_sizes(window: Any, qtbot: Any, deck: str,
                                                 size: tuple[int, int]) -> None:

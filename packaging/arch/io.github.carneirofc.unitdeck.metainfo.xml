@@ -36,6 +36,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2027-01-02">
+      <description>
+        <p>The Grimdark deck is taken out for now. Whoever used it gets the default deck instead.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2027-01-02">
       <description>
         <p>The first release:</p>
@@ -44,7 +49,7 @@
           <li>A library of every system and user service, with search and filters</li>
           <li>Start, stop, restart, enable, disable and mask, asking first where it matters</li>
           <li>Each service's details, live log and unit file</li>
-          <li>Four painted decks to choose from, Plasma's colours, or your own pictures</li>
+          <li>Painted decks to choose from, Plasma's colours, or your own pictures</li>
           <li>A cover you can change and frame, with light and motes that can be turned down or off</li>
         </ul>
       </description>

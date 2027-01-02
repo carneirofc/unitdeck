@@ -10,7 +10,7 @@
 pkgname=unitdeck-git
 _name=unitdeck
 _id=io.github.carneirofc.unitdeck
-pkgver=0.1.0.r48.g1ec29fa
+pkgver=0.1.1.r0.g1ffad69
 pkgrel=1
 pkgdesc='See, identify and control systemd services, system and user level'
 arch=('any')

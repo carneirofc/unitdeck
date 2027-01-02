@@ -41,8 +41,8 @@ cards: four suits say where a unit comes from, and the state is on every card in
 | ![A service open beside the library](docs/screenshots/service.webp) <br> **A service**: what it is and where it comes from | ![A service's journal, warnings and errors coloured](docs/screenshots/log.webp) <br> **Log**: the journal, followed live |
 | ![A service's unit file](docs/screenshots/unit-file.webp) <br> **Unit file**: what systemd reads | ![Asking before a system service is stopped](docs/screenshots/confirm.webp) <br> **Asks first** before stopping a system service |
 | ![The dashboard with the Watercolour deck on a light desktop](docs/screenshots/light.webp) <br> **Another deck**: Watercolour, on a light desktop | ![The compact dashboard in Breeze Light's colours](docs/screenshots/plasma.webp) <br> **Plasma's colours**: the same deck in Breeze Light |
-| ![The dashboard with the Baroque deck](docs/screenshots/baroque.webp) <br> **Baroque**: oil by a single warm light | ![The dashboard with the Grimdark deck](docs/screenshots/grimdark.webp) <br> **Grimdark**: cold stone and worn steel |
-| ![The settings page: deck, colours and pictures](docs/screenshots/settings.webp) <br> **Settings**: deck, colours, your own pictures | <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too |
+| ![The dashboard with the Baroque deck](docs/screenshots/baroque.webp) <br> **Baroque**: oil by a single warm light | ![The settings page: deck, colours and pictures](docs/screenshots/settings.webp) <br> **Settings**: deck, colours, your own pictures |
+| <img src="docs/screenshots/narrow.webp" width="260" alt="The dashboard in a narrow window"> <br> **Narrow windows** work too | |
 
 Every service in these pictures is invented.
 
@@ -54,9 +54,8 @@ speaks Brazilian Portuguese (`LANGUAGE=pt_BR`).
 *Settings → Appearance* has all of it:
 
 - **Deck**: the pictures, and the colours that go with them on a light and on a dark desktop.
-  Four painted ones come with UnitDeck: *Sourcebook*, a fantasy illustration; *Watercolour*, ink
-  and loose washes on paper; *Baroque*, oil by a single warm light; and *Grimdark*, cold stone and
-  worn steel.
+  Three painted ones come with UnitDeck: *Sourcebook*, a fantasy illustration; *Watercolour*, ink
+  and loose washes on paper; and *Baroque*, oil by a single warm light.
 - **Colours**: the deck's, or those of your Plasma colour scheme. Both work with every deck.
 - **Cover**: the picture on the dashboard, also changed from the cover itself. Take any deck's cover
   with the cards and colours you have, a picture of your own, or none. On your own picture you
@@ -87,7 +86,7 @@ sizes, weight, no metadata) and copies them in.
 
 ### The pictures are AI-generated
 
-The app icon and the pictures of all four decks were generated with an AI model, Krea 2 (a Lustify
+The app icon and the pictures of all three decks were generated with an AI model, Krea 2 (a Lustify
 finetune), and belong to the project's author. For your information, not as legal advice:
 [Krea's licence](https://www.krea.ai/krea-2-licensing) limits free commercial use of outputs to
 under 1 million US dollars of yearly revenue. This is about `art/icon/`, the icon's sizes made from
