@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # The whole test suite, each window test in a process of its own, like the app: one window each.
-# Several windows in one process can crash Qt when one closes right after a page change and the
-# CPU is busy. Nothing is run twice: a crash or a failure fails the suite.
+# Nothing is run twice: a crash or a failure fails the suite.
 #
 #   scripts/test.sh -q       options go to pytest
 #   PYTHON=python JOBS=1     the interpreter, and how many window tests run at once

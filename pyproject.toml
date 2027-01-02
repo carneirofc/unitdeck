@@ -29,6 +29,9 @@ build-backend = "hatchling.build"
 packages = ["src/unitdeck"]
 
 [tool.pytest.ini_options]
+# A test that hangs says where, and fails the run.
+faulthandler_timeout = 60
+faulthandler_exit_on_timeout = true
 qt_api = "pyside6"
 testpaths = ["tests"]
 

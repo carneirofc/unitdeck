@@ -47,6 +47,7 @@ from unitdeck.core.systemd import Completed, Scope, Systemd, Unit
 from unitdeck.qt import effects, i18n, style
 from unitdeck.qt.controller import AppController
 from unitdeck.qt.services import row_of
+from unitdeck.qt.teardown import finish_creating
 from unitdeck.qt.worker import Worker
 
 
@@ -97,8 +98,9 @@ def window(kirigami: None, qtbot: Any, worker: Worker, fake: FakeSystemd,
     qtbot.waitUntil(lambda: controller.services_ctl.loaded)
     root.controller = controller
     yield root
-    controller.closing()
     root.close()
+    finish_creating(root)
+    controller.closing()
     del engine
     assert qt_warnings == []
 
@@ -138,6 +140,14 @@ def evaluate(root: QObject, script: str) -> Any:
     value, undefined = QQmlExpression(QQmlEngine.contextForObject(root), root, script).evaluate()
     assert not undefined, script
     return value
+
+
+def test_a_window_closed_during_a_page_change_leaves_nothing_half_made(window: Any) -> None:
+    """Destroying the engine with items half made crashed Qt: see finish_creating."""
+    window.showPage("library")
+    window.close()
+    assert window.incubationController().incubatingObjectCount() > 0
+    assert finish_creating(window) == 0
 
 
 def test_the_dashboard_counts_and_lists_the_users_own_services(window: Any) -> None:

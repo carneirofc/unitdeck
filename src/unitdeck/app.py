@@ -7,7 +7,8 @@ Order matters:
  4. icon theme fallback + app identity (desktop file name = app id = Wayland app id)
  5. single instance                                       (a 2nd launch raises the 1st)
  6. engine: i18n context, the controller as an initial property, load
- 7. exec; then tear down in reverse: controller.closing(), engine, worker
+ 7. exec; then finish what is being created, and tear down in reverse: controller.closing(),
+    engine, worker
 """
 
 from __future__ import annotations
@@ -90,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from unitdeck.qt import desktop, i18n, style
     from unitdeck.qt.controller import AppController
+    from unitdeck.qt.teardown import finish_creating
     from unitdeck.qt.worker import Worker
 
     desktop.expose_notifyrc()
@@ -124,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
         controller.start(window)
         return app.exec()
     finally:
+        for window in engine.rootObjects():
+            finish_creating(window)
         controller.closing()
         del engine  # the window goes before the objects it binds to
         worker.stop()
