@@ -34,16 +34,22 @@ Grid {
         visible: tools.rare.length > 0
         icon.name: "overflow-menu"
         text: i18n("More Actions")
-        down: pressed || rest.visible
-        onClicked: rest.popup(more, 0, height)
+        down: pressed || (rest.item?.visible ?? false)
+        onClicked: {
+            rest.active = true;
+            rest.item.popup(more, 0, height);
+        }
 
-        QQC2.Menu {
+        Loader {
             id: rest
-            Repeater {
-                model: tools.rare
-                delegate: QQC2.MenuItem {
-                    required property var modelData
-                    action: modelData
+            active: false
+            sourceComponent: QQC2.Menu {
+                Repeater {
+                    model: tools.rare
+                    delegate: QQC2.MenuItem {
+                        required property var modelData
+                        action: modelData
+                    }
                 }
             }
         }

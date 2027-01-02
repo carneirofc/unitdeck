@@ -908,6 +908,23 @@ def test_a_picture_dropped_on_the_cover_is_placed_by_keys_and_by_dragging(
     qtbot.waitUntil(lambda: by_name(window, "cover-own").property("chosen"))
 
 
+def test_the_covers_menu_and_chooser_are_built_when_they_are_opened(
+        window: Any, qtbot: Any) -> None:
+    assert not evaluate(window, "!!coverChooser.item")
+    more = next(i for i in items(by_name(window, "coverTools"))
+                if i.property("text") == "More Actions")
+    assert not more.property("down")
+    for _ in range(2):
+        more.click()
+        qtbot.waitUntil(lambda: more.property("down"))
+        labels = {i.property("text") for i in items(window)}
+        assert "Reload Unit Files" in labels
+        QTest.keyClick(window, Qt.Key.Key_Escape)
+        qtbot.waitUntil(lambda: not more.property("down"))
+    evaluate(window, "changeCover('') ?? 0")
+    assert evaluate(window, "coverChooser.item.visible")
+
+
 def test_closing_the_chooser_forgets_a_picture_that_was_not_used(
         window: Any, qtbot: Any, tmp_path: Path) -> None:
     app = window.controller

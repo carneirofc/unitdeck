@@ -196,20 +196,22 @@ Kirigami.ScrollablePage {
                 keys: ["text/uri-list"]
                 onEntered: drag => drag.accepted = drag.hasUrls && drag.urls.length === 1
                 onDropped: drop => page.window.changeCover(drop.urls[0])
-                Rectangle {
+                Loader {
                     anchors.fill: parent
-                    visible: parent.containsDrag
-                    radius: page.cover.radius
-                    color: Qt.alpha(page.cover.color, 0.88)
-                    border.width: Kit.Look.ringWidth * 1.5
-                    border.color: Kirigami.Theme.highlightColor
-                    Kirigami.Heading {
-                        anchors.centerIn: parent
-                        width: Math.min(implicitWidth, parent.width - Kirigami.Units.gridUnit * 2)
-                        text: i18n("Drop to use it as the cover")
-                        level: 2
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignHCenter
+                    active: parent.containsDrag
+                    sourceComponent: Rectangle {
+                        radius: page.cover.radius
+                        color: Qt.alpha(page.cover.color, 0.88)
+                        border.width: Kit.Look.ringWidth * 1.5
+                        border.color: Kirigami.Theme.highlightColor
+                        Kirigami.Heading {
+                            anchors.centerIn: parent
+                            width: Math.min(implicitWidth, parent.width - Kirigami.Units.gridUnit * 2)
+                            text: i18n("Drop to use it as the cover")
+                            level: 2
+                            wrapMode: Text.Wrap
+                            horizontalAlignment: Text.AlignHCenter
+                        }
                     }
                 }
             }

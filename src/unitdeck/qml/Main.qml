@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import Blob.Kit as Kit
-import "components"
 
 // The window shell: navigation, toasts, confirmations. Pages own their content.
 // No colour, pixel size or duration literal anywhere: Kirigami.Theme and Kirigami.Units
@@ -141,20 +140,15 @@ Kirigami.ApplicationWindow {
 
     // The cover's chooser, for the dashboard and the settings; with a file, straight to placing it.
     function changeCover(file: url): void {
-        coverChooser.active = true;
+        if (!coverChooser.item)
+            coverChooser.setSource("components/CoverChooser.qml", { parent: root.QQC2.Overlay.overlay, app: root.app });
         coverChooser.item.open();
         if (file.toString() !== "")
             app.art.choose("cover", file);
     }
 
-    Loader {
-        id: coverChooser
-        active: false
-        sourceComponent: CoverChooser {
-            parent: root.QQC2.Overlay.overlay
-            app: root.app
-        }
-    }
+    // By its address, so that its types are only read when it is opened.
+    Loader { id: coverChooser }
 
     function showAbout(): void {
         pageStack.pushDialogLayer(Qt.createComponent("org.kde.kirigamiaddons.formcard", "AboutPage"),

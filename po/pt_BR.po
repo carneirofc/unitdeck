@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unitdeck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 21:24-0300\n"
+"POT-Creation-Date: 2027-01-01 21:48-0300\n"
 "PO-Revision-Date: 2026-10-14 06:43-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,84 +18,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/unitdeck/qml/Main.qml:125
+#: src/unitdeck/qml/Main.qml:124
 msgid "Stop %1?"
 msgstr "Parar %1?"
 
-#: src/unitdeck/qml/Main.qml:126
+#: src/unitdeck/qml/Main.qml:125
 msgid "Programs that rely on this system service may stop working until it runs again."
 msgstr "Programas que dependem deste serviço do sistema podem parar de funcionar até ele voltar a rodar."
 
-#: src/unitdeck/qml/Main.qml:127
+#: src/unitdeck/qml/Main.qml:126
 msgid "Stop Service"
 msgstr "Parar Serviço"
 
-#: src/unitdeck/qml/Main.qml:129
+#: src/unitdeck/qml/Main.qml:128
 msgid "Restart %1?"
 msgstr "Reiniciar %1?"
 
-#: src/unitdeck/qml/Main.qml:130
+#: src/unitdeck/qml/Main.qml:129
 msgid "It stops for a moment: programs using it may lose their connection."
 msgstr "Ele para por um momento: programas que o usam podem perder a conexão."
 
-#: src/unitdeck/qml/Main.qml:131
+#: src/unitdeck/qml/Main.qml:130
 msgid "Restart Service"
 msgstr "Reiniciar Serviço"
 
-#: src/unitdeck/qml/Main.qml:134
+#: src/unitdeck/qml/Main.qml:133
 msgid "Mask %1?"
 msgstr "Mascarar %1?"
 
-#: src/unitdeck/qml/Main.qml:135
+#: src/unitdeck/qml/Main.qml:134
 msgid "A masked service cannot be started, not even by other services, until it is unmasked."
 msgstr "Um serviço mascarado não pode ser iniciado, nem por outros serviços, até ser desmascarado."
 
-#: src/unitdeck/qml/Main.qml:136
+#: src/unitdeck/qml/Main.qml:135
 msgid "Mask Service"
 msgstr "Mascarar Serviço"
 
-#: src/unitdeck/qml/Main.qml:165
+#: src/unitdeck/qml/Main.qml:159
 #: src/unitdeck/qml/components/CoverChooser.qml:69
 msgid "Back"
 msgstr "Voltar"
 
-#: src/unitdeck/qml/Main.qml:165
+#: src/unitdeck/qml/Main.qml:159
 #: src/unitdeck/qml/components/CoverChooser.qml:53
 msgid "Close"
 msgstr "Fechar"
 
-#: src/unitdeck/qml/Main.qml:165
+#: src/unitdeck/qml/Main.qml:159
 msgid "Menu"
 msgstr "Menu"
 
-#: src/unitdeck/qml/Main.qml:165
+#: src/unitdeck/qml/Main.qml:159
 msgid "Remove"
 msgstr "Remover"
 
-#: src/unitdeck/qml/Main.qml:196
+#: src/unitdeck/qml/Main.qml:190
 #: src/unitdeck/qml/components/CoverChooser.qml:176
 #: src/unitdeck/qml/pages/DashboardPage.qml:18
 msgid "Dashboard"
 msgstr "Painel"
 
-#: src/unitdeck/qml/Main.qml:198 src/unitdeck/qml/pages/LibraryPage.qml:35
+#: src/unitdeck/qml/Main.qml:192 src/unitdeck/qml/pages/LibraryPage.qml:35
 #: src/unitdeck/qml/pages/SettingsPage.qml:193
 msgid "Library"
 msgstr "Biblioteca"
 
-#: src/unitdeck/qml/Main.qml:202 src/unitdeck/qml/pages/SettingsPage.qml:20
+#: src/unitdeck/qml/Main.qml:196 src/unitdeck/qml/pages/SettingsPage.qml:20
 msgid "Settings"
 msgstr "Configurações"
 
-#: src/unitdeck/qml/Main.qml:204
+#: src/unitdeck/qml/Main.qml:198
 msgid "About UnitDeck"
 msgstr "Sobre o UnitDeck"
 
-#: src/unitdeck/qml/Main.qml:206
+#: src/unitdeck/qml/Main.qml:200
 msgid "Quit"
 msgstr "Sair"
 
-#: src/unitdeck/qml/Main.qml:233
+#: src/unitdeck/qml/Main.qml:227
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -187,19 +187,19 @@ msgid "Nothing failed"
 msgstr "Nada falhou"
 
 #: src/unitdeck/qml/components/CoverChooser.qml:180
-#: src/unitdeck/qml/pages/DashboardPage.qml:219
+#: src/unitdeck/qml/pages/DashboardPage.qml:221
 #: src/unitdeck/qml/pages/LibraryPage.qml:21
 msgid "Active"
 msgstr "Ativos"
 
 #: src/unitdeck/qml/components/CoverChooser.qml:181
-#: src/unitdeck/qml/pages/DashboardPage.qml:234
+#: src/unitdeck/qml/pages/DashboardPage.qml:236
 #: src/unitdeck/qml/pages/LibraryPage.qml:29 src/unitdeck/qt/services.py:80
 msgid "Yours"
 msgstr "Seus"
 
 #: src/unitdeck/qml/components/CoverChooser.qml:182
-#: src/unitdeck/qml/pages/DashboardPage.qml:242
+#: src/unitdeck/qml/pages/DashboardPage.qml:244
 msgctxt "every service"
 msgid "All"
 msgstr "Todos"
@@ -248,7 +248,7 @@ msgstr "%1, %2, %3, %4"
 
 #: src/unitdeck/qml/components/ServiceCard.qml:138
 #: src/unitdeck/qml/components/ServiceTile.qml:130
-#: src/unitdeck/qml/pages/DashboardPage.qml:275
+#: src/unitdeck/qml/pages/DashboardPage.qml:277
 msgid "Pinned"
 msgstr "Fixados"
 
@@ -404,45 +404,45 @@ msgstr[1] "%1 serviços falharam"
 msgid "Retry"
 msgstr "Tentar Novamente"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:209
+#: src/unitdeck/qml/pages/DashboardPage.qml:210
 msgid "Drop to use it as the cover"
 msgstr "Solte para usar como capa"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:220
+#: src/unitdeck/qml/pages/DashboardPage.qml:222
 msgid "Running, or done starting"
 msgstr "Rodando, ou já concluídos"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:227
+#: src/unitdeck/qml/pages/DashboardPage.qml:229
 #: src/unitdeck/qml/pages/LibraryPage.qml:22 src/unitdeck/qt/services.py:66
 msgid "Failed"
 msgstr "Com falha"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:235
+#: src/unitdeck/qml/pages/DashboardPage.qml:237
 msgid "Unit files written on this machine"
 msgstr "Arquivos de unidade escritos nesta máquina"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:243
+#: src/unitdeck/qml/pages/DashboardPage.qml:245
 msgid "%1 system · %2 user"
 msgstr "%1 do sistema · %2 do usuário"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:266
+#: src/unitdeck/qml/pages/DashboardPage.qml:268
 msgid "Needs attention"
 msgstr "Precisam de atenção"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:285
+#: src/unitdeck/qml/pages/DashboardPage.qml:287
 #: src/unitdeck/qml/pages/SettingsPage.qml:147
 msgid "Your services"
 msgstr "Seus serviços"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:296
+#: src/unitdeck/qml/pages/DashboardPage.qml:298
 msgid "Nothing pinned yet"
 msgstr "Nada fixado ainda"
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:297
+#: src/unitdeck/qml/pages/DashboardPage.qml:299
 msgid "Pin the services you look after to keep them here: right-click one, or use Pin on its page."
 msgstr "Fixe os serviços que você acompanha para mantê-los aqui: clique com o botão direito em um, ou use Fixar na página dele."
 
-#: src/unitdeck/qml/pages/DashboardPage.qml:299
+#: src/unitdeck/qml/pages/DashboardPage.qml:301
 msgid "Open Library"
 msgstr "Abrir Biblioteca"
 
